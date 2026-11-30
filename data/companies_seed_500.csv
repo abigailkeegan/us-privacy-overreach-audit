@@ -14,12 +14,12 @@ GE Appliances,Home Appliances,Tier 1a,,none,curated
 Frigidaire,Home Appliances,Tier 1a,,none,curated
 Bosch Home Appliances,Home Appliances,Tier 1a,,none,curated
 Miele,Home Appliances,Tier 1a,,none,curated
-Dyson,Home Appliances,Tier 1a,,none,curated
-Bose,Smart Audio,Tier 1a,,none,curated
+Dyson,Home Appliances,Tier 1a,dyson.com,none,curated
+Bose,Smart Audio,Tier 1a,bose.com,none,curated
 JBL (Harman),Smart Audio,Tier 1a,,none,curated
 Oral-B,Personal Care IoT,Tier 1a,,none,curated
 Philips Sonicare,Personal Care IoT,Tier 1a,,none,curated
-Quip,Personal Care IoT,Tier 1a,,none,curated
+Quip,Personal Care IoT,Tier 1a,getquip.com,none,curated
 Therabody,Personal Care IoT,Tier 1a,,none,curated
 Bowflex,Connected Fitness,Tier 1a,,none,curated
 Mattel,Toys,Tier 1a,,none,curated
@@ -35,7 +35,7 @@ Wendy's,Fast Food,Tier 1a,,none,curated
 Burger King,Fast Food,Tier 1a,,none,curated
 Chipotle,Fast Casual,Tier 1a,,none,curated
 Dunkin',Fast Food & Coffee,Tier 1a,,none,curated
-Subway,Fast Food,Tier 1a,,none,curated
+Subway,Fast Food,Tier 1a,subway.com,none,curated
 Panera Bread,Fast Casual,Tier 1a,,none,curated
 Pizza Hut,Fast Food,Tier 1a,,none,curated
 Papa Johns,Fast Food,Tier 1a,,none,curated
@@ -98,13 +98,13 @@ Roborock,Robot Vacuums,Tier 1b,,none,curated
 Ecovacs,Robot Vacuums,Tier 1b,,none,curated
 Eufy (Anker),Smart Home,Tier 1b,,none,curated
 Philips Hue,Smart Home,Tier 1b,,none,curated
-Ring,Smart Home Security,Tier 1b,,none,curated
+Ring,Smart Home Security,Tier 1b,ring.com,none,curated
 Nest (Google),Smart Home,Tier 1b,google.com,none,curated
 Ecobee,Smart Home,Tier 1b,,none,curated
 Chamberlain MyQ,Smart Home,Tier 1b,,none,curated
 Yale Home,Smart Locks,Tier 1b,,none,curated
 Wyze,Smart Home Security,Tier 1b,,none,curated
-Arlo,Smart Home Security,Tier 1b,,none,curated
+Arlo,Smart Home Security,Tier 1b,arlo.com,none,curated
 SimpliSafe,Smart Home Security,Tier 1b,,none,curated
 ADT,Smart Home Security,Tier 1b,,none,curated
 TP-Link Kasa,Smart Home,Tier 1b,,none,curated
@@ -116,9 +116,9 @@ Eight Sleep,Smart Bedding,Tier 1b,,none,curated
 Sleep Number,Smart Bedding,Tier 1b,,none,curated
 Owlet,Baby Tech,Tier 1b,,none,curated
 Nanit,Baby Tech,Tier 1b,,none,curated
-Hatch,Baby Tech,Tier 1b,,none,curated
+Hatch,Baby Tech,Tier 1b,hatch.co,none,curated
 Furbo,Pet Tech,Tier 1b,,none,curated
-Whistle,Pet Tech,Tier 1b,,none,curated
+Whistle,Pet Tech,Tier 1b,whistle.com,none,curated
 Whisker (Litter-Robot),Pet Tech,Tier 1b,,none,curated
 Sonos,Smart Audio,Tier 1b,,none,curated
 Vizio,Smart TVs,Tier 1b,,none,curated
@@ -126,7 +126,7 @@ TCL,Smart TVs,Tier 1b,,none,curated
 Hisense,Smart TVs,Tier 1b,,none,curated
 Withings,Personal Care IoT,Tier 1b,,none,curated
 Peloton,Connected Fitness,Tier 1b,,none,curated
-Tonal,Connected Fitness,Tier 1b,,none,curated
+Tonal,Connected Fitness,Tier 1b,tonal.com,none,curated
 Hydrow,Connected Fitness,Tier 1b,,none,curated
 iFIT (NordicTrack),Connected Fitness,Tier 1b,,none,curated
 Whoop,Wearables,Tier 1b,,none,curated
@@ -152,10 +152,10 @@ Volvo Cars USA,Automotive,Tier 1b,,none,curated
 Rivian,Automotive,Tier 1b,,none,curated
 Lucid Motors,Automotive,Tier 1b,,none,curated
 Harley-Davidson,Automotive,Tier 1b,,none,curated
-Ember,Smart Kitchen,Tier 1b,,none,curated
+Ember,Smart Kitchen,Tier 1b,ember.com,none,curated
 Meater,Smart Kitchen,Tier 1b,,none,curated
 Tovala,Smart Kitchen,Tier 1b,,none,curated
-Mila,Smart Home,Tier 1b,,none,curated
+Mila,Smart Home,Tier 1b,milacares.com,none,curated
 Molekule,Smart Home,Tier 1b,,none,curated
 Petcube,Pet Tech,Tier 1b,,none,curated
 Petlibro,Pet Tech,Tier 1b,,none,curated
@@ -166,8 +166,8 @@ Miku,Baby Tech,Tier 1b,,none,curated
 Elvie,Baby Tech,Tier 1b,,none,curated
 Willow,Baby Tech,Tier 1b,,none,curated
 Bird Buddy,Smart Home,Tier 1b,,none,curated
-Polar,Wearables,Tier 1b,,none,curated
-Coros,Wearables,Tier 1b,,none,curated
+Polar,Wearables,Tier 1b,polar.com,none,curated
+Coros,Wearables,Tier 1b,coros.com,none,curated
 Amazfit,Wearables,Tier 1b,,none,curated
 Netgear,Home Networking,Tier 1b,,none,curated
 Linksys,Home Networking,Tier 1b,,none,curated
@@ -177,7 +177,7 @@ Canon USA,Printers,Tier 1b,,none,curated
 Polestar,Automotive,Tier 1b,,none,curated
 Porsche Cars North America,Automotive,Tier 1b,,none,curated
 Walmart,Big-Box Retail,Tier 2,,none,curated
-Target,Big-Box Retail,Tier 2,,none,curated
+Target,Big-Box Retail,Tier 2,target.com,none,curated
 Costco,Warehouse Club,Tier 2,,none,curated
 Sam's Club,Warehouse Club,Tier 2,,none,curated
 Home Depot,Home Improvement Retail,Tier 2,,none,curated
@@ -201,7 +201,7 @@ Kohl's,Department Stores,Tier 2,,none,curated
 Nordstrom,Department Stores,Tier 2,,none,curated
 TJ Maxx (TJX),Off-Price Retail,Tier 2,,none,curated
 Ross Stores,Off-Price Retail,Tier 2,,none,curated
-Gap,Apparel Retail,Tier 2,,none,curated
+Gap,Apparel Retail,Tier 2,gap.com,none,curated
 Nike,Apparel & Footwear,Tier 2,,none,curated
 Adidas,Apparel & Footwear,Tier 2,,none,curated
 Lululemon,Apparel Retail,Tier 2,,none,curated
@@ -313,7 +313,7 @@ Mattress Firm,Home Furnishing Retail,Tier 2,,none,curated
 Lands' End,Apparel Retail,Tier 2,,none,curated
 L.L.Bean,Apparel Retail,Tier 2,,none,curated
 J.Crew,Apparel Retail,Tier 2,,none,curated
-Express,Apparel Retail,Tier 2,,none,curated
+Express,Apparel Retail,Tier 2,express.com,none,curated
 Torrid,Apparel Retail,Tier 2,,none,curated
 Carter's,Apparel Retail,Tier 2,,none,curated
 The Children's Place,Apparel Retail,Tier 2,,none,curated
@@ -353,7 +353,7 @@ Chuck E. Cheese,Entertainment Venues,Tier 2,,none,curated
 Main Event,Entertainment Venues,Tier 2,,none,curated
 Lucky Strike Entertainment,Entertainment Venues,Tier 2,,none,curated
 Marcus Theatres,Entertainment Venues,Tier 2,,none,curated
-Life Time,Gyms,Tier 2,,none,curated
+Life Time,Gyms,Tier 2,lifetime.life,none,curated
 Gold's Gym,Gyms,Tier 2,,none,curated
 Club Pilates,Gyms,Tier 2,,none,curated
 Jackson Hewitt,Tax Services,Tier 2,,partial,curated
@@ -368,18 +368,18 @@ WhatsApp,Messaging,Tier 3,,none,curated
 TikTok,Social Media,Tier 3,,none,curated
 Snapchat,Social Media,Tier 3,,none,curated
 Reddit,Social Media,Tier 3,,none,curated
-Discord,Messaging,Tier 3,,none,curated
+Discord,Messaging,Tier 3,discord.com,none,curated
 Pinterest,Social Media,Tier 3,,none,curated
-X (Twitter),Social Media,Tier 3,,none,curated
+X (Twitter),Social Media,Tier 3,x.com,none,curated
 LinkedIn,Social Media,Tier 3,,none,curated
 Bluesky,Social Media,Tier 3,,none,curated
 Nextdoor,Social Media,Tier 3,,none,curated
 Tumblr,Social Media,Tier 3,,none,curated
 BeReal,Social Media,Tier 3,,none,curated
 Telegram,Messaging,Tier 3,,none,curated
-Signal,Messaging,Tier 3,,none,curated
+Signal,Messaging,Tier 3,signal.org,none,curated
 Tinder,Dating,Tier 3,,none,curated
-Hinge,Dating,Tier 3,,none,curated
+Hinge,Dating,Tier 3,hinge.co,none,curated
 Bumble,Dating,Tier 3,,none,curated
 Grindr,Dating,Tier 3,,none,curated
 Match.com,Dating,Tier 3,,none,curated
@@ -387,23 +387,23 @@ OkCupid,Dating,Tier 3,,none,curated
 Netflix,Streaming,Tier 3,,none,curated
 Disney+,Streaming,Tier 3,,none,curated
 Hulu,Streaming,Tier 3,,none,curated
-Max,Streaming,Tier 3,,none,curated
+Max,Streaming,Tier 3,max.com,none,curated
 Paramount+,Streaming,Tier 3,,none,curated
-Peacock,Streaming,Tier 3,,none,curated
+Peacock,Streaming,Tier 3,peacocktv.com,none,curated
 Spotify,Streaming,Tier 3,,none,curated
 Pandora,Streaming,Tier 3,,none,curated
 SiriusXM,Streaming,Tier 3,,none,curated
 iHeartRadio,Streaming,Tier 3,,none,curated
 Roku,Smart TV & Streaming,Tier 3,,none,curated
-Twitch,Streaming,Tier 3,,none,curated
-Tubi,Streaming,Tier 3,,none,curated
+Twitch,Streaming,Tier 3,twitch.tv,none,curated
+Tubi,Streaming,Tier 3,tubitv.com,none,curated
 Crunchyroll,Streaming,Tier 3,,none,curated
-Fubo,Streaming,Tier 3,,none,curated
+Fubo,Streaming,Tier 3,fubo.tv,none,curated
 Sling TV,Streaming,Tier 3,,none,curated
-Apple,Big Tech,Tier 3,,none,curated
-Amazon,Big Tech,Tier 3,,none,curated
-Google,Big Tech,Tier 3,,none,curated
-Microsoft,Big Tech,Tier 3,,none,curated
+Apple,Big Tech,Tier 3,apple.com,none,curated
+Amazon,Big Tech,Tier 3,amazon.com,none,curated
+Google,Big Tech,Tier 3,google.com,none,curated
+Microsoft,Big Tech,Tier 3,microsoft.com,none,curated
 Roblox,Gaming,Tier 3,,none,curated
 Epic Games,Gaming,Tier 3,,none,curated
 Electronic Arts,Gaming,Tier 3,,none,curated
@@ -418,7 +418,7 @@ Venmo,Fintech,Tier 3,,partial,curated
 Cash App,Fintech,Tier 3,,partial,curated
 Robinhood,Fintech,Tier 3,,partial,curated
 Coinbase,Crypto & Fintech,Tier 3,,partial,curated
-Chime,Fintech,Tier 3,,partial,curated
+Chime,Fintech,Tier 3,chime.com,partial,curated
 SoFi,Fintech,Tier 3,,partial,curated
 Credit Karma,Fintech,Tier 3,,partial,curated
 TurboTax (Intuit),Fintech,Tier 3,,partial,curated
@@ -432,7 +432,7 @@ Lyft,Mobility,Tier 3,,none,curated
 DoorDash,Delivery,Tier 3,,none,curated
 Instacart,Delivery,Tier 3,,none,curated
 Grubhub,Delivery,Tier 3,,none,curated
-Lime,Mobility,Tier 3,,none,curated
+Lime,Mobility,Tier 3,li.me,none,curated
 Turo,Mobility,Tier 3,,none,curated
 Airbnb,Travel,Tier 3,,none,curated
 Expedia,Travel,Tier 3,,none,curated
@@ -462,9 +462,9 @@ Truecaller,Utility App,Tier 3,,none,curated
 GasBuddy,Utility App,Tier 3,,none,curated
 MyFitnessPal,Health App,Tier 3,,none,curated
 Strava,Fitness App,Tier 3,,none,curated
-Flo,Health App,Tier 3,,none,curated
-Clue,Health App,Tier 3,,none,curated
-Calm,Health App,Tier 3,,none,curated
+Flo,Health App,Tier 3,flo.health,none,curated
+Clue,Health App,Tier 3,helloclue.com,none,curated
+Calm,Health App,Tier 3,calm.com,none,curated
 Headspace,Health App,Tier 3,,none,curated
 BetterHelp,Health App,Tier 3,,none,curated
 Noom,Health App,Tier 3,,none,curated
@@ -487,32 +487,32 @@ Quora,Social Media,Tier 3,,none,curated
 Vimeo,Streaming,Tier 3,,none,curated
 Canva,Productivity App,Tier 3,,none,curated
 Adobe,Productivity App,Tier 3,,none,curated
-Notion,Productivity App,Tier 3,,none,curated
+Notion,Productivity App,Tier 3,notion.com,none,curated
 CapCut,Productivity App,Tier 3,,none,curated
 Lemon8,Social Media,Tier 3,,none,curated
-Zelle,Fintech,Tier 3,,partial,curated
-Dave,Fintech,Tier 3,,partial,curated
+Zelle,Fintech,Tier 3,zellepay.com,partial,curated
+Dave,Fintech,Tier 3,dave.com,partial,curated
 MoneyLion,Fintech,Tier 3,,partial,curated
-Citizen,Safety App,Tier 3,,none,curated
+Citizen,Safety App,Tier 3,citizen.com,none,curated
 DraftKings,Sports Betting,Tier 3,,none,curated
 FanDuel,Sports Betting,Tier 3,,none,curated
 Riot Games,Gaming,Tier 3,,none,curated
 The New York Times,News,Tier 3,,none,curated
 The Washington Post,News,Tier 3,,none,curated
-Hopper,Travel,Tier 3,,none,curated
+Hopper,Travel,Tier 3,hopper.com,none,curated
 Kayak,Travel,Tier 3,,none,curated
 Tripadvisor,Travel,Tier 3,,none,curated
 Zocdoc,Telehealth,Tier 3,,partial,curated
 Talkspace,Telehealth,Tier 3,,partial,curated
 Cerebral,Telehealth,Tier 3,,partial,curated
 Plenty of Fish,Dating,Tier 3,,none,curated
-Angi,Home Services App,Tier 3,,none,curated
+Angi,Home Services App,Tier 3,angi.com,none,curated
 Thumbtack,Home Services App,Tier 3,,none,curated
 TaskRabbit,Home Services App,Tier 3,,none,curated
 Waymo,Mobility,Tier 3,,none,curated
 Care.com,Home Services App,Tier 3,,none,curated
-Rover,Pet Services App,Tier 3,,none,curated
-Shipt,Delivery,Tier 3,,none,curated
+Rover,Pet Services App,Tier 3,rover.com,none,curated
+Shipt,Delivery,Tier 3,shipt.com,none,curated
 Glassdoor,Jobs App,Tier 3,,none,curated
 Indeed,Jobs App,Tier 3,,none,curated
-Cameo,Creator Platform,Tier 3,,none,curated
+Cameo,Creator Platform,Tier 3,cameo.com,none,curated
