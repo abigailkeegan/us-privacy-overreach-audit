@@ -1,5 +1,13 @@
 # Data Dictionary
 
+## `curated_brands.csv` (input, hand-maintained)
+
+| Column | Type | Description |
+| :--- | :--- | :--- |
+| `company` | `str` | Consumer brand name. |
+| `sub_sector` | `str` | Category (e.g. `Smart Kitchen`, `Fast Food`, `Fintech`). |
+| `utility_tier` | `str` | `Tier 1`, `Tier 2`, or `Tier 3`. |
+
 ## `companies_seed_500.csv` (stage 1)
 
 | Column | Type | Description |
@@ -7,6 +15,7 @@
 | `company` | `str` | Consumer brand or parent company name. |
 | `sub_sector` | `str` | Curated category, or GICS sub-industry for S&P constituents. |
 | `utility_tier` | `str` | `Tier 1` (physical goods / food), `Tier 2` (retail / services), `Tier 3` (digital). |
+| `source` | `str` | `curated` or `S&P 500/400`. |
 
 ## `companies_urls_500.csv` (stage 2)
 

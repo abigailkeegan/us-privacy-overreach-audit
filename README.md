@@ -35,13 +35,15 @@ Questions:
 
 ### Sample
 
-Target **N ≈ 500 U.S. consumer-facing brands**, stratified into three **Product Utility Tiers**:
+**N = 493 U.S. consumer-facing brands**, stratified into three **Product Utility Tiers**:
 
-| Tier | Description | Examples |
-| :--- | :--- | :--- |
-| **Tier 1** — Low digital utility | Smart appliances, wearables, fast food, automotive | Keurig, iRobot, McDonald's, Ford |
-| **Tier 2** — Everyday retail & services | Grocery, pharmacy, big-box retail, airlines, hotels | Walmart, CVS, Kroger |
-| **Tier 3** — Digital, high-utility baseline | Social media, streaming, fintech, mobility | TikTok, Spotify, Venmo, Uber |
+| Tier | Description | Examples | N |
+| :--- | :--- | :--- | ---: |
+| **Tier 1** — Low digital utility | Smart appliances, wearables, fast food, automotive | Keurig, iRobot, McDonald's, Ford | 150 |
+| **Tier 2** — Everyday retail & services | Grocery, pharmacy, big-box retail, telecom, airlines, hotels, banks | Walmart, CVS, Kroger, Verizon | 193 |
+| **Tier 3** — Digital, high-utility baseline | Social media, streaming, fintech, mobility, health apps | TikTok, Spotify, Venmo, Uber | 150 |
+
+Most companies come from a hand-curated list ([`data/curated_brands.csv`](data/curated_brands.csv)); consumer-facing S&P 500/400 companies top up any tier that falls short.
 
 Tier 3 is the control group: high data collection is expected there. The interesting cases are Tier 1 products that collect like Tier 3 platforms.
 
@@ -117,7 +119,7 @@ After stage 2, filter `data/companies_urls_500.csv` for `needs_manual_review == 
 
 - [x] Stratified company seed list
 - [x] Automated privacy policy / state notice URL discovery
-- [ ] Expand curated Tier 1 and Tier 2 brand lists to reach ~500 companies
+- [x] Rebalanced company list: 150 / 193 / 150 across tiers
 - [ ] Async Playwright scraper with accordion expansion and Wayback Machine fallback
 - [ ] Readability metrics and regex keyword flags
 - [ ] Pydantic schema + LLM extraction with evidence quotes
@@ -133,7 +135,9 @@ After stage 2, filter `data/companies_urls_500.csv` for `needs_manual_review == 
 ├── METHODOLOGY.md          # Index definition, extraction design, validation
 ├── requirements.txt
 ├── data/
-│   └── DATA_DICTIONARY.md  # Column definitions for the output dataset
+│   ├── DATA_DICTIONARY.md  # Column definitions
+│   ├── curated_brands.csv  # Hand-curated consumer brands (input)
+│   └── companies_seed_500.csv  # Stage 1 output
 ├── src/
 │   ├── 01_build_companies.py
 │   └── 02_discover_urls.py

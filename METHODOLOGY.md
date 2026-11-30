@@ -4,20 +4,24 @@ This document covers the details behind the README: how companies are sampled, h
 
 ## 1. Sampling
 
-The seed list (`src/01_build_companies.py`) combines two sources:
+The seed list (`src/01_build_companies.py`) is built tier by tier toward fixed targets:
 
-1. **A curated list of everyday consumer brands.** These are smart appliances, wearables, fast food, automotive, and popular apps chosen because they contrast simple products with potentially heavy data collection.
-2. **Consumer-facing S&P 500 and S&P 400 companies** from Wikipedia's constituent tables, filtered to the GICS sectors Consumer Discretionary, Consumer Staples, Communication Services, Financials, and Health Care.
+| Tier | Meaning | Target | Current |
+| :--- | :--- | ---: | ---: |
+| Tier 1 | Physical goods and food: products that do not need internet surveillance to work | 150 | 150 |
+| Tier 2 | Everyday retail and services | 200 | 193 |
+| Tier 3 | Digital platforms where high data use is expected (control group) | 150 | 150 |
 
-Each company is tagged with a **Product Utility Tier**:
+Two sources fill each tier:
 
-| Tier | Meaning |
-| :--- | :--- |
-| Tier 1 | Physical goods and food: products that do not need internet surveillance to work |
-| Tier 2 | Everyday retail and services |
-| Tier 3 | Digital platforms where high data use is expected (control group) |
+1. **Curated brands** ([`data/curated_brands.csv`](data/curated_brands.csv), ~430 rows). These are the brands people actually use: smart kitchen and home devices, wearables, fast food chains, automakers, retailers, grocers, telecoms, airlines, social, streaming, fintech, health and AI apps. Curated brands always take priority.
+2. **S&P 500 and S&P 400 constituents** from Wikipedia, used only to top up a tier that is short. Only GICS sub-industries that sell directly to consumers are kept (restaurants, retailers, airlines, telecom, packaged food, ...). Business-to-business sub-industries (regional banks, biotech, life sciences tools, insurance brokers, REITs) are excluded.
 
-Future sources to reach ~500: NRF Top 100 Retailers, QSR Magazine Top 50, top free U.S. App Store / Google Play apps, and the Tranco top-sites list filtered to U.S. consumer brands.
+**Deduplication.** Names are normalized (lowercased, punctuation and corporate suffixes like *Inc.* / *Corporation* removed). An explicit `ALREADY_COVERED` list removes S&P parents of curated brands (e.g. *Yum! Brands* for Taco Bell / KFC / Pizza Hut) and official names that differ from the consumer brand (e.g. *Chipotle Mexican Grill*).
+
+**One row per privacy policy (known gap).** Some curated brands share a parent policy (e.g. Venmo / PayPal, Hulu / Disney+). After URL discovery, rows that resolve to the same policy URL should be merged or flagged so a single policy isn't counted twice.
+
+Possible further sources: NRF Top 100 Retailers, QSR Magazine Top 50, top free U.S. App Store / Google Play apps, the Tranco top-sites list.
 
 ## 2. URL Discovery
 
