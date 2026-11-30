@@ -70,7 +70,7 @@ Buffalo Wild Wings,Casual Dining,Tier 1a,,none,curated
 Cracker Barrel,Casual Dining,Tier 1a,,none,curated
 Denny's,Casual Dining,Tier 1a,,none,curated
 IHOP,Casual Dining,Tier 1a,,none,curated
-Texas Roadhouse,Casual Dining,Tier 1a,,none,curated
+Texas Roadhouse,Casual Dining,Tier 1a,texasroadhouse.com,none,curated
 Church & Dwight,Household Products,Tier 1a,,none,S&P 500/400
 Clorox,Household Products,Tier 1a,,none,S&P 500/400
 Coca-Cola Company (The),Soft Drinks & Non-alcoholic Beverages,Tier 1a,,none,S&P 500/400
@@ -136,17 +136,17 @@ Garmin,Wearables & GPS,Tier 1b,,none,curated
 Ford Motor Company,Automotive,Tier 1b,ford.com,none,curated
 General Motors,Automotive,Tier 1b,,none,curated
 Toyota USA,Automotive,Tier 1b,,none,curated
-Honda USA,Automotive,Tier 1b,,none,curated
+Honda USA,Automotive,Tier 1b,honda.com,none,curated
 Subaru of America,Automotive,Tier 1b,,none,curated
 Hyundai USA,Automotive,Tier 1b,,none,curated
 Kia America,Automotive,Tier 1b,,none,curated
 Nissan USA,Automotive,Tier 1b,,none,curated
-Mazda USA,Automotive,Tier 1b,,none,curated
+Mazda USA,Automotive,Tier 1b,mazdausa.com,none,curated
 Tesla,Automotive,Tier 1b,,none,curated
 Stellantis (Jeep/Ram/Dodge),Automotive,Tier 1b,,none,curated
 BMW USA,Automotive,Tier 1b,,none,curated
 Mercedes-Benz USA,Automotive,Tier 1b,,none,curated
-Volkswagen of America,Automotive,Tier 1b,,none,curated
+Volkswagen of America,Automotive,Tier 1b,vw.com,none,curated
 Audi of America,Automotive,Tier 1b,,none,curated
 Volvo Cars USA,Automotive,Tier 1b,,none,curated
 Rivian,Automotive,Tier 1b,,none,curated
@@ -203,7 +203,7 @@ TJ Maxx (TJX),Off-Price Retail,Tier 2,,none,curated
 Ross Stores,Off-Price Retail,Tier 2,,none,curated
 Gap,Apparel Retail,Tier 2,gap.com,none,curated
 Nike,Apparel & Footwear,Tier 2,,none,curated
-Adidas,Apparel & Footwear,Tier 2,,none,curated
+Adidas,Apparel & Footwear,Tier 2,adidas.com,none,curated
 Lululemon,Apparel Retail,Tier 2,,none,curated
 Ulta Beauty,Beauty Retail,Tier 2,,none,curated
 Sephora,Beauty Retail,Tier 2,,none,curated
@@ -231,7 +231,7 @@ AT&T,Telecom,Tier 2,,none,curated
 T-Mobile,Telecom,Tier 2,,none,curated
 Comcast Xfinity,Telecom & ISP,Tier 2,,none,curated
 Charter Spectrum,Telecom & ISP,Tier 2,,none,curated
-Cox Communications,Telecom & ISP,Tier 2,,none,curated
+Cox Communications,Telecom & ISP,Tier 2,cox.com,none,curated
 Optimum,Telecom & ISP,Tier 2,,none,curated
 Delta Air Lines,Airlines,Tier 2,,none,curated
 American Airlines,Airlines,Tier 2,aa.com,none,curated
@@ -411,7 +411,7 @@ Nintendo of America,Gaming,Tier 3,,none,curated
 Sony PlayStation,Gaming,Tier 3,,none,curated
 Valve (Steam),Gaming,Tier 3,,none,curated
 Niantic,Gaming,Tier 3,,none,curated
-King (Candy Crush),Gaming,Tier 3,,none,curated
+King (Candy Crush),Gaming,Tier 3,king.com,none,curated
 Supercell,Gaming,Tier 3,,none,curated
 PayPal,Fintech,Tier 3,,partial,curated
 Venmo,Fintech,Tier 3,,partial,curated
@@ -504,7 +504,7 @@ Kayak,Travel,Tier 3,,none,curated
 Tripadvisor,Travel,Tier 3,,none,curated
 Zocdoc,Telehealth,Tier 3,,partial,curated
 Talkspace,Telehealth,Tier 3,,partial,curated
-Cerebral,Telehealth,Tier 3,,partial,curated
+Cerebral,Telehealth,Tier 3,cerebral.com,partial,curated
 Plenty of Fish,Dating,Tier 3,,none,curated
 Angi,Home Services App,Tier 3,angi.com,none,curated
 Thumbtack,Home Services App,Tier 3,,none,curated
