@@ -19,18 +19,18 @@ Frigidaire,Home Appliances,Tier 1a,,none
 Bosch Home Appliances,Home Appliances,Tier 1a,,none
 Miele,Home Appliances,Tier 1a,,none
 iRobot (Roomba),Robot Vacuums,Tier 1b,,none
-Dyson,Home Appliances,Tier 1a,,none
+Dyson,Home Appliances,Tier 1a,dyson.com,none
 Roborock,Robot Vacuums,Tier 1b,,none
 Ecovacs,Robot Vacuums,Tier 1b,,none
 Eufy (Anker),Smart Home,Tier 1b,,none
 Philips Hue,Smart Home,Tier 1b,,none
-Ring,Smart Home Security,Tier 1b,,none
+Ring,Smart Home Security,Tier 1b,ring.com,none
 Nest (Google),Smart Home,Tier 1b,google.com,none
 Ecobee,Smart Home,Tier 1b,,none
 Chamberlain MyQ,Smart Home,Tier 1b,,none
 Yale Home,Smart Locks,Tier 1b,,none
 Wyze,Smart Home Security,Tier 1b,,none
-Arlo,Smart Home Security,Tier 1b,,none
+Arlo,Smart Home Security,Tier 1b,arlo.com,none
 SimpliSafe,Smart Home Security,Tier 1b,,none
 ADT,Smart Home Security,Tier 1b,,none
 TP-Link Kasa,Smart Home,Tier 1b,,none
@@ -42,23 +42,23 @@ Eight Sleep,Smart Bedding,Tier 1b,,none
 Sleep Number,Smart Bedding,Tier 1b,,none
 Owlet,Baby Tech,Tier 1b,,none
 Nanit,Baby Tech,Tier 1b,,none
-Hatch,Baby Tech,Tier 1b,,none
+Hatch,Baby Tech,Tier 1b,hatch.co,none
 Furbo,Pet Tech,Tier 1b,,none
-Whistle,Pet Tech,Tier 1b,,none
+Whistle,Pet Tech,Tier 1b,whistle.com,none
 Whisker (Litter-Robot),Pet Tech,Tier 1b,,none
 Sonos,Smart Audio,Tier 1b,,none
-Bose,Smart Audio,Tier 1a,,none
+Bose,Smart Audio,Tier 1a,bose.com,none
 JBL (Harman),Smart Audio,Tier 1a,,none
 Vizio,Smart TVs,Tier 1b,,none
 TCL,Smart TVs,Tier 1b,,none
 Hisense,Smart TVs,Tier 1b,,none
 Oral-B,Personal Care IoT,Tier 1a,,none
 Philips Sonicare,Personal Care IoT,Tier 1a,,none
-Quip,Personal Care IoT,Tier 1a,,none
+Quip,Personal Care IoT,Tier 1a,getquip.com,none
 Therabody,Personal Care IoT,Tier 1a,,none
 Withings,Personal Care IoT,Tier 1b,,none
 Peloton,Connected Fitness,Tier 1b,,none
-Tonal,Connected Fitness,Tier 1b,,none
+Tonal,Connected Fitness,Tier 1b,tonal.com,none
 Hydrow,Connected Fitness,Tier 1b,,none
 iFIT (NordicTrack),Connected Fitness,Tier 1b,,none
 Bowflex,Connected Fitness,Tier 1a,,none
@@ -79,7 +79,7 @@ Wendy's,Fast Food,Tier 1a,,none
 Burger King,Fast Food,Tier 1a,,none
 Chipotle,Fast Casual,Tier 1a,,none
 Dunkin',Fast Food & Coffee,Tier 1a,,none
-Subway,Fast Food,Tier 1a,,none
+Subway,Fast Food,Tier 1a,subway.com,none
 Panera Bread,Fast Casual,Tier 1a,,none
 Pizza Hut,Fast Food,Tier 1a,,none
 Papa Johns,Fast Food,Tier 1a,,none
@@ -135,7 +135,7 @@ Rivian,Automotive,Tier 1b,,none
 Lucid Motors,Automotive,Tier 1b,,none
 Harley-Davidson,Automotive,Tier 1b,,none
 Walmart,Big-Box Retail,Tier 2,,none
-Target,Big-Box Retail,Tier 2,,none
+Target,Big-Box Retail,Tier 2,target.com,none
 Costco,Warehouse Club,Tier 2,,none
 Sam's Club,Warehouse Club,Tier 2,,none
 Home Depot,Home Improvement Retail,Tier 2,,none
@@ -159,7 +159,7 @@ Kohl's,Department Stores,Tier 2,,none
 Nordstrom,Department Stores,Tier 2,,none
 TJ Maxx (TJX),Off-Price Retail,Tier 2,,none
 Ross Stores,Off-Price Retail,Tier 2,,none
-Gap,Apparel Retail,Tier 2,,none
+Gap,Apparel Retail,Tier 2,gap.com,none
 Nike,Apparel & Footwear,Tier 2,,none
 Adidas,Apparel & Footwear,Tier 2,,none
 Lululemon,Apparel Retail,Tier 2,,none
@@ -220,18 +220,18 @@ WhatsApp,Messaging,Tier 3,,none
 TikTok,Social Media,Tier 3,,none
 Snapchat,Social Media,Tier 3,,none
 Reddit,Social Media,Tier 3,,none
-Discord,Messaging,Tier 3,,none
+Discord,Messaging,Tier 3,discord.com,none
 Pinterest,Social Media,Tier 3,,none
-X (Twitter),Social Media,Tier 3,,none
+X (Twitter),Social Media,Tier 3,x.com,none
 LinkedIn,Social Media,Tier 3,,none
 Bluesky,Social Media,Tier 3,,none
 Nextdoor,Social Media,Tier 3,,none
 Tumblr,Social Media,Tier 3,,none
 BeReal,Social Media,Tier 3,,none
 Telegram,Messaging,Tier 3,,none
-Signal,Messaging,Tier 3,,none
+Signal,Messaging,Tier 3,signal.org,none
 Tinder,Dating,Tier 3,,none
-Hinge,Dating,Tier 3,,none
+Hinge,Dating,Tier 3,hinge.co,none
 Bumble,Dating,Tier 3,,none
 Grindr,Dating,Tier 3,,none
 Match.com,Dating,Tier 3,,none
@@ -239,23 +239,23 @@ OkCupid,Dating,Tier 3,,none
 Netflix,Streaming,Tier 3,,none
 Disney+,Streaming,Tier 3,,none
 Hulu,Streaming,Tier 3,,none
-Max,Streaming,Tier 3,,none
+Max,Streaming,Tier 3,max.com,none
 Paramount+,Streaming,Tier 3,,none
-Peacock,Streaming,Tier 3,,none
+Peacock,Streaming,Tier 3,peacocktv.com,none
 Spotify,Streaming,Tier 3,,none
 Pandora,Streaming,Tier 3,,none
 SiriusXM,Streaming,Tier 3,,none
 iHeartRadio,Streaming,Tier 3,,none
 Roku,Smart TV & Streaming,Tier 3,,none
-Twitch,Streaming,Tier 3,,none
-Tubi,Streaming,Tier 3,,none
+Twitch,Streaming,Tier 3,twitch.tv,none
+Tubi,Streaming,Tier 3,tubitv.com,none
 Crunchyroll,Streaming,Tier 3,,none
-Fubo,Streaming,Tier 3,,none
+Fubo,Streaming,Tier 3,fubo.tv,none
 Sling TV,Streaming,Tier 3,,none
-Apple,Big Tech,Tier 3,,none
-Amazon,Big Tech,Tier 3,,none
-Google,Big Tech,Tier 3,,none
-Microsoft,Big Tech,Tier 3,,none
+Apple,Big Tech,Tier 3,apple.com,none
+Amazon,Big Tech,Tier 3,amazon.com,none
+Google,Big Tech,Tier 3,google.com,none
+Microsoft,Big Tech,Tier 3,microsoft.com,none
 Roblox,Gaming,Tier 3,,none
 Epic Games,Gaming,Tier 3,,none
 Electronic Arts,Gaming,Tier 3,,none
@@ -270,7 +270,7 @@ Venmo,Fintech,Tier 3,,partial
 Cash App,Fintech,Tier 3,,partial
 Robinhood,Fintech,Tier 3,,partial
 Coinbase,Crypto & Fintech,Tier 3,,partial
-Chime,Fintech,Tier 3,,partial
+Chime,Fintech,Tier 3,chime.com,partial
 SoFi,Fintech,Tier 3,,partial
 Credit Karma,Fintech,Tier 3,,partial
 TurboTax (Intuit),Fintech,Tier 3,,partial
@@ -284,7 +284,7 @@ Lyft,Mobility,Tier 3,,none
 DoorDash,Delivery,Tier 3,,none
 Instacart,Delivery,Tier 3,,none
 Grubhub,Delivery,Tier 3,,none
-Lime,Mobility,Tier 3,,none
+Lime,Mobility,Tier 3,li.me,none
 Turo,Mobility,Tier 3,,none
 Airbnb,Travel,Tier 3,,none
 Expedia,Travel,Tier 3,,none
@@ -314,9 +314,9 @@ Truecaller,Utility App,Tier 3,,none
 GasBuddy,Utility App,Tier 3,,none
 MyFitnessPal,Health App,Tier 3,,none
 Strava,Fitness App,Tier 3,,none
-Flo,Health App,Tier 3,,none
-Clue,Health App,Tier 3,,none
-Calm,Health App,Tier 3,,none
+Flo,Health App,Tier 3,flo.health,none
+Clue,Health App,Tier 3,helloclue.com,none
+Calm,Health App,Tier 3,calm.com,none
 Headspace,Health App,Tier 3,,none
 BetterHelp,Health App,Tier 3,,none
 Noom,Health App,Tier 3,,none
@@ -387,34 +387,34 @@ Quora,Social Media,Tier 3,,none
 Vimeo,Streaming,Tier 3,,none
 Canva,Productivity App,Tier 3,,none
 Adobe,Productivity App,Tier 3,,none
-Notion,Productivity App,Tier 3,,none
+Notion,Productivity App,Tier 3,notion.com,none
 CapCut,Productivity App,Tier 3,,none
 Lemon8,Social Media,Tier 3,,none
-Zelle,Fintech,Tier 3,,partial
-Dave,Fintech,Tier 3,,partial
+Zelle,Fintech,Tier 3,zellepay.com,partial
+Dave,Fintech,Tier 3,dave.com,partial
 MoneyLion,Fintech,Tier 3,,partial
-Citizen,Safety App,Tier 3,,none
+Citizen,Safety App,Tier 3,citizen.com,none
 DraftKings,Sports Betting,Tier 3,,none
 FanDuel,Sports Betting,Tier 3,,none
 Riot Games,Gaming,Tier 3,,none
 The New York Times,News,Tier 3,,none
 The Washington Post,News,Tier 3,,none
-Hopper,Travel,Tier 3,,none
+Hopper,Travel,Tier 3,hopper.com,none
 Kayak,Travel,Tier 3,,none
 Tripadvisor,Travel,Tier 3,,none
 Zocdoc,Telehealth,Tier 3,,partial
 Talkspace,Telehealth,Tier 3,,partial
 Cerebral,Telehealth,Tier 3,,partial
 Plenty of Fish,Dating,Tier 3,,none
-Angi,Home Services App,Tier 3,,none
+Angi,Home Services App,Tier 3,angi.com,none
 Thumbtack,Home Services App,Tier 3,,none
 TaskRabbit,Home Services App,Tier 3,,none
 Waymo,Mobility,Tier 3,,none
 Care.com,Home Services App,Tier 3,,none
-Ember,Smart Kitchen,Tier 1b,,none
+Ember,Smart Kitchen,Tier 1b,ember.com,none
 Meater,Smart Kitchen,Tier 1b,,none
 Tovala,Smart Kitchen,Tier 1b,,none
-Mila,Smart Home,Tier 1b,,none
+Mila,Smart Home,Tier 1b,milacares.com,none
 Molekule,Smart Home,Tier 1b,,none
 Petcube,Pet Tech,Tier 1b,,none
 Petlibro,Pet Tech,Tier 1b,,none
@@ -425,8 +425,8 @@ Miku,Baby Tech,Tier 1b,,none
 Elvie,Baby Tech,Tier 1b,,none
 Willow,Baby Tech,Tier 1b,,none
 Bird Buddy,Smart Home,Tier 1b,,none
-Polar,Wearables,Tier 1b,,none
-Coros,Wearables,Tier 1b,,none
+Polar,Wearables,Tier 1b,polar.com,none
+Coros,Wearables,Tier 1b,coros.com,none
 Amazfit,Wearables,Tier 1b,,none
 Netgear,Home Networking,Tier 1b,,none
 Linksys,Home Networking,Tier 1b,,none
@@ -443,7 +443,7 @@ Mattress Firm,Home Furnishing Retail,Tier 2,,none
 Lands' End,Apparel Retail,Tier 2,,none
 L.L.Bean,Apparel Retail,Tier 2,,none
 J.Crew,Apparel Retail,Tier 2,,none
-Express,Apparel Retail,Tier 2,,none
+Express,Apparel Retail,Tier 2,express.com,none
 Torrid,Apparel Retail,Tier 2,,none
 Carter's,Apparel Retail,Tier 2,,none
 The Children's Place,Apparel Retail,Tier 2,,none
@@ -483,7 +483,7 @@ Chuck E. Cheese,Entertainment Venues,Tier 2,,none
 Main Event,Entertainment Venues,Tier 2,,none
 Lucky Strike Entertainment,Entertainment Venues,Tier 2,,none
 Marcus Theatres,Entertainment Venues,Tier 2,,none
-Life Time,Gyms,Tier 2,,none
+Life Time,Gyms,Tier 2,lifetime.life,none
 Gold's Gym,Gyms,Tier 2,,none
 Club Pilates,Gyms,Tier 2,,none
 Jackson Hewitt,Tax Services,Tier 2,,partial
@@ -493,8 +493,8 @@ PODS,Moving & Storage,Tier 2,,none
 Extra Space Storage,Moving & Storage,Tier 2,,none
 Banfield Pet Hospital,Pet Services,Tier 2,,none
 KinderCare,Child Care,Tier 2,,none
-Rover,Pet Services App,Tier 3,,none
-Shipt,Delivery,Tier 3,,none
+Rover,Pet Services App,Tier 3,rover.com,none
+Shipt,Delivery,Tier 3,shipt.com,none
 Glassdoor,Jobs App,Tier 3,,none
 Indeed,Jobs App,Tier 3,,none
-Cameo,Creator Platform,Tier 3,,none
+Cameo,Creator Platform,Tier 3,cameo.com,none

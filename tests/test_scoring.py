@@ -122,11 +122,12 @@ def test_state_notice_bonus():
     assert best("Keurig Dr Pepper", urls, state=True) == urls[1]
 
 
-# --- failed searches are retried, not recorded -----------------------------
+# --- discovery passes (network replaced by fakes) ---------------------------
 
 class FakeDDGS:
     """Stand-in for ddgs.DDGS: companies in `failing` raise, others return one policy URL."""
     failing: set = set()
+    attempted: set = set()
 
     def __enter__(self):
         return self
@@ -136,36 +137,58 @@ class FakeDDGS:
 
     def text(self, query, **kwargs):
         company = query.split(" official")[0].split(" California")[0]
+        FakeDDGS.attempted.add(company)
         if company in self.failing:
             raise RuntimeError("No results found.")
         slug = company.lower().replace(" ", "")
         return [{"href": f"https://www.{slug}.com/california-privacy-policy"}]
 
 
-def run_discovery(tmp_path, monkeypatch, companies, failing):
+def run_discovery(tmp_path, monkeypatch, companies, failing, website_finds=()):
+    """Run stage 2 with Wikidata, websites and search all faked. Companies in
+    `website_finds` get a policy from pass 1; the rest go to the (fake) search pass."""
     import types
+    import pandas as pd
+
     monkeypatch.setitem(sys.modules, "ddgs", types.SimpleNamespace(DDGS=FakeDDGS))
     monkeypatch.setattr(discover.time, "sleep", lambda s: None)
-    FakeDDGS.failing = set(failing)
+    monkeypatch.setattr(discover, "wikidata_websites", lambda names: {n: [] for n in names})
 
-    seed = tmp_path / "seed.csv"
-    out = tmp_path / "out.csv"
-    import pandas as pd
-    pd.DataFrame({"company": companies, "sub_sector": "x", "utility_tier": "Tier 1"}).to_csv(seed, index=False)
+    def fake_site(company, home):
+        slug = company.lower().replace(" ", "")
+        found = company in website_finds
+        return {**home, "homepage_status": "200",
+                "privacy_policy_url": f"https://www.{slug}.com/privacy" if found else "",
+                "state_notice_url": "", "discovery_method": "website" if found else ""}
+    monkeypatch.setattr(discover, "discover_from_website", fake_site)
+    FakeDDGS.failing, FakeDDGS.attempted = set(failing), set()
+
+    seed, out = tmp_path / "seed.csv", tmp_path / "out.csv"
+    pd.DataFrame({"company": companies, "sub_sector": "x", "utility_tier": "Tier 1a"}).to_csv(seed, index=False)
     monkeypatch.setattr(discover, "ROOT", tmp_path)
     discover.discover_all_urls(seed, out)
-    return pd.read_csv(out) if out.exists() else None
+    return pd.read_csv(out, keep_default_na=False).set_index("company")
 
 
-def test_failed_company_not_recorded_and_retried_on_resume(tmp_path, monkeypatch):
+def test_search_only_runs_for_companies_websites_missed(tmp_path, monkeypatch):
+    df = run_discovery(tmp_path, monkeypatch, ["Acme", "Globex"], failing=set(), website_finds={"Acme"})
+    assert FakeDDGS.attempted == {"Globex"}
+    assert df.loc["Acme", "discovery_method"] == "website"
+    assert df.loc["Globex", "discovery_method"] == "search"
+
+
+def test_failed_search_is_retried_on_next_run(tmp_path, monkeypatch):
     df = run_discovery(tmp_path, monkeypatch, ["Acme", "Globex", "Initech"], failing={"Globex"})
-    assert list(df["company"]) == ["Acme", "Initech"]
+    assert df.loc["Globex", "privacy_policy_url"] == ""
+    assert df.loc["Acme", "privacy_policy_url"] != ""
 
     df = run_discovery(tmp_path, monkeypatch, ["Acme", "Globex", "Initech"], failing=set())
-    assert sorted(df["company"]) == ["Acme", "Globex", "Initech"]
+    assert FakeDDGS.attempted == {"Globex"}  # only the missing one is searched again
+    assert df.loc["Globex", "discovery_method"] == "search"
 
 
-def test_stops_after_repeated_failures(tmp_path, monkeypatch):
+def test_search_pass_stops_after_repeated_failures(tmp_path, monkeypatch):
     companies = ["A1", "B2", "C3", "D4", "E5"]
     df = run_discovery(tmp_path, monkeypatch, companies, failing=set(companies))
-    assert df is None  # nothing written when every search fails
+    assert len(FakeDDGS.attempted) == discover.MAX_CONSECUTIVE_FAILURES
+    assert len(df) == 5  # website-pass rows are kept even though search failed

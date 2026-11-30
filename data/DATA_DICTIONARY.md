@@ -27,13 +27,16 @@ All stage 1 columns, plus:
 
 | Column | Type | Description |
 | :--- | :--- | :--- |
-| `privacy_policy_url` | `str` | Best-scoring general privacy policy URL (empty if none scored above 0). |
-| `main_confidence` | `int` | Heuristic score for `privacy_policy_url`. |
-| `main_domain_match` | `str` | `strong`, `weak`, or `none`: how well the URL's domain matches the company. |
-| `state_notice_url` | `str` | Best-scoring California / U.S. state notice URL (empty if same as main policy). |
-| `state_confidence` | `int` | Heuristic score for `state_notice_url`. |
-| `state_domain_match` | `str` | `strong`, `weak`, or `none`. |
-| `needs_manual_review` | `bool` | `True` if the main URL is missing, scored under 40, or isn't a `strong` domain match. |
+| `homepage_url` | `str` | Company homepage (after redirects). |
+| `wikidata_id` | `str` | Wikidata item the homepage came from, if any. |
+| `homepage_source` | `str` | `wikidata`, `wikidata_low_notability`, `wikidata_weak_match`, `official_domain`, or `guessed`. |
+| `homepage_status` | `str` | HTTP status of the homepage, or `unreachable` / `robots_disallowed` / `no_homepage`. |
+| `privacy_policy_url` | `str` | General privacy policy URL (empty if not found). |
+| `state_notice_url` | `str` | California / U.S. state notice URL, possibly an in-page section (`#california`); empty if not found. |
+| `discovery_method` | `str` | `website`, `website_common_path`, `search`, or empty if not found. |
+| `search_score` | `int` | Heuristic score, for rows found by search only. |
+| `main_domain_match` | `str` | `strong` if the policy is on the homepage's domain, otherwise `strong` / `weak` / `none` against the company name. |
+| `needs_manual_review` | `bool` | See METHODOLOGY.md §2, Manual review. |
 
 ## Final dataset (planned)
 

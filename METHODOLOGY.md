@@ -53,24 +53,45 @@ Possible further sources: NRF Top 100 Retailers, QSR Magazine Top 50, top free U
 
 ## 2. URL Discovery
 
-`src/02_discover_urls.py` runs two web searches per company (via the `ddgs` metasearch library, trying Bing, then Google, then its automatic backend, since individual engines often refuse automated queries for a while):
+`src/02_discover_urls.py` finds two documents per company: the general privacy policy and the California / U.S. state notice. It works in two passes.
+
+### Pass 1: the company's own website
+
+Implemented in [`src/website_discovery.py`](src/website_discovery.py).
+
+1. **Find the homepage on Wikidata.** Official websites (property P856) for all companies are fetched in a handful of batched SPARQL queries, matching each company's name and a few variants ("Hershey Company (The)" → "The Hershey Company"; "TJ Maxx (TJX)" → "TJX"). A website is accepted only if:
+   * it's a U.S. site (no `.co.uk`, `walmart.ca`, or `/gb/en/` paths), and
+   * its domain matches the company (rules below), or equals `official_domain` when one is set.
+
+   Ties go to the most specific name variant, then the most notable Wikidata item (most Wikipedia links), then the shortest URL, so `tacobell.com` beats Taco Bell's individual store-location pages. If nothing matches, `https://www.<name>.com` is tried.
+2. **Read the footer.** The homepage is fetched and every link is scored. A link reading "Privacy Policy" scores high; cookie policies, opt-out forms ("Your Privacy Choices", "Do Not Sell or Share"), sub-policies ("Financial Products Privacy Policy"), and job-applicant notices score low. State notices must say so ("California", "CCPA", "U.S. State Privacy", "Notice at Collection") and must be on the company's own domain, which rules out links to the statute itself.
+3. **Follow the policy one hop.** If the homepage has no state notice link, the privacy policy page is fetched and searched for one, including in-page sections such as `#california-residents`.
+4. **Try common paths.** If the homepage links no policy (often because its footer is built with JavaScript), `/privacy`, `/privacy-policy`, and similar are tried; a page counts only if its title mentions privacy.
+
+Requests identify themselves honestly (`PrivacyPolicyResearch/0.1`) and respect `robots.txt`.
+
+**Generic brand names.** Names like "Express", "Max", "Ember", or "Dave" match many unrelated things (the UK *Daily Express*, Cinemax, a bus company). For 48 such brands, `official_domain` is set by hand in `curated_brands.csv`, which overrides everything else.
+
+### Pass 2: web search fallback
+
+Only companies that pass 1 couldn't resolve are searched, via the `ddgs` metasearch library (Bing, then Google, then its automatic backend). Search engines often refuse automated queries, so this pass stops after 3 failures in a row and picks up where it left off on the next run; `--no-search` skips it. Two searches per company:
 
 * `"{company} official privacy policy"`
 * `"{company} California notice at collection privacy"`
 
 The top 10 results for each are scored, and the highest-scoring URL is kept if its score is above 0.
 
-**Domain match.** Each URL's domain is classified against the company name:
+**Domain match** (used by both passes). Each URL's domain is classified against the company name:
 
 | Match | Rule | Example | Score |
 | :--- | :--- | :--- | ---: |
-| `strong` | Domain equals the compact name, its first distinctive word, a parenthetical alias, or a close prefix | `dominos.com` for *Domino's Pizza*; `facebook.com` for *Meta (Facebook/Instagram)* | +40 |
-| `weak` | Domain contains the name plus other words | `dominospizzaenterprises.com` (the Australian company) | +10 |
+| `strong` | Domain equals the compact name, its first distinctive word, a parenthetical alias, or a close prefix (names of 4+ letters only) | `dominos.com` for *Domino's Pizza*; `facebook.com` for *Meta (Facebook/Instagram)* | +40 |
+| `weak` | Domain contains the name (4+ letters) plus other words | `dominospizzaenterprises.com` (the Australian company) | +10 |
 | `none` | No overlap | | −20 |
 
 If `official_domain` is filled in for a brand in `data/curated_brands.csv`, only URLs on that registered domain are accepted. This is the fix for brands whose domain doesn't resemble their name (e.g. `aa.com` for American Airlines).
 
-**Other signals:**
+**Other search-result signals:**
 
 | Signal | Score |
 | :--- | ---: |
@@ -81,15 +102,23 @@ If `official_domain` is filled in for a brand in `data/curated_brands.csv`, only
 | `/en-us/` or `/us/` locale path | +5 |
 | News, blog, press, article, or form paths | −25 |
 | PDF | −10 |
-| Non-U.S. country TLD (`.com.au`, `.co.uk`, `.ca`, ...) | −40 |
+| Non-U.S. country ending (`.com.au`, `.co.uk`, `.ca`, ...; generic endings like `.co`, `.io`, `.tv` are fine) | −40 |
 | Locale subdomain or path (`es.ford.com`, `/gb/en/`) | −30 |
 | Not the consumer notice: job applicant, employee, vendor, investor pages; `jobs.`, `press.`, `blog.` subdomains | −40 |
 | Third-party site (Wikipedia, news, review sites, app stores, policy generators), unless it is the company's own domain | reject |
 | User-generated content on the company's domain (forum threads, Q&A) | reject |
 
-A row is flagged `needs_manual_review` if no main policy was found, its score is under 40, or its domain match isn't `strong`. The fix for a flagged row is to fill in `official_domain` and rerun that company. The script saves a checkpoint every 25 companies and resumes from it. A company whose searches fail on every backend is not recorded, so a later run retries it. After 3 failures in a row the run stops, since that usually means the engines are rate-limiting.
+### Manual review
 
-The scoring rules are covered by offline tests in [`tests/test_scoring.py`](tests/test_scoring.py), including the wrong matches from early test runs (Domino's matching the Australian company, Ford matching a Spanish subdomain, a job-applicant notice, a Reddit thread).
+A row is flagged `needs_manual_review` if:
+
+* no privacy policy was found,
+* the homepage was guessed, or came from a Wikidata item that is obscure (fewer than 3 Wikipedia links) or only partly matches the name (`onepeloton.com` for Peloton), or
+* the policy is on a domain that's neither the homepage's nor a strong match for the company name.
+
+The fix for a flagged row is to set `official_domain` in `curated_brands.csv` (or correct the URL by hand) and rerun stages 1 and 2. Results are saved as they come in, and reruns resume where the last run stopped.
+
+Both passes are covered by offline tests built from wrong matches seen in live runs: [`tests/test_website_discovery.py`](tests/test_website_discovery.py) (Walmart's Canadian site, the UK *Express*, store-location pages, a link to the statute) and [`tests/test_scoring.py`](tests/test_scoring.py) (Domino's matching the Australian company, Ford's Spanish subdomain, a job-applicant notice, a Reddit thread).
 
 ## 3. Scraping (planned)
 

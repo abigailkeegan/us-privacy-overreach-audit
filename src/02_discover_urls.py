@@ -1,24 +1,26 @@
 """Stage 2: discover each company's privacy policy and U.S. state notice URLs.
 
-For every company in data/companies_seed_500.csv, runs two DuckDuckGo searches
-(general privacy policy, and California / state "Notice at Collection") and
-picks the best result by scoring each candidate URL on:
+Pass 1 — company websites (src/website_discovery.py):
+    look up each company's official website on Wikidata, open the homepage,
+    and follow its "Privacy Policy" / "California Privacy Notice" links.
 
-* whether its domain belongs to the company (or matches `official_domain`
-  when one is set in data/curated_brands.csv),
-* whether its path looks like a privacy policy or state notice,
-* penalties for non-U.S. versions (country TLDs, locale subdomains and paths),
-  news/blog pages, PDFs, and third-party sites.
+Pass 2 — web search fallback, only for companies pass 1 couldn't resolve:
+    two searches per company ("<company> official privacy policy" and
+    "<company> California notice at collection privacy"), scored on whether the
+    domain belongs to the company, whether the path looks like a policy, and
+    penalties for non-U.S. versions, news/blog pages, PDFs, and third-party sites.
+    Search engines often block automated queries; pass 2 stops after 3 failures
+    in a row and can be rerun later (or skipped with --no-search).
 
-Progress is checkpointed every 25 companies, so the script can be re-run to
-resume after rate limiting.
+Results are saved as they come in; rerunning resumes where the last run stopped.
 
 Output: data/companies_urls_500.csv
 """
 
+import argparse
 import random
-import re
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -26,7 +28,8 @@ import pandas as pd
 import tldextract
 from tqdm import tqdm
 
-from common import name_variants
+from common import domain_match, locale_penalty, name_variants  # noqa: F401  (re-exported for tests)
+from website_discovery import choose_homepage, discover_from_website, registered_domain, wikidata_websites
 
 ROOT = Path(__file__).resolve().parent.parent
 INPUT_CSV = ROOT / "data" / "companies_seed_500.csv"
@@ -34,6 +37,8 @@ OUTPUT_CSV = ROOT / "data" / "companies_urls_500.csv"
 
 MANUAL_REVIEW_THRESHOLD = 40
 CHECKPOINT_EVERY = 25
+WEBSITE_WORKERS = 6
+REVIEW_HOMEPAGE_SOURCES = {"guessed", "wikidata_weak_match", "wikidata_low_notability"}
 MAX_RESULTS = 10
 SEARCH_BACKENDS = ["bing", "google", "auto"]
 MAX_CONSECUTIVE_FAILURES = 3
@@ -48,13 +53,6 @@ THIRD_PARTY_DOMAINS = {
     "indeed.com", "crunchbase.com", "apps.apple.com", "play.google.com",
 }
 
-# Top-level suffixes that serve U.S. audiences; anything else (.com.au, .co.uk, .ca, .de) is penalized.
-US_SUFFIXES = {"com", "org", "net", "us", "co", "io", "ai", "app", "tv", "gov", "edu", "health", "bank", "me"}
-
-# Two-letter subdomains / path segments that are not country or language codes.
-LOCALE_ALLOW = {"us", "en", "en-us", "en_us", "my", "go", "id"}
-LOCALE_RE = re.compile(r"^[a-z]{2}([-_][a-z]{2})?$")
-
 STATE_NOTICE_KEYWORDS = ["california", "ccpa", "cpra", "state", "us-privacy"]
 BAD_PATH_KEYWORDS = ["/news/", "/blog/", "/press/", "/article/", "/articles/", "/stories/", "/forms/"]
 # User-generated content on the company's own domain (forum threads, Q&A) is never the policy.
@@ -62,48 +60,6 @@ USER_CONTENT_KEYWORDS = ["/comments/", "/r/", "/forum", "/community/", "/discuss
 # Company pages that are privacy notices, but not the consumer one.
 NON_CONSUMER_KEYWORDS = ["applicant", "employee", "candidate", "career", "recruit", "jobs", "vendor", "supplier", "investor"]
 NON_CONSUMER_SUBDOMAINS = {"jobs", "careers", "press", "blog", "media", "news", "newsroom", "investors", "ir", "corporate"}
-
-
-def domain_match(url: str, company: str, official_domain: str = "") -> str:
-    """Classify how well a URL's domain matches the company: strong, weak, or none."""
-    ext = tldextract.extract(url)
-    registered = f"{ext.domain}.{ext.suffix}".lower()
-    if official_domain:
-        return "strong" if registered == official_domain.lower() else "none"
-
-    domain = ext.domain.lower().replace("-", "")
-    compact, distinctive, alternates = name_variants(company)
-    if not domain:
-        return "none"
-
-    # Exact matches: dominos.com for "Domino's Pizza", keurigdrpepper.com, facebook.com for Meta.
-    if domain in {compact, *alternates} or (distinctive and domain == distinctive[0]):
-        return "strong"
-    # Compact name is a short prefix of the domain or vice versa: kiausa.com, chickfila.com.
-    if len(domain) >= 3 and (compact.startswith(domain) or domain.startswith(compact)) \
-            and abs(len(domain) - len(compact)) <= 4:
-        return "strong"
-    # Domain contains the name but with extra words: dominospizzaenterprises.com.
-    if any(tok in domain for tok in [compact, *alternates, *distinctive] if len(tok) >= 3):
-        return "weak"
-    return "none"
-
-
-def locale_penalty(url: str) -> int:
-    """Penalty for URLs that point at a non-U.S. version of a site."""
-    ext = tldextract.extract(url)
-    penalty = 0
-    if ext.suffix.lower() not in US_SUFFIXES:
-        penalty -= 40
-
-    first_sub = ext.subdomain.lower().split(".")[0] if ext.subdomain else ""
-    if LOCALE_RE.match(first_sub) and first_sub not in LOCALE_ALLOW:
-        penalty -= 30
-
-    segments = [s for s in urlparse(url.lower()).path.split("/") if s]
-    if segments and LOCALE_RE.match(segments[0]):
-        penalty += 5 if segments[0] in LOCALE_ALLOW else -30
-    return penalty
 
 
 def score_candidate(url: str, company: str, is_state_notice: bool = False, official_domain: str = "") -> tuple[int, str]:
@@ -217,70 +173,132 @@ def discover_one(ddgs, company: str, official_domain: str = "") -> dict:
     }
 
 
-def discover_all_urls(input_csv: Path = INPUT_CSV, output_csv: Path = OUTPUT_CSV) -> pd.DataFrame:
+def policy_domain_match(row: dict) -> str:
+    """How well the privacy policy URL belongs to the company: same site as the homepage
+    counts as strong; otherwise judge the URL's own domain against the company name."""
+    url = row.get("privacy_policy_url", "")
+    if not url:
+        return "none"
+    if row.get("homepage_url") and registered_domain(url) == registered_domain(row["homepage_url"]):
+        return "strong"
+    return domain_match(url, row["company"], row.get("official_domain", ""))
+
+
+def review_flag(row: dict) -> bool:
+    """Flag rows a person should check: no policy, an uncertain homepage, or a policy off the company's site."""
+    return (
+        not row.get("privacy_policy_url")
+        or row.get("homepage_source") in REVIEW_HOMEPAGE_SOURCES
+        or row.get("main_domain_match") != "strong"
+    )
+
+
+def finalize(row: dict) -> dict:
+    row["main_domain_match"] = policy_domain_match(row)
+    row["needs_manual_review"] = review_flag(row)
+    return row
+
+
+def base_row(seed_row) -> dict:
+    return {
+        "company": seed_row["company"],
+        "sub_sector": seed_row["sub_sector"],
+        "utility_tier": seed_row["utility_tier"],
+        "official_domain": seed_row["official_domain"],
+        "source": seed_row.get("source", ""),
+        "regulated_exemption": seed_row.get("regulated_exemption", "none"),
+    }
+
+
+def save(results: dict, order: list[str], output_csv: Path) -> pd.DataFrame:
+    df = pd.DataFrame([results[c] for c in order if c in results])
+    df.to_csv(output_csv, index=False)
+    return df
+
+
+def website_pass(df: pd.DataFrame, results: dict, output_csv: Path) -> None:
+    todo = df[~df["company"].isin(results)]
+    if todo.empty:
+        return
+    print(f"Pass 1: looking up {len(todo)} companies on Wikidata...")
+    candidates = wikidata_websites(list(todo["company"]))
+    order = list(df["company"])
+
+    def work(seed_row):
+        home = choose_homepage(seed_row["company"], candidates[seed_row["company"]], seed_row["official_domain"])
+        return {**base_row(seed_row), **discover_from_website(seed_row["company"], home)}
+
+    with ThreadPoolExecutor(WEBSITE_WORKERS) as ex:
+        futures = [ex.submit(work, r) for _, r in todo.iterrows()]
+        for i, fut in enumerate(tqdm(as_completed(futures), total=len(futures), desc="Pass 1: company websites"), 1):
+            row = finalize(fut.result())
+            results[row["company"]] = row
+            if i % CHECKPOINT_EVERY == 0:
+                save(results, order, output_csv)
+    save(results, order, output_csv)
+
+
+def search_pass(df: pd.DataFrame, results: dict, output_csv: Path) -> None:
     from ddgs import DDGS
 
-    df = pd.read_csv(input_csv)
-    if "official_domain" not in df.columns:
-        df["official_domain"] = ""
-    df["official_domain"] = df["official_domain"].fillna("")
-
-    if output_csv.exists():
-        df_done = pd.read_csv(output_csv)
-        results = df_done.to_dict("records")
-        done_set = set(df_done["company"])
-        print(f"Resuming from checkpoint: {len(done_set)}/{len(df)} already processed.")
-    else:
-        results, done_set = [], set()
-
+    order = list(df["company"])
+    todo = [c for c in order if c in results and not results[c].get("privacy_policy_url")]
+    if not todo:
+        return
+    print(f"Pass 2: searching for {len(todo)} companies the websites didn't resolve...")
     consecutive_failures = 0
-    skipped = 0
     with DDGS() as ddgs:
-        for _, row in tqdm(df.iterrows(), total=len(df), desc="Discovering policy URLs"):
-            company = row["company"]
-            if company in done_set:
-                continue
-
-            # A failed search is not recorded, so the company is retried on the next run.
+        for company in tqdm(todo, desc="Pass 2: web search"):
+            row = results[company]
             try:
                 found = discover_one(ddgs, company, row["official_domain"])
             except SearchFailed as e:
-                skipped += 1
                 consecutive_failures += 1
                 tqdm.write(f"Search failed on all backends, will retry next run: {e}")
                 if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
-                    tqdm.write(f"\n{consecutive_failures} companies in a row failed: search engines are "
-                               "likely rate-limiting. Stopping; wait a while and rerun to resume.")
+                    tqdm.write(f"\n{consecutive_failures} searches in a row failed: search engines are likely "
+                               "rate-limiting. Stopping pass 2; rerun later to continue.")
                     break
                 continue
             consecutive_failures = 0
+            if found["privacy_policy_url"]:
+                row["privacy_policy_url"] = found["privacy_policy_url"]
+                row["state_notice_url"] = row.get("state_notice_url") or found["state_notice_url"]
+                row["discovery_method"] = "search"
+                row["search_score"] = found["main_confidence"]
+            results[company] = finalize(row)
+            save(results, order, output_csv)
 
-            results.append({
-                "company": company,
-                "sub_sector": row["sub_sector"],
-                "utility_tier": row["utility_tier"],
-                "official_domain": row["official_domain"],
-                "source": row.get("source", ""),
-                "regulated_exemption": row.get("regulated_exemption", "none"),
-                **found,
-            })
 
-            if len(results) % CHECKPOINT_EVERY == 0:
-                pd.DataFrame(results).to_csv(output_csv, index=False)
+def discover_all_urls(input_csv: Path = INPUT_CSV, output_csv: Path = OUTPUT_CSV, use_search: bool = True) -> pd.DataFrame:
+    df = pd.read_csv(input_csv, keep_default_na=False)
+    for col, default in (("official_domain", ""), ("source", ""), ("regulated_exemption", "none")):
+        if col not in df.columns:
+            df[col] = default
 
-    df_final = pd.DataFrame(results)
-    if df_final.empty:
-        print("\nNo companies completed; nothing saved.")
-        return df_final
-    df_final.to_csv(output_csv, index=False)
+    results: dict[str, dict] = {}
+    if output_csv.exists():
+        done = pd.read_csv(output_csv, keep_default_na=False)
+        results = {r["company"]: finalize(r) for r in done.to_dict("records")}  # recompute flags read back as text
+        print(f"Resuming: {len(results)}/{len(df)} companies already have a website-pass result.")
 
-    remaining = len(df) - len(df_final)
-    print(f"\nSaved {len(df_final)} rows to {output_csv.relative_to(ROOT)}.")
-    if remaining:
-        print(f"{remaining} companies still to do ({skipped} failed this run). Rerun to resume.")
-    print(f"Rows flagged for manual review: {int(df_final['needs_manual_review'].sum())}")
-    return df_final
+    website_pass(df, results, output_csv)
+    if use_search:
+        search_pass(df, results, output_csv)
+
+    df_out = save(results, list(df["company"]), output_csv)
+    found = (df_out["privacy_policy_url"] != "").sum()
+    print(f"\nSaved {len(df_out)} rows to {output_csv.relative_to(ROOT)}.")
+    print(f"Privacy policy found: {found}/{len(df_out)}  "
+          f"(website: {(df_out['discovery_method'].str.startswith('website')).sum()}, "
+          f"search: {(df_out['discovery_method'] == 'search').sum()})")
+    print(f"State notice found:   {(df_out['state_notice_url'] != '').sum()}/{len(df_out)}")
+    print(f"Flagged for manual review: {int(df_out['needs_manual_review'].sum())}")
+    return df_out
 
 
 if __name__ == "__main__":
-    discover_all_urls()
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--no-search", action="store_true", help="skip the web search fallback (pass 2)")
+    args = parser.parse_args()
+    discover_all_urls(use_search=not args.no_search)

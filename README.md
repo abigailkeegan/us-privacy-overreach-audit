@@ -53,7 +53,7 @@ Tier 3 is the comparison group: data use is expected there. The question is how 
 | Stage | Script | Status |
 | :--- | :--- | :--- |
 | 1. Build stratified company list | [`src/01_build_companies.py`](src/01_build_companies.py) | ✅ Implemented |
-| 2. Discover privacy policy + state notice URLs | [`src/02_discover_urls.py`](src/02_discover_urls.py) | ✅ Implemented |
+| 2. Discover privacy policy + state notice URLs (company website via Wikidata, search fallback) | [`src/02_discover_urls.py`](src/02_discover_urls.py) | ✅ Implemented |
 | 3. Scrape policies (Playwright, accordion expansion, Wayback fallback) | `src/03_scrape_policies.py` | 🔜 Planned |
 | 4. Extract features (readability, regex flags, LLM extraction) | `src/04_extract_features.py` | 🔜 Planned |
 | 5. Analysis & figures | `notebooks/` | 🔜 Planned |
@@ -111,7 +111,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 python src/01_build_companies.py   # -> data/companies_seed_500.csv
-python src/02_discover_urls.py     # -> data/companies_urls_500.csv (~40 min, resumable)
+python src/02_discover_urls.py     # -> data/companies_urls_500.csv (resumable; --no-search skips the search fallback)
 
 pytest tests                       # offline tests for URL scoring
 ```
@@ -151,12 +151,14 @@ After stage 2, filter `data/companies_urls_500.csv` for `needs_manual_review == 
 │   ├── purpose_map.csv     # Purpose phrase -> Deliver / Improve / Monetize
 │   └── companies_seed_500.csv  # Stage 1 output
 ├── src/
-│   ├── common.py           # Shared name-normalization helpers
+│   ├── common.py           # Shared name and domain helpers
+│   ├── website_discovery.py # Finds policies from company websites (Wikidata + footer links)
 │   ├── purpose_map.py      # Applies purpose_map.csv to purpose phrases
 │   ├── 01_build_companies.py
 │   └── 02_discover_urls.py
 ├── tests/
-│   ├── test_scoring.py     # Offline tests for URL scoring
+│   ├── test_scoring.py     # Offline tests for search-result scoring
+│   ├── test_website_discovery.py # Offline tests for website discovery
 │   └── test_purpose_map.py # Tests for purpose classification
 ├── notebooks/              # Analysis (planned)
 └── figures/                # Charts embedded in this README (planned)

@@ -1,0 +1,108 @@
+"""Offline tests for src/website_discovery.py, built from cases seen in live runs."""
+
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+
+from website_discovery import (  # noqa: E402
+    best_link, choose_homepage, links, name_queries, score_main_link, score_state_link,
+)
+
+
+def cand(site, qid="Q1", sitelinks=10, priority=0):
+    return {"site": site, "qid": qid, "sitelinks": sitelinks, "priority": priority}
+
+
+# --- name variants for Wikidata lookup ----------------------------------------
+
+def test_name_queries():
+    assert name_queries("Hershey Company (The)")[:3] == ["Hershey Company (The)", "The Hershey Company", "Hershey Company"]
+    assert "TJX" in name_queries("TJ Maxx (TJX)")
+    assert "Toyota" in name_queries("Toyota USA")
+
+
+# --- choosing the homepage ------------------------------------------------------
+
+def test_us_site_beats_canadian_site():
+    home = choose_homepage("Walmart", [cand("https://www.walmart.ca/en"), cand("https://www.walmart.com/")])
+    assert home["homepage_url"] == "https://www.walmart.com/"
+
+
+def test_uk_site_rejected():
+    home = choose_homepage("Express", [cand("https://www.express.co.uk/")])
+    assert home["homepage_source"] == "guessed"
+
+
+def test_official_domain_wins_over_name_match():
+    home = choose_homepage("Express", [cand("https://expressjs.com/")], official_domain="express.com")
+    assert home["homepage_url"] == "https://www.express.com"
+
+
+def test_main_site_beats_store_location_page():
+    home = choose_homepage("Taco Bell", [
+        cand("https://locations.tacobell.com/la/natchitoches/127-south-dr.html", "Q2", sitelinks=1),
+        cand("https://www.tacobell.com/", "Q752941", sitelinks=49),
+    ])
+    assert home["homepage_url"] == "https://www.tacobell.com/"
+
+
+def test_short_name_needs_exact_domain():
+    home = choose_homepage("Max", [cand("https://www.maxnd.com/")])
+    assert home["homepage_url"] != "https://www.maxnd.com/"
+
+
+def test_weak_match_accepted_but_flagged():
+    home = choose_homepage("Peloton", [cand("https://www.onepeloton.com/")])
+    assert home["homepage_url"] == "https://www.onepeloton.com/"
+    assert home["homepage_source"] == "wikidata_weak_match"
+
+
+def test_low_notability_flagged():
+    home = choose_homepage("Calm", [cand("http://www.calm.com/", sitelinks=1)])
+    assert home["homepage_source"] == "wikidata_low_notability"
+
+
+# --- link scoring ----------------------------------------------------------------
+
+FOOTER = """
+<footer>
+  <a href="/careers">Careers</a>
+  <a href="/legal/applicant-privacy">Job Applicant Privacy Notice</a>
+  <a href="/i/privacy-policy/financial-products">Financial Products Privacy Policy</a>
+  <a href="/i/privacy-policy">Privacy Policy</a>
+  <a href="/cookie-policy">Cookie Policy</a>
+  <a href="https://optout.example-cmp.com/form">Your Privacy Choices</a>
+  <a href="/legal/california-privacy-notice">California Notice at Collection</a>
+  <a href="https://leginfo.legislature.ca.gov/faces/codes_displayText.xhtml?lawCode=CIV">California Consumer Privacy Act</a>
+  <a href="mailto:privacy@example.com">Email privacy team</a>
+</footer>
+"""
+
+
+def test_footer_main_policy():
+    pairs = links(FOOTER, "https://www.kroger.com/")
+    url, _ = best_link(pairs, score_main_link)
+    assert url == "https://www.kroger.com/i/privacy-policy"
+
+
+def test_footer_state_notice_stays_on_company_site():
+    pairs = links(FOOTER, "https://www.kroger.com/")
+    url, _ = best_link(pairs, score_state_link, domains={"kroger.com"})
+    assert url == "https://www.kroger.com/legal/california-privacy-notice"
+
+
+@pytest.mark.parametrize("url, text", [
+    ("https://optout.example-cmp.com/form", "Your Privacy Choices"),
+    ("https://www.example.com/do-not-sell", "Do Not Sell or Share My Personal Information"),
+    ("https://www.example.com/privacy", "Privacy Policy"),  # not a state notice at all
+])
+def test_not_state_notices(url, text):
+    assert score_state_link(url, text) <= 0
+
+
+def test_in_page_state_section_counts():
+    assert score_state_link("https://www.calm.com/privacy-policy#information-for-california-residents",
+                            "Information for California Residents") > 0

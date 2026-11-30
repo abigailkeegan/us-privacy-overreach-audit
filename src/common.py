@@ -1,6 +1,9 @@
 """Name-handling helpers shared by the pipeline stages."""
 
 import re
+from urllib.parse import urlparse
+
+import tldextract
 
 _SUFFIXES = re.compile(
     r"\b(incorporated|inc|corporation|corp|company|co|holdings|group|plc|ltd|llc|the)\b"
@@ -39,3 +42,62 @@ def name_variants(company: str) -> tuple[str, list[str], list[str]]:
             if alt:
                 alternates.append(alt)
     return compact, distinctive, alternates
+
+
+def domain_match(url: str, company: str, official_domain: str = "") -> str:
+    """Classify how well a URL's domain matches the company: strong, weak, or none."""
+    ext = tldextract.extract(url)
+    registered = f"{ext.domain}.{ext.suffix}".lower()
+    if official_domain:
+        return "strong" if registered == official_domain.lower() else "none"
+
+    domain = ext.domain.lower().replace("-", "")
+    compact, distinctive, alternates = name_variants(company)
+    if not domain:
+        return "none"
+
+    # Exact matches: dominos.com for "Domino's Pizza", keurigdrpepper.com, facebook.com for Meta.
+    if domain in {compact, *alternates} or (distinctive and domain == distinctive[0]):
+        return "strong"
+    # Compact name is a short prefix of the domain or vice versa: kiausa.com, chickfila.com.
+    # Short names ("max", "kia") must match exactly, or "maxnd.com" would count.
+    if len(compact) >= 4 and len(domain) >= 4 and (compact.startswith(domain) or domain.startswith(compact)) \
+            and abs(len(domain) - len(compact)) <= 4:
+        return "strong"
+    # Domain contains the name but with extra words: dominospizzaenterprises.com.
+    # Short names ("max" in "cinemax.com") are too common to count as a partial match.
+    if any(tok in domain for tok in [compact, *alternates, *distinctive] if len(tok) >= 4):
+        return "weak"
+    return "none"
+
+
+# Two-letter country endings that are used as generic domains; any other country ending
+# (.com.au, .co.uk, .ca, .de) marks a non-U.S. site. Generic endings (.com, .life, .health) are fine.
+GENERIC_CCTLDS = {"us", "co", "io", "ai", "tv", "me", "fm", "so"}
+
+# Two-letter subdomains / path segments that are not country or language codes.
+LOCALE_ALLOW = {"us", "en", "en-us", "en_us", "my", "go", "id"}
+LOCALE_RE = re.compile(r"^[a-z]{2}([-_][a-z]{2})?$")
+
+
+def locale_penalty(url: str) -> int:
+    """Penalty for URLs that point at a non-U.S. version of a site."""
+    ext = tldextract.extract(url)
+    penalty = 0
+    country = ext.suffix.lower().split(".")[-1]
+    if len(country) == 2 and country not in GENERIC_CCTLDS:
+        penalty -= 40
+
+    first_sub = ext.subdomain.lower().split(".")[0] if ext.subdomain else ""
+    if LOCALE_RE.match(first_sub) and first_sub not in LOCALE_ALLOW:
+        penalty -= 30
+
+    segments = [s for s in urlparse(url.lower()).path.split("/") if s]
+    if segments and LOCALE_RE.match(segments[0]):
+        penalty += 5 if segments[0] in LOCALE_ALLOW else -30
+    return penalty
+
+
+def is_us_site(url: str) -> bool:
+    """True unless the URL points at a non-U.S. version of a site (country TLD, locale subdomain or path)."""
+    return locale_penalty(url) >= 0
