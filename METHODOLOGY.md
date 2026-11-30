@@ -73,37 +73,137 @@ The scoring rules are covered by offline tests in [`tests/test_scoring.py`](test
 
 ## 4. Feature Extraction (planned)
 
-A two-stage funnel keeps LLM cost low:
+### What gets extracted
+
+The guiding rule: **extract what the company wrote; don't judge what it needs.** Every field below is something the policy states, and every value carries an `evidence_quote` pointing to the sentence it came from.
+
+**Data categories.** Use the categories defined in the California Consumer Privacy Act (Cal. Civ. Code § 1798.140), because California notices are legally required to disclose against them:
+
+| Personal information categories | Sensitive personal information (CPRA) |
+| :--- | :--- |
+| Identifiers | Government IDs (SSN, driver's license, passport) |
+| Customer records | Account log-in and password |
+| Protected classifications | Precise geolocation (within 1,850 ft) |
+| Commercial information (purchases) | Racial or ethnic origin, religion, union membership, citizenship |
+| Biometric information | Contents of messages and email |
+| Internet / network activity | Genetic data |
+| Geolocation | Biometrics used to identify you |
+| Sensory data (audio, video, thermal) | Health information |
+| Professional / employment information | Sex life or sexual orientation |
+| Education information | Neural data |
+| Inferences / profiles | |
+
+**For each category, five booleans:**
+
+| Field | Meaning |
+| :--- | :--- |
+| `collected` | The policy says this category is collected. |
+| `disclosed_business_purpose` | Disclosed to service providers or contractors. |
+| `shared` | "Shared" in the CCPA sense: for cross-context behavioral advertising. |
+| `sold` | "Sold" in the CCPA sense: for money or other valuable consideration. |
+| `purposes` | The list of purposes the policy gives for this category, as written, then classified (below). |
+
+These replace the earlier 0–3 scale. The states are kept separate instead of being added together, so "sold your email" never cancels out "collected your biometrics".
+
+**Practice flags** (not CCPA categories, but central to the story):
+
+| Flag | Example language |
+| :--- | :--- |
+| `session_replay` | "record your keystrokes, mouse movements, and form entries" |
+| `data_broker_enrichment` | "we obtain information about you from data brokers" |
+| `ai_training` | "use your information to train artificial intelligence models" |
+| `device_sensors` | cameras, microphones, Bluetooth or Wi-Fi scanning on the product itself |
+| `rights_all_us` | deletion / opt-out offered to all U.S. residents, not only some states |
+| `honors_gpc` | honors Global Privacy Control signals |
+| `arbitration` | mandatory arbitration or class-action waiver |
+
+**Policy context:**
+
+| Field | Values |
+| :--- | :--- |
+| `policy_scope` | `product` (written for this product), `brand` (covers the brand's products and services), or `parent` (one policy for a whole parent company, e.g. Keurig Dr Pepper's covers soda marketing too) |
+| `purpose_linkage` | `per_category` (purposes listed per data category) or `blanket` (one list of purposes for all data) |
+
+### Purpose classification
+
+Every purpose phrase the policy gives is mapped to one of three buckets. This mapping is the one place a judgment is made, so it is published as a fixed table (to live in `data/purpose_map.csv`) and applied the same way to every company:
+
+| Bucket | Meaning | Example phrases |
+| :--- | :--- | :--- |
+| **Deliver** | Needed to provide what the customer asked for | provide the product or service; process orders, payments, shipping; account management; customer support; warranty and recalls; security and fraud prevention; legal compliance |
+| **Improve** | Benefits the company's product, not the customer's transaction | analytics; research and development; product improvement; personalization; machine learning |
+| **Monetize** | Turns the customer's data into revenue | advertising and marketing; targeted / cross-context behavioral advertising; sale; sharing with partners, affiliates' marketing, or data brokers; "commercial purposes" |
+
+*Improve* is a deliberate middle bucket. Analytics and product research are arguable either way, so headline numbers are reported using **Deliver vs. Monetize only**, and a robustness check shows how results change if *Improve* is counted as overreach.
+
+When `purpose_linkage` is `blanket`, every listed purpose is treated as applying to every collected category, because that is the right the company reserved. The share of companies that only give blanket purposes is itself a finding about transparency.
+
+### Pipeline
 
 **Stage 1 — local, no API cost**
 * Word count, reading time (~200 wpm), Flesch-Kincaid grade (`textstat`).
-* Regex flags: `session replay`, `keystroke`, `biometric`, `data broker`, `Global Privacy Control`, `arbitration`, `Do Not Sell or Share`.
-* Retrieve only relevant paragraphs (collection, sharing/selling, tracking technologies, state rights) with a small embedding model such as `BAAI/bge-small-en-v1.5`.
+* Regex pre-flags for practice keywords: `session replay`, `keystroke`, `biometric`, `data broker`, `Global Privacy Control`, `arbitration`, `Do Not Sell or Share`.
+* Retrieve only the relevant paragraphs (collection, purposes, sharing/selling, tracking technologies, state rights) with a small embedding model such as `BAAI/bge-small-en-v1.5`.
 
 **Stage 2 — structured LLM extraction**
-* A Pydantic schema enforces one of four states (0 none, 1 collected, 2 shared, 3 sold) for each of ~15 data categories.
-* Each value is returned with an `evidence_quote`, so every score can be traced to a sentence in the policy.
-* Extra fields: rights granted to all U.S. residents vs. specific states only, GPC honoring, AI-training use, mandatory arbitration.
+* A Pydantic schema enforces the fields above. The model extracts categories, the five booleans, purpose phrases as written, practice flags, and policy context, each with an `evidence_quote`.
+* Purpose phrases are mapped to buckets by `purpose_map.csv` first. Only phrases not in the map go to the LLM, and those are reviewed and added to the map so the mapping stays fixed and inspectable.
+* California notices at collection are processed first where they exist, because they are legally required to list purposes and sale/sharing per category (Cal. Civ. Code § 1798.100).
 
-## 5. Privacy Overreach Index (POI)
+## 5. Measuring Overreach
 
-1. **Functional baseline.** Each product category gets the data it actually needs to work. A coffee maker needs account, shipping, and brew settings, not biometrics or keystroke logs.
-2. **Extraction score.** Weighted sum of the 0–3 states across data categories, with more sensitive categories (biometrics, precise location, protected demographics, session replay) weighted higher.
-3. **Overreach.** The extraction score minus the category baseline, normalized. Low-utility products with high extraction scores rank highest.
+### Principle
 
-Exact weights will be recorded here once fixed.
+The earlier design assigned each product category a "functional baseline" of the data it needs. That required deciding what a coffee maker needs, and the whole ranking depended on that judgment.
+
+This design removes it. **Overreach is measured from the company's own stated purposes:** data the company itself says it uses for something other than delivering the product. The law supplies the rest. The CCPA requires collection to be "reasonably necessary and proportionate" to the disclosed purpose (§ 1798.100(c)), it defines which data is sensitive, and it defines "sold" and "shared". The project applies those definitions; it does not invent new ones.
+
+### Metrics
+
+No weights and no composite index. Each metric is a count a reader can check against the policy:
+
+| Metric | Definition | Headline format (illustrative, no real data yet) |
+| :--- | :--- | :--- |
+| **Monetized categories** | Categories the policy says are used for a *Monetize* purpose | "[Brand]'s policy says N kinds of your data are used for advertising or sale" |
+| **Sold or shared** | Categories the company discloses as sold or shared (legal disclosures) | "N in M fast food apps share your precise location for targeted ads" |
+| **Sensitive data collected** | Sensitive categories collected, and how many go to a *Monetize* purpose | "N of 150 everyday products claim the right to collect biometrics" |
+| **Practice flags** | Session replay, data broker enrichment, AI training, device sensors | "X% of appliance makers record keystrokes on their websites" |
+
+Results are reported as counts per company and as percentages per utility tier. When a single ranking is needed (e.g. a "hall of shame"), companies are ranked by **monetized categories**, with ties broken by **sensitive categories monetized**. That rule fits in one sentence and has no tunable weights.
+
+### Remaining judgment calls
+
+These are the only subjective choices, each stated openly:
+
+1. **Utility tier assignment** — one sentence per tier in [§1](#1-sampling); each company's tier is in `curated_brands.csv` for anyone to dispute.
+2. **Purpose bucket mapping** — fixed and published in `purpose_map.csv`, with the *Improve* robustness check.
+3. **Policy scope** — reported as a column, and every headline is also computed on `product` and `brand` scope policies only, so results aren't driven by parent-company policies.
+
+### Optional: measuring surprise
+
+To turn "would people expect this?" into data instead of opinion, run a short survey (friends, or a paid panel such as Prolific) asking, for a sample of product–data pairs: *"Would you expect a coffee maker company to collect your precise location?"* Pairing the expectation rate with what the policy permits gives the project's strongest kind of finding: *"X% of people didn't expect this; the policy allows it."*
 
 ## 6. Validation (planned)
 
-Hand-label 20–25 policies, stratified by tier, and report precision / recall / F1 for the pipeline per data category:
+Hand-label 25 policies, stratified by tier, and report precision / recall / F1 per field. The most important fields to validate are the ones headlines depend on:
 
 | Field | Precision | Recall | F1 |
 | :--- | ---: | ---: | ---: |
-| *tbd* | | | |
+| `collected` (per category) | | | |
+| `sold` / `shared` | | | |
+| purpose bucket | | | |
+| practice flags | | | |
+| `policy_scope` | | | |
+
+Also check that `purpose_map.csv` classifies phrases consistently: label 100 purpose phrases by hand without looking at the map and report agreement.
 
 ## 7. Analysis Plan
 
-* **Absurdity quadrant:** product utility (x) vs. extraction score (y), with outliers labeled.
-* **Visualizer heatmap:** brands × data types, colored by none / collected / shared / sold.
-* **Readability vs. selling:** Mann-Whitney U test of reading grade between companies that sell data and those that don't.
-* **Third-party network:** bipartite graph of brands → named ad-tech / data brokers (`networkx`), with centrality to find the dominant data aggregators.
+Every chart leads with a plain sentence containing a number, and every claim links to its `evidence_quote`.
+
+* **The heatmap (centerpiece).** Rows are products, sorted from simplest (Tier 1) to most digital (Tier 3); columns are data categories; color shows the strongest disclosed state (none / collected / disclosed / shared / sold). The point to make visible: rows for coffee makers and toothbrushes that look as red as rows for social media.
+* **What you get vs. what they get.** One card per standout product: on the left, what the product does ("makes coffee"); on the right, what its policy says it collects and monetizes, with quotes.
+* **Overreach by tier.** Distribution of monetized categories per tier, to test whether low-utility products collect less than digital platforms (or don't).
+* **A morning's worth of policies.** Total reading time for the policies behind an ordinary morning: coffee maker, car, coffee shop app, grocery run.
+* **Readability vs. selling.** Mann-Whitney U test of reading grade between companies that sell data and those that don't.
+* **Third-party network.** Bipartite graph of brands → named ad-tech and data brokers (`networkx`), with centrality to find where the data ends up.

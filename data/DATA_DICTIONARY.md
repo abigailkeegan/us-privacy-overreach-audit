@@ -33,20 +33,48 @@ All stage 1 columns, plus:
 | `state_domain_match` | `str` | `strong`, `weak`, or `none`. |
 | `needs_manual_review` | `bool` | `True` if the main URL is missing, scored under 40, or isn't a `strong` domain match. |
 
-## `us_privacy_index_500.csv` (final, planned)
+## Final dataset (planned)
+
+Two tables: one row per company, and one row per company × data category. Every boolean is backed by an `evidence_quote` in the extraction output.
+
+### `us_privacy_companies.csv`
 
 | Column | Type | Description |
 | :--- | :--- | :--- |
 | `company` | `str` | Brand name. |
 | `sub_sector` | `str` | Category. |
 | `utility_tier` | `str` | Product Utility Tier. |
+| `policy_scope` | `str` | `product`, `brand`, or `parent`: what the policy covers. |
+| `purpose_linkage` | `str` | `per_category` or `blanket`: whether purposes are given per data category. |
 | `word_count` | `int` | Combined words of general policy and state notice. |
+| `reading_minutes` | `float` | `word_count` / 200. |
 | `fk_grade` | `float` | Flesch-Kincaid grade level. |
-| `geo_precise` | `int` | `0` none, `1` collected, `2` shared, `3` sold. |
-| `biometrics` | `int` | `0` none, `1` collected, `2` shared, `3` sold. |
-| `protected_demographics` | `int` | `0` none, `1` collected, `2` shared, `3` sold. |
-| `browsing_history` | `int` | `0` none, `1` collected, `2` shared, `3` sold. |
-| `session_replay` | `bool` | Policy discloses keystroke / mouse-movement recording. |
-| `data_brokers` | `bool` | Company buys supplemental consumer data from third parties. |
-| `rights_all_us` | `bool` | Deletion / opt-out rights offered to all U.S. residents, not only specific states. |
-| `overreach_score` | `float` | Normalized gap between extraction score and the category's functional baseline. |
+| `n_collected` | `int` | Data categories collected. |
+| `n_monetized` | `int` | Categories used for a *Monetize* purpose. |
+| `n_monetized_incl_improve` | `int` | Same, counting *Improve* purposes too (robustness check). |
+| `n_sold_or_shared` | `int` | Categories disclosed as sold or shared. |
+| `n_sensitive_collected` | `int` | Sensitive categories collected. |
+| `n_sensitive_monetized` | `int` | Sensitive categories used for a *Monetize* purpose. |
+| `session_replay` | `bool` | Discloses keystroke / mouse-movement recording. |
+| `data_broker_enrichment` | `bool` | Obtains data about consumers from data brokers. |
+| `ai_training` | `bool` | Uses consumer data to train AI models. |
+| `device_sensors` | `bool` | Collects from cameras, microphones, or wireless scanning on the product. |
+| `rights_all_us` | `bool` | Deletion / opt-out offered to all U.S. residents, not only some states. |
+| `honors_gpc` | `bool` | Honors Global Privacy Control signals. |
+| `arbitration` | `bool` | Mandatory arbitration or class-action waiver. |
+
+### `us_privacy_categories.csv`
+
+| Column | Type | Description |
+| :--- | :--- | :--- |
+| `company` | `str` | Brand name. |
+| `category` | `str` | CCPA personal information category (e.g. `precise_geolocation`, `biometric`). |
+| `sensitive` | `bool` | Category is *sensitive personal information* under the CPRA. |
+| `collected` | `bool` | Policy says this category is collected. |
+| `disclosed_business_purpose` | `bool` | Disclosed to service providers or contractors. |
+| `shared` | `bool` | Shared for cross-context behavioral advertising. |
+| `sold` | `bool` | Sold for money or other valuable consideration. |
+| `purpose_deliver` | `bool` | At least one stated purpose is *Deliver*. |
+| `purpose_improve` | `bool` | At least one stated purpose is *Improve*. |
+| `purpose_monetize` | `bool` | At least one stated purpose is *Monetize*. |
+| `evidence_quote` | `str` | Sentence(s) from the policy supporting the row. |

@@ -20,11 +20,11 @@ An applied NLP audit comparing what everyday American products actually do for c
 
 Americans agree to privacy policies not just for social media, but to brew coffee, order fast food, or start their cars. The U.S. has no single federal privacy law; consumers face a patchwork of state laws (California's CCPA/CPRA, Virginia's VCDPA, Texas's TDPSA, and others).
 
-This project was inspired by the Reject Convenience video [*"It's a coffee maker. How bad could it be?"*](https://www.youtube.com/watch?v=LekFVRfbmgQ), which manually audits Keurig's privacy policy. The goal here is to turn that manual audit into a quantitative index across hundreds of brands.
+This project was inspired by the Reject Convenience video [*"It's a coffee maker. How bad could it be?"*](https://www.youtube.com/watch?v=LekFVRfbmgQ), which manually audits Keurig's privacy policy. The goal here is to scale that manual audit to hundreds of brands, measuring overreach from what each company's own policy says it does with your data.
 
 Questions:
 
-1. **The overreach gap:** Which consumer sectors show the largest mismatch between core product utility and invasive data collection?
+1. **The overreach gap:** How much data do everyday products say they use for something other than delivering the product (advertising, marketing, sale), and how does that compare across simple products and digital platforms?
 2. **Collection vs. monetization:** What share of everyday brands merely *collect* data versus *share* or *sell* it to ad-tech networks and data brokers?
 3. **Hidden surveillance mechanics:** How common are session replay (keystroke and mouse logging), biometric collection, and third-party data broker enrichment in ordinary retail and IoT policies?
 4. **Rights by state:** Do companies extend deletion and opt-out rights to all Americans, or only to residents of states that require it?
@@ -59,16 +59,18 @@ Tier 3 is the control group: high data collection is expected there. The interes
 
 For each company the pipeline collects **two documents**: the general privacy policy and the California / U.S. state "Notice at Collection". State notices are often structured tables that state plainly what is *sold* versus *shared*, which makes extraction more precise.
 
-Each policy is scored on ~15 standardized data types (precise geolocation, biometrics, protected demographics, session replay, browsing history, data broker enrichment, ...) using four states:
+### How overreach is measured
 
-| Value | State |
-| :--- | :--- |
-| `0` | Not collected |
-| `1` | Collected (first party only) |
-| `2` | Shared (with vendors / partners) |
-| `3` | Sold (as defined under CCPA / state law) |
+The project doesn't decide what a product "needs". It extracts what each company **says** it does:
 
-See [METHODOLOGY.md](METHODOLOGY.md) for the Privacy Overreach Index, extraction design, and validation plan.
+* **Which data it collects**, using the legal categories in California's privacy law (identifiers, precise geolocation, biometrics, browsing activity, inferences, ...), including the categories the law defines as *sensitive*.
+* **Why it collects each one**, using the purposes the policy itself lists, grouped into **Deliver** (provide the product, process orders, support, security), **Improve** (analytics, research), and **Monetize** (advertising, marketing, sale, sharing with data brokers).
+* **Whether it sells or shares it**, using the legal definitions companies must disclose against.
+* **Specific practices**: session replay (keystroke recording), buying data from data brokers, AI training, sensors on the device.
+
+**Overreach = data the company itself says it uses for something other than delivering the product.** Every number is a count, not a weighted score, and every claim links to the sentence in the policy it came from.
+
+See [METHODOLOGY.md](METHODOLOGY.md) for the full extraction design, the purpose mapping, and the validation plan.
 
 ---
 
@@ -77,7 +79,7 @@ See [METHODOLOGY.md](METHODOLOGY.md) for the Privacy Overreach Index, extraction
 *Placeholders: one subsection per research question, each led by a chart.*
 
 ### Finding 1: Smart appliances and fast food vs. social media
-*(`figures/sector_heatmap.png`: the "visualizer" matrix of brands × data types, colored gray / blue / orange / red for none / collected / shared / sold.)*
+*(`figures/sector_heatmap.png`: brands × data categories, sorted from simplest product to most digital, colored by none / collected / disclosed / shared / sold.)*
 
 ### Finding 2: Session replay and data broker enrichment in retail
 *(`figures/surveillance_mechanics_bar.png`)*
@@ -126,7 +128,10 @@ After stage 2, filter `data/companies_urls_500.csv` for `needs_manual_review == 
 - [ ] Readability metrics and regex keyword flags
 - [ ] Pydantic schema + LLM extraction with evidence quotes
 - [ ] Hand-labeled validation set (20–25 policies) with precision / recall
-- [ ] Privacy Overreach Index and figures
+- [x] Overreach measure based on companies' stated purposes (see METHODOLOGY.md §5)
+- [ ] Purpose map (`data/purpose_map.csv`)
+- [ ] Figures: heatmap, "what you get vs. what they get" cards
+- [ ] Optional: consumer expectation survey
 - [ ] Interactive lookup table (Streamlit or GitHub Pages)
 
 ## Repository Layout
