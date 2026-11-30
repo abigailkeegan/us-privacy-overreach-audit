@@ -261,6 +261,7 @@ def discover_all_urls(input_csv: Path = INPUT_CSV, output_csv: Path = OUTPUT_CSV
                 "utility_tier": row["utility_tier"],
                 "official_domain": row["official_domain"],
                 "source": row.get("source", ""),
+                "regulated_exemption": row.get("regulated_exemption", "none"),
                 **found,
             })
 

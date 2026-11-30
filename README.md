@@ -35,17 +35,18 @@ Questions:
 
 ### Sample
 
-**N = 493 U.S. consumer-facing brands**, stratified into three **Product Utility Tiers**:
+**N = 517 U.S. consumer-facing brands**, in four tiers set by an observable rule about the product:
 
-| Tier | Description | Examples | N |
+| Tier | Rule | Examples | N |
 | :--- | :--- | :--- | ---: |
-| **Tier 1** — Low digital utility | Smart appliances, wearables, fast food, automotive | Keurig, iRobot, McDonald's, Ford | 150 |
-| **Tier 2** — Everyday retail & services | Grocery, pharmacy, big-box retail, telecom, airlines, hotels, banks | Walmart, CVS, Kroger, Verizon | 193 |
-| **Tier 3** — Digital, high-utility baseline | Social media, streaming, fintech, mobility, health apps | TikTok, Spotify, Venmo, Uber | 150 |
+| **Tier 1a** — Offline products & food | The product doesn't connect to the internet | Keurig, KitchenAid, LEGO, McDonald's | 90 |
+| **Tier 1b** — Connected devices & cars | The product connects to the internet as standard | Ring, Peloton, Oura, Ember mug, Tesla | 87 |
+| **Tier 2** — Retail & in-person services | You buy goods or an offline service | Walmart, Kroger, Delta, Great Clips | 187 |
+| **Tier 3** — Online services | The product is the app or website | TikTok, Netflix, Venmo, Uber | 153 |
 
-Most companies come from a hand-curated list ([`data/curated_brands.csv`](data/curated_brands.csv)); consumer-facing S&P 500/400 companies top up any tier that falls short.
+Banks, insurers, health plans, and credit bureaus are excluded: federal law exempts most of their data from the California disclosures this project relies on. Partly exempt companies (fintech, telehealth, pharmacies) are kept but flagged.
 
-Tier 3 is the control group: high data collection is expected there. The interesting cases are Tier 1 products that collect like Tier 3 platforms.
+Tier 3 is the comparison group: data use is expected there. The question is how close a coffee maker or a burger chain, products that don't even connect to the internet, come to it.
 
 ### Pipeline
 
@@ -124,6 +125,8 @@ After stage 2, filter `data/companies_urls_500.csv` for `needs_manual_review == 
 - [x] Stratified company seed list
 - [x] Automated privacy policy / state notice URL discovery
 - [x] Rebalanced company list: 150 / 193 / 150 across tiers
+- [x] Refined sample for the purpose-based measure: exempt sectors removed, Tier 1 split into offline (1a) and connected (1b), 517 companies
+- [ ] Group brands that share one privacy policy after URL discovery
 - [ ] Async Playwright scraper with accordion expansion and Wayback Machine fallback
 - [ ] Readability metrics and regex keyword flags
 - [ ] Pydantic schema + LLM extraction with evidence quotes

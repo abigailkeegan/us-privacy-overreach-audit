@@ -4,22 +4,50 @@ This document covers the details behind the README: how companies are sampled, h
 
 ## 1. Sampling
 
-The seed list (`src/01_build_companies.py`) is built tier by tier toward fixed targets:
+The sample is built to answer one question: **what do Americans agree to just to use an ordinary product?** Because overreach is measured from companies' own disclosures under California's privacy law (§4–5), every company must be one whose disclosures are comparable under that law.
 
-| Tier | Meaning | Target | Current |
-| :--- | :--- | ---: | ---: |
-| Tier 1 | Physical goods and food: products that do not need internet surveillance to work | 150 | 150 |
-| Tier 2 | Everyday retail and services | 200 | 193 |
-| Tier 3 | Digital platforms where high data use is expected (control group) | 150 | 150 |
+### Inclusion criteria
 
-Two sources fill each tier:
+A company is included if it:
 
-1. **Curated brands** ([`data/curated_brands.csv`](data/curated_brands.csv), ~430 rows). These are the brands people actually use: smart kitchen and home devices, wearables, fast food chains, automakers, retailers, grocers, telecoms, airlines, social, streaming, fintech, health and AI apps. Curated brands always take priority.
-2. **S&P 500 and S&P 400 constituents** from Wikipedia, used only to top up a tier that is short. Only GICS sub-industries that sell directly to consumers are kept (restaurants, retailers, airlines, telecom, packaged food, ...). Business-to-business sub-industries (regional banks, biotech, life sciences tools, insurance brokers, REITs) are excluded.
+1. **Sells directly to U.S. consumers** (not business-to-business), and
+2. **Publishes a U.S. consumer privacy policy.** The U.S. version is the one analyzed, even for foreign-owned brands (e.g. Toyota USA), and
+3. **Is a for-profit business subject to the CCPA.** The CCPA covers for-profits above a revenue threshold (about $25 million, adjusted for inflation) or that handle data on 100,000+ consumers. Nearly every brand here qualifies; any that turn out to have no California disclosures are flagged during scraping and reported separately.
+
+### Exclusions
+
+* **Banks, insurers, health plans, credit bureaus, and consumer lenders.** Federal laws (GLBA for financial institutions, HIPAA for health plans, FCRA for credit reporting) exempt most of their customer data from the CCPA, so their disclosures omit most of it. Comparing them with a coffee maker would make them look artificially clean.
+* **Nonprofits and government entities** (e.g. USPS), which the CCPA doesn't cover.
+
+### Partly exempt companies
+
+Some included companies have *part* of their data exempt: fintech and payment apps, buy-now-pay-later, and tax preparers (GLBA), and telehealth and pharmacies (HIPAA). They stay in the sample because consumers use them like any other app, but they're marked `regulated_exemption = partial` and every result involving them carries a caveat. Headline numbers are also reported with them excluded.
+
+### Product tiers
+
+Tiers are assigned by an **observable rule about the product**, not a judgment about how much data it should need:
+
+| Tier | Rule | Examples | Target | Current |
+| :--- | :--- | :--- | ---: | ---: |
+| **Tier 1a — Offline products & food** | The main product doesn't connect to the internet | Keurig, KitchenAid, LEGO, McDonald's, Chick-fil-A, Hershey | 90 | 90 |
+| **Tier 1b — Connected devices & cars** | The main product connects to the internet as standard (built-in connectivity, or a companion app central to using it) | Ring, Nest, Peloton, Oura, Ember mug, HP printers, Ford, Tesla | 80 | 87 |
+| **Tier 2 — Retail & in-person services** | You buy goods or an offline service; the website or app is a way to order | Walmart, Kroger, Delta, Marriott, Planet Fitness, Great Clips | 180 | 187 |
+| **Tier 3 — Online services** | The product *is* the app or website | TikTok, Netflix, Venmo, Uber, Duolingo | 150 | 153 |
+
+The split of Tier 1 sharpens the core comparison. A smart thermostat legitimately needs some data to work; a burger or a coffee maker with no internet connection needs almost none, so any data it monetizes stands out. Where a brand sells both kinds of product (e.g. Whirlpool sells some Wi-Fi models), it's tiered by its main product line; borderline calls are visible in `curated_brands.csv`.
+
+### Sources
+
+1. **Curated brands** ([`data/curated_brands.csv`](data/curated_brands.csv), 499 rows). The brands Americans actually use, across smart kitchen and home devices, wearables, restaurant chains, automakers, retailers, grocers, personal services, telecoms, airlines, hotels, and social, streaming, fintech, health and AI apps. Every curated brand is kept.
+2. **S&P 500 and S&P 400 constituents** from Wikipedia, used only to bring a tier up to its target. Only GICS sub-industries that sell directly to consumers are kept, and banking, consumer finance, and managed health care are excluded for the reasons above. Currently this adds 18 consumer-goods makers to Tier 1a (e.g. Clorox, Hershey, PepsiCo).
+
+**Total: 517 companies.** Tier targets are minimums: all curated brands are kept, so a tier can exceed its target.
 
 **Deduplication.** Names are normalized (lowercased, punctuation and corporate suffixes like *Inc.* / *Corporation* removed). An explicit `ALREADY_COVERED` list removes S&P parents of curated brands (e.g. *Yum! Brands* for Taco Bell / KFC / Pizza Hut) and official names that differ from the consumer brand (e.g. *Chipotle Mexican Grill*).
 
-**One row per privacy policy (known gap).** Some curated brands share a parent policy (e.g. Venmo / PayPal, Hulu / Disney+). After URL discovery, rows that resolve to the same policy URL should be merged or flagged so a single policy isn't counted twice.
+### Unit of analysis: the policy, not the brand
+
+Some brands share one privacy policy (e.g. Venmo and PayPal, Hulu and Disney+, Oral-B and Procter & Gamble). Counting both would count one policy twice. After URL discovery, brands that resolve to the same policy are grouped, and statistics are computed **per distinct policy**, with the brands each policy covers listed alongside. `policy_scope` (§4) records whether a policy covers one product, a brand, or a whole parent company.
 
 Possible further sources: NRF Top 100 Retailers, QSR Magazine Top 50, top free U.S. App Store / Google Play apps, the Tranco top-sites list.
 
@@ -196,7 +224,7 @@ Results are reported as counts per company and as percentages per utility tier. 
 
 These are the only subjective choices, each stated openly:
 
-1. **Utility tier assignment** — one sentence per tier in [§1](#1-sampling); each company's tier is in `curated_brands.csv` for anyone to dispute.
+1. **Utility tier assignment**, by the observable connectivity rule in [§1](#product-tiers); each company's tier is in `curated_brands.csv` for anyone to dispute.
 2. **Purpose bucket mapping** — fixed and published in `purpose_map.csv`, with the *Improve* robustness check.
 3. **Policy scope** — reported as a column, and every headline is also computed on `product` and `brand` scope policies only, so results aren't driven by parent-company policies.
 
@@ -222,7 +250,7 @@ Also check that `purpose_map.csv` classifies phrases consistently: label 100 pur
 
 Every chart leads with a plain sentence containing a number, and every claim links to its `evidence_quote`.
 
-* **The heatmap (centerpiece).** Rows are products, sorted from simplest (Tier 1) to most digital (Tier 3); columns are data categories; color shows the strongest disclosed state (none / collected / disclosed / shared / sold). The point to make visible: rows for coffee makers and toothbrushes that look as red as rows for social media.
+* **The heatmap (centerpiece).** Rows are products, sorted from offline products (Tier 1a) through connected devices (1b) and retail (2) to online services (3); columns are data categories; color shows the strongest disclosed state (none / collected / disclosed / shared / sold). The point to make visible: rows for coffee makers and toothbrushes that look as red as rows for social media.
 * **What you get vs. what they get.** One card per standout product: on the left, what the product does ("makes coffee"); on the right, what its policy says it collects and monetizes, with quotes.
 * **Overreach by tier.** Distribution of monetized categories per tier, to test whether low-utility products collect less than digital platforms (or don't).
 * **A morning's worth of policies.** Total reading time for the policies behind an ordinary morning: coffee maker, car, coffee shop app, grocery run.

@@ -4,14 +4,18 @@ Starts from a hand-curated list of everyday consumer brands
 (data/curated_brands.csv), then tops up each Product Utility Tier with
 consumer-facing S&P 500 / S&P 400 constituents scraped from Wikipedia:
 
-    Tier 1  physical goods and food (low digital utility)
-    Tier 2  everyday retail and services
-    Tier 3  digital platforms (high-utility control group)
+    Tier 1a  offline products and food: the product doesn't connect to the internet
+    Tier 1b  connected devices and cars: the product connects as standard
+    Tier 2   everyday retail and in-person services
+    Tier 3   online services: the product is the app or website
 
 Only S&P companies in GICS sub-industries that sell directly to consumers are
 kept (restaurants, retailers, automakers, airlines, telecom, streaming, ...).
-Business-to-business sub-industries such as regional banks, biotech, and
-insurance brokers are excluded.
+Business-to-business sub-industries are excluded, and so are banks, insurers,
+health plans, and consumer lenders, whose customer data is mostly exempt from
+the CCPA (GLBA / HIPAA / FCRA), so their disclosures aren't comparable.
+
+All curated brands are kept; S&P companies only top up a tier to its target.
 
 Output: data/companies_seed_500.csv
 """
@@ -28,7 +32,8 @@ ROOT = Path(__file__).resolve().parent.parent
 CURATED_CSV = ROOT / "data" / "curated_brands.csv"
 OUTPUT_CSV = ROOT / "data" / "companies_seed_500.csv"
 
-TIER_TARGETS = {"Tier 1": 150, "Tier 2": 200, "Tier 3": 150}
+# Minimum size per tier: all curated brands are kept, S&P companies fill any shortfall.
+TIER_TARGETS = {"Tier 1a": 90, "Tier 1b": 80, "Tier 2": 180, "Tier 3": 150}
 
 HEADERS = {"User-Agent": "PrivacyResearchBot/1.0 (portfolio research project)"}
 
@@ -37,20 +42,23 @@ SP_URLS = [
     "https://en.wikipedia.org/wiki/List_of_S%26P_400_companies",
 ]
 
+PARTIAL_EXEMPT_SUB_INDUSTRIES = {"Drug Retail"}
+
 # Consumer-facing GICS sub-industries -> utility tier. Anything not listed is dropped.
 CONSUMER_SUB_INDUSTRIES = {
-    # Tier 1: physical products and food
-    "Restaurants": "Tier 1",
-    "Automobile Manufacturers": "Tier 1",
-    "Motorcycle Manufacturers": "Tier 1",
-    "Household Appliances": "Tier 1",
-    "Consumer Electronics": "Tier 1",
-    "Leisure Products": "Tier 1",
-    "Home Furnishings": "Tier 1",
-    "Packaged Foods & Meats": "Tier 1",
-    "Soft Drinks & Non-alcoholic Beverages": "Tier 1",
-    "Household Products": "Tier 1",
-    "Personal Care Products": "Tier 1",
+    # Tier 1a: offline products and food
+    "Restaurants": "Tier 1a",
+    "Household Appliances": "Tier 1a",
+    "Leisure Products": "Tier 1a",
+    "Home Furnishings": "Tier 1a",
+    "Packaged Foods & Meats": "Tier 1a",
+    "Soft Drinks & Non-alcoholic Beverages": "Tier 1a",
+    "Household Products": "Tier 1a",
+    "Personal Care Products": "Tier 1a",
+    # Tier 1b: connected devices and cars
+    "Automobile Manufacturers": "Tier 1b",
+    "Motorcycle Manufacturers": "Tier 1b",
+    "Consumer Electronics": "Tier 1b",
     # Tier 2: retail and everyday services
     "Broadline Retail": "Tier 2",
     "Apparel Retail": "Tier 2",
@@ -68,12 +76,9 @@ CONSUMER_SUB_INDUSTRIES = {
     "Passenger Airlines": "Tier 2",
     "Casinos & Gaming": "Tier 2",
     "Leisure Facilities": "Tier 2",
-    "Diversified Banks": "Tier 2",
-    "Consumer Finance": "Tier 2",
     "Integrated Telecommunication Services": "Tier 2",
     "Wireless Telecommunication Services": "Tier 2",
     "Cable & Satellite": "Tier 2",
-    "Managed Health Care": "Tier 2",
     # Tier 3: digital platforms
     "Interactive Media & Services": "Tier 3",
     "Movies & Entertainment": "Tier 3",
@@ -112,11 +117,13 @@ def fetch_sp_consumer_companies() -> pd.DataFrame:
                 rows.append((row[name_col], row["GICS Sub-Industry"], tier))
     df = pd.DataFrame(rows, columns=["company", "sub_sector", "utility_tier"])
     df["source"] = "S&P 500/400"
+    # Pharmacy records are HIPAA-covered, so part of a drug retailer's data is exempt.
+    df["regulated_exemption"] = df["sub_sector"].map(lambda s: "partial" if s in PARTIAL_EXEMPT_SUB_INDUSTRIES else "none")
     return df
 
 
 def build_seed_list(targets: dict[str, int] = TIER_TARGETS) -> pd.DataFrame:
-    df_curated = pd.read_csv(CURATED_CSV)
+    df_curated = pd.read_csv(CURATED_CSV, keep_default_na=False)
     df_curated["source"] = "curated"
     df_sp = fetch_sp_consumer_companies()
 
@@ -130,8 +137,9 @@ def build_seed_list(targets: dict[str, int] = TIER_TARGETS) -> pd.DataFrame:
     parts = []
     for tier, n in targets.items():
         df_tier = df_all[df_all["utility_tier"] == tier]
-        df_tier = df_tier.sort_values("source", key=lambda s: s != "curated", kind="stable")
-        parts.append(df_tier.head(n))
+        curated = df_tier[df_tier["source"] == "curated"]
+        top_up = df_tier[df_tier["source"] != "curated"].head(max(0, n - len(curated)))
+        parts.append(pd.concat([curated, top_up]))
     df_out = pd.concat(parts).drop(columns="key").reset_index(drop=True)
 
     OUTPUT_CSV.parent.mkdir(parents=True, exist_ok=True)
@@ -142,6 +150,8 @@ def build_seed_list(targets: dict[str, int] = TIER_TARGETS) -> pd.DataFrame:
     summary["total"] = summary.sum(axis=1)
     summary["target"] = pd.Series(targets)
     print(summary.to_string())
+    n_partial = int((df_out["regulated_exemption"] == "partial").sum())
+    print(f"\nPartly exempt from the CCPA (regulated_exemption = partial): {n_partial}")
     return df_out
 
 

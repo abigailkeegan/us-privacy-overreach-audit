@@ -6,8 +6,9 @@
 | :--- | :--- | :--- |
 | `company` | `str` | Consumer brand name. |
 | `sub_sector` | `str` | Category (e.g. `Smart Kitchen`, `Fast Food`, `Fintech`). |
-| `utility_tier` | `str` | `Tier 1`, `Tier 2`, or `Tier 3`. |
+| `utility_tier` | `str` | `Tier 1a` (offline products & food), `Tier 1b` (connected devices & cars), `Tier 2` (retail & in-person services), or `Tier 3` (online services). |
 | `official_domain` | `str` | Optional. Registered domain (e.g. `aa.com`) that URL discovery must match. |
+| `regulated_exemption` | `str` | `none`, or `partial` if federal law (GLBA / HIPAA) exempts part of the company's data from the CCPA. |
 
 ## `companies_seed_500.csv` (stage 1)
 
@@ -15,8 +16,9 @@
 | :--- | :--- | :--- |
 | `company` | `str` | Consumer brand or parent company name. |
 | `sub_sector` | `str` | Curated category, or GICS sub-industry for S&P constituents. |
-| `utility_tier` | `str` | `Tier 1` (physical goods / food), `Tier 2` (retail / services), `Tier 3` (digital). |
+| `utility_tier` | `str` | `Tier 1a`, `Tier 1b`, `Tier 2`, or `Tier 3` (see `curated_brands.csv` above). |
 | `official_domain` | `str` | Carried over from `curated_brands.csv`; empty for S&P rows. |
+| `regulated_exemption` | `str` | Carried over from `curated_brands.csv`; `partial` for S&P drug retailers. |
 | `source` | `str` | `curated` or `S&P 500/400`. |
 
 ## `companies_urls_500.csv` (stage 2)

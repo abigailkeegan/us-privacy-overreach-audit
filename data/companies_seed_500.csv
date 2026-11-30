@@ -1,494 +1,518 @@
-company,sub_sector,utility_tier,official_domain,source
-Keurig Dr Pepper,Smart Kitchen,Tier 1,,curated
-Nespresso,Smart Kitchen,Tier 1,,curated
-Instant Brands,Smart Kitchen,Tier 1,,curated
-Ninja / SharkNinja,Smart Kitchen,Tier 1,,curated
-Traeger Grills,Smart Kitchen,Tier 1,,curated
-Weber,Smart Kitchen,Tier 1,,curated
-Anova Culinary,Smart Kitchen,Tier 1,,curated
-Breville,Smart Kitchen,Tier 1,,curated
-Cuisinart,Smart Kitchen,Tier 1,,curated
-KitchenAid,Smart Kitchen,Tier 1,,curated
-Vitamix,Smart Kitchen,Tier 1,,curated
-Hamilton Beach,Smart Kitchen,Tier 1,,curated
-Whirlpool,Home Appliances,Tier 1,,curated
-GE Appliances,Home Appliances,Tier 1,,curated
-Samsung Electronics America,Home Appliances & Electronics,Tier 1,,curated
-LG Electronics USA,Home Appliances & Electronics,Tier 1,,curated
-Frigidaire,Home Appliances,Tier 1,,curated
-Bosch Home Appliances,Home Appliances,Tier 1,,curated
-Miele,Home Appliances,Tier 1,,curated
-iRobot (Roomba),Robot Vacuums,Tier 1,,curated
-Dyson,Home Appliances,Tier 1,,curated
-Roborock,Robot Vacuums,Tier 1,,curated
-Ecovacs,Robot Vacuums,Tier 1,,curated
-Eufy (Anker),Smart Home,Tier 1,,curated
-Philips Hue,Smart Home,Tier 1,,curated
-Ring,Smart Home Security,Tier 1,,curated
-Nest (Google),Smart Home,Tier 1,google.com,curated
-Ecobee,Smart Home,Tier 1,,curated
-Chamberlain MyQ,Smart Home,Tier 1,,curated
-Yale Home,Smart Locks,Tier 1,,curated
-Wyze,Smart Home Security,Tier 1,,curated
-Arlo,Smart Home Security,Tier 1,,curated
-SimpliSafe,Smart Home Security,Tier 1,,curated
-ADT,Smart Home Security,Tier 1,,curated
-TP-Link Kasa,Smart Home,Tier 1,,curated
-Govee,Smart Home,Tier 1,,curated
-LIFX,Smart Home,Tier 1,,curated
-Lutron,Smart Home,Tier 1,,curated
-Rachio,Smart Home,Tier 1,,curated
-Eight Sleep,Smart Bedding,Tier 1,,curated
-Sleep Number,Smart Bedding,Tier 1,,curated
-Owlet,Baby Tech,Tier 1,,curated
-Nanit,Baby Tech,Tier 1,,curated
-Hatch,Baby Tech,Tier 1,,curated
-Furbo,Pet Tech,Tier 1,,curated
-Whistle,Pet Tech,Tier 1,,curated
-Whisker (Litter-Robot),Pet Tech,Tier 1,,curated
-Sonos,Smart Audio,Tier 1,,curated
-Bose,Smart Audio,Tier 1,,curated
-JBL (Harman),Smart Audio,Tier 1,,curated
-Vizio,Smart TVs,Tier 1,,curated
-TCL,Smart TVs,Tier 1,,curated
-Hisense,Smart TVs,Tier 1,,curated
-Oral-B,Personal Care IoT,Tier 1,,curated
-Philips Sonicare,Personal Care IoT,Tier 1,,curated
-Quip,Personal Care IoT,Tier 1,,curated
-Therabody,Personal Care IoT,Tier 1,,curated
-Withings,Personal Care IoT,Tier 1,,curated
-Peloton,Connected Fitness,Tier 1,,curated
-Tonal,Connected Fitness,Tier 1,,curated
-Hydrow,Connected Fitness,Tier 1,,curated
-iFIT (NordicTrack),Connected Fitness,Tier 1,,curated
-Bowflex,Connected Fitness,Tier 1,,curated
-Whoop,Wearables,Tier 1,,curated
-Fitbit,Wearables,Tier 1,,curated
-Oura Ring,Wearables,Tier 1,,curated
-Garmin,Wearables & GPS,Tier 1,,curated
-Mattel,Toys,Tier 1,,curated
-Hasbro,Toys,Tier 1,,curated
-LEGO,Toys,Tier 1,,curated
-VTech,Toys,Tier 1,,curated
-McDonald's,Fast Food,Tier 1,,curated
-Starbucks,Fast Food & Coffee,Tier 1,,curated
-Domino's Pizza,Fast Food,Tier 1,dominos.com,curated
-Taco Bell,Fast Food,Tier 1,,curated
-Chick-fil-A,Fast Food,Tier 1,,curated
-Wendy's,Fast Food,Tier 1,,curated
-Burger King,Fast Food,Tier 1,,curated
-Chipotle,Fast Casual,Tier 1,,curated
-Dunkin',Fast Food & Coffee,Tier 1,,curated
-Subway,Fast Food,Tier 1,,curated
-Panera Bread,Fast Casual,Tier 1,,curated
-Pizza Hut,Fast Food,Tier 1,,curated
-Papa Johns,Fast Food,Tier 1,,curated
-KFC,Fast Food,Tier 1,,curated
-Popeyes,Fast Food,Tier 1,,curated
-Sonic Drive-In,Fast Food,Tier 1,,curated
-Arby's,Fast Food,Tier 1,,curated
-Jack in the Box,Fast Food,Tier 1,,curated
-Dairy Queen,Fast Food,Tier 1,,curated
-Little Caesars,Fast Food,Tier 1,,curated
-Five Guys,Fast Food,Tier 1,,curated
-Shake Shack,Fast Casual,Tier 1,,curated
-Wingstop,Fast Food,Tier 1,,curated
-Raising Cane's,Fast Food,Tier 1,,curated
-Whataburger,Fast Food,Tier 1,,curated
-Culver's,Fast Food,Tier 1,,curated
-In-N-Out Burger,Fast Food,Tier 1,,curated
-Zaxby's,Fast Food,Tier 1,,curated
-Jersey Mike's,Fast Food,Tier 1,,curated
-Jimmy John's,Fast Food,Tier 1,,curated
-Firehouse Subs,Fast Food,Tier 1,,curated
-Panda Express,Fast Food,Tier 1,,curated
-Sweetgreen,Fast Casual,Tier 1,,curated
-Cava,Fast Casual,Tier 1,,curated
-Dutch Bros,Fast Food & Coffee,Tier 1,,curated
-Tim Hortons,Fast Food & Coffee,Tier 1,,curated
-Krispy Kreme,Fast Food & Coffee,Tier 1,,curated
-Applebee's,Casual Dining,Tier 1,,curated
-Chili's,Casual Dining,Tier 1,,curated
-Olive Garden,Casual Dining,Tier 1,,curated
-Buffalo Wild Wings,Casual Dining,Tier 1,,curated
-Cracker Barrel,Casual Dining,Tier 1,,curated
-Denny's,Casual Dining,Tier 1,,curated
-IHOP,Casual Dining,Tier 1,,curated
-Texas Roadhouse,Casual Dining,Tier 1,,curated
-Ford Motor Company,Automotive,Tier 1,ford.com,curated
-General Motors,Automotive,Tier 1,,curated
-Toyota USA,Automotive,Tier 1,,curated
-Honda USA,Automotive,Tier 1,,curated
-Subaru of America,Automotive,Tier 1,,curated
-Hyundai USA,Automotive,Tier 1,,curated
-Kia America,Automotive,Tier 1,,curated
-Nissan USA,Automotive,Tier 1,,curated
-Mazda USA,Automotive,Tier 1,,curated
-Tesla,Automotive,Tier 1,,curated
-Stellantis (Jeep/Ram/Dodge),Automotive,Tier 1,,curated
-BMW USA,Automotive,Tier 1,,curated
-Mercedes-Benz USA,Automotive,Tier 1,,curated
-Volkswagen of America,Automotive,Tier 1,,curated
-Audi of America,Automotive,Tier 1,,curated
-Volvo Cars USA,Automotive,Tier 1,,curated
-Rivian,Automotive,Tier 1,,curated
-Lucid Motors,Automotive,Tier 1,,curated
-Harley-Davidson,Automotive,Tier 1,,curated
-Church & Dwight,Household Products,Tier 1,,S&P 500/400
-Clorox,Household Products,Tier 1,,S&P 500/400
-Coca-Cola Company (The),Soft Drinks & Non-alcoholic Beverages,Tier 1,,S&P 500/400
-Colgate-Palmolive,Household Products,Tier 1,,S&P 500/400
-Estée Lauder Companies (The),Personal Care Products,Tier 1,,S&P 500/400
-General Mills,Packaged Foods & Meats,Tier 1,,S&P 500/400
-Hershey Company (The),Packaged Foods & Meats,Tier 1,,S&P 500/400
-Hormel Foods,Packaged Foods & Meats,Tier 1,,S&P 500/400
-Kimberly-Clark,Household Products,Tier 1,,S&P 500/400
-Kraft Heinz,Packaged Foods & Meats,Tier 1,,S&P 500/400
-McCormick & Company,Packaged Foods & Meats,Tier 1,,S&P 500/400
-Mondelez International,Packaged Foods & Meats,Tier 1,,S&P 500/400
-Monster Beverage,Soft Drinks & Non-alcoholic Beverages,Tier 1,,S&P 500/400
-PepsiCo,Soft Drinks & Non-alcoholic Beverages,Tier 1,,S&P 500/400
-Procter & Gamble,Personal Care Products,Tier 1,,S&P 500/400
-Walmart,Big-Box Retail,Tier 2,,curated
-Target,Big-Box Retail,Tier 2,,curated
-Costco,Warehouse Club,Tier 2,,curated
-Sam's Club,Warehouse Club,Tier 2,,curated
-Home Depot,Home Improvement Retail,Tier 2,,curated
-Lowe's,Home Improvement Retail,Tier 2,,curated
-Best Buy,Electronics Retail,Tier 2,,curated
-Kroger,Grocery,Tier 2,,curated
-Albertsons (Safeway),Grocery,Tier 2,,curated
-Publix,Grocery,Tier 2,,curated
-H-E-B,Grocery,Tier 2,,curated
-Aldi,Grocery,Tier 2,,curated
-Trader Joe's,Grocery,Tier 2,,curated
-Meijer,Grocery,Tier 2,,curated
-Wegmans,Grocery,Tier 2,,curated
-Hy-Vee,Grocery,Tier 2,,curated
-Dollar General,Discount Retail,Tier 2,,curated
-Dollar Tree,Discount Retail,Tier 2,,curated
-CVS Pharmacy,Pharmacy,Tier 2,,curated
-Walgreens,Pharmacy,Tier 2,,curated
-Macy's,Department Stores,Tier 2,,curated
-Kohl's,Department Stores,Tier 2,,curated
-Nordstrom,Department Stores,Tier 2,,curated
-TJ Maxx (TJX),Off-Price Retail,Tier 2,,curated
-Ross Stores,Off-Price Retail,Tier 2,,curated
-Gap,Apparel Retail,Tier 2,,curated
-Nike,Apparel & Footwear,Tier 2,,curated
-Adidas,Apparel & Footwear,Tier 2,,curated
-Lululemon,Apparel Retail,Tier 2,,curated
-Ulta Beauty,Beauty Retail,Tier 2,,curated
-Sephora,Beauty Retail,Tier 2,,curated
-Bath & Body Works,Specialty Retail,Tier 2,,curated
-Victoria's Secret,Apparel Retail,Tier 2,,curated
-AutoZone,Auto Parts Retail,Tier 2,,curated
-O'Reilly Auto Parts,Auto Parts Retail,Tier 2,,curated
-PetSmart,Pet Retail,Tier 2,,curated
-Petco,Pet Retail,Tier 2,,curated
-Chewy,Pet Retail,Tier 2,,curated
-IKEA,Home Furnishing Retail,Tier 2,,curated
-Wayfair,Home Furnishing Retail,Tier 2,,curated
-Williams-Sonoma,Home Furnishing Retail,Tier 2,,curated
-Michaels,Specialty Retail,Tier 2,,curated
-Dick's Sporting Goods,Specialty Retail,Tier 2,,curated
-GameStop,Specialty Retail,Tier 2,,curated
-Barnes & Noble,Specialty Retail,Tier 2,,curated
-7-Eleven,Convenience Stores,Tier 2,,curated
-Wawa,Convenience Stores,Tier 2,,curated
-Sheetz,Convenience Stores,Tier 2,,curated
-Circle K,Convenience Stores,Tier 2,,curated
-Casey's,Convenience Stores,Tier 2,,curated
-Verizon,Telecom,Tier 2,,curated
-AT&T,Telecom,Tier 2,,curated
-T-Mobile,Telecom,Tier 2,,curated
-Comcast Xfinity,Telecom & ISP,Tier 2,,curated
-Charter Spectrum,Telecom & ISP,Tier 2,,curated
-Cox Communications,Telecom & ISP,Tier 2,,curated
-Optimum,Telecom & ISP,Tier 2,,curated
-Delta Air Lines,Airlines,Tier 2,,curated
-American Airlines,Airlines,Tier 2,aa.com,curated
-United Airlines,Airlines,Tier 2,,curated
-Southwest Airlines,Airlines,Tier 2,,curated
-JetBlue,Airlines,Tier 2,,curated
-Alaska Airlines,Airlines,Tier 2,,curated
-Marriott,Hotels,Tier 2,,curated
-Hilton,Hotels,Tier 2,,curated
-Hyatt,Hotels,Tier 2,,curated
-IHG Hotels,Hotels,Tier 2,,curated
-Wyndham Hotels,Hotels,Tier 2,,curated
-Carnival Cruise Line,Cruise Lines,Tier 2,,curated
-Royal Caribbean,Cruise Lines,Tier 2,,curated
-Hertz,Car Rental,Tier 2,,curated
-Enterprise Rent-A-Car,Car Rental,Tier 2,,curated
-AMC Theatres,Entertainment Venues,Tier 2,,curated
-Regal Cinemas,Entertainment Venues,Tier 2,,curated
-Six Flags,Entertainment Venues,Tier 2,,curated
-Planet Fitness,Gyms,Tier 2,,curated
-LA Fitness,Gyms,Tier 2,,curated
-Equinox,Gyms,Tier 2,,curated
-Crunch Fitness,Gyms,Tier 2,,curated
-Chase,Banking,Tier 2,,curated
-Bank of America,Banking,Tier 2,,curated
-Wells Fargo,Banking,Tier 2,,curated
-Citi,Banking,Tier 2,,curated
-Capital One,Banking,Tier 2,,curated
-American Express,Banking,Tier 2,,curated
-Discover,Banking,Tier 2,,curated
-State Farm,Insurance,Tier 2,,curated
-GEICO,Insurance,Tier 2,,curated
-Progressive,Insurance,Tier 2,,curated
-Allstate,Insurance,Tier 2,,curated
-UPS,Shipping,Tier 2,,curated
-FedEx,Shipping,Tier 2,,curated
-Staples,Office Supply Retail,Tier 2,,curated
-Office Depot,Office Supply Retail,Tier 2,,curated
-JCPenney,Department Stores,Tier 2,,curated
-Dillard's,Department Stores,Tier 2,,curated
-Foot Locker,Apparel & Footwear,Tier 2,,curated
-Academy Sports + Outdoors,Specialty Retail,Tier 2,,curated
-Bass Pro Shops,Specialty Retail,Tier 2,,curated
-REI,Specialty Retail,Tier 2,,curated
-Harbor Freight,Home Improvement Retail,Tier 2,,curated
-Ace Hardware,Home Improvement Retail,Tier 2,,curated
-Menards,Home Improvement Retail,Tier 2,,curated
-Advance Auto Parts,Auto Parts Retail,Tier 2,,curated
-Discount Tire,Auto Services,Tier 2,,curated
-CarMax,Auto Retail,Tier 2,,curated
-Food Lion,Grocery,Tier 2,,curated
-Stop & Shop,Grocery,Tier 2,,curated
-Giant Eagle,Grocery,Tier 2,,curated
-ShopRite,Grocery,Tier 2,,curated
-WinCo Foods,Grocery,Tier 2,,curated
-Harris Teeter,Grocery,Tier 2,,curated
-Sally Beauty,Beauty Retail,Tier 2,,curated
-H&M,Apparel Retail,Tier 2,,curated
-Zara,Apparel Retail,Tier 2,,curated
-Uniqlo,Apparel Retail,Tier 2,,curated
-American Eagle,Apparel Retail,Tier 2,,curated
-Urban Outfitters,Apparel Retail,Tier 2,,curated
-Hot Topic,Apparel Retail,Tier 2,,curated
-Boost Mobile,Telecom,Tier 2,,curated
-Mint Mobile,Telecom,Tier 2,,curated
-Frontier Communications,Telecom & ISP,Tier 2,,curated
-DirecTV,Telecom & ISP,Tier 2,,curated
-Spirit Airlines,Airlines,Tier 2,,curated
-Frontier Airlines,Airlines,Tier 2,,curated
-Amtrak,Rail & Bus,Tier 2,,curated
-Greyhound,Rail & Bus,Tier 2,,curated
-Avis,Car Rental,Tier 2,,curated
-Best Western,Hotels,Tier 2,,curated
-Motel 6,Hotels,Tier 2,,curated
-Cinemark,Entertainment Venues,Tier 2,,curated
-Dave & Buster's,Entertainment Venues,Tier 2,,curated
-Topgolf,Entertainment Venues,Tier 2,,curated
-SeaWorld,Entertainment Venues,Tier 2,,curated
-Orangetheory Fitness,Gyms,Tier 2,,curated
-Anytime Fitness,Gyms,Tier 2,,curated
-24 Hour Fitness,Gyms,Tier 2,,curated
-TD Bank,Banking,Tier 2,,curated
-Navy Federal Credit Union,Banking,Tier 2,,curated
-USAA,Banking & Insurance,Tier 2,,curated
-Liberty Mutual,Insurance,Tier 2,,curated
-Nationwide,Insurance,Tier 2,,curated
-Farmers Insurance,Insurance,Tier 2,,curated
-H&R Block,Tax Services,Tier 2,,curated
-U-Haul,Moving & Storage,Tier 2,,curated
-Public Storage,Moving & Storage,Tier 2,,curated
-USPS,Shipping,Tier 2,,curated
-Carvana,Automotive Retail,Tier 2,,S&P 500/400
-Centene Corporation,Managed Health Care,Tier 2,,S&P 500/400
-Deckers Brands,Footwear,Tier 2,,S&P 500/400
-EchoStar,Wireless Telecommunication Services,Tier 2,,S&P 500/400
-Elevance Health,Managed Health Care,Tier 2,,S&P 500/400
-Humana,Managed Health Care,Tier 2,,S&P 500/400
-Las Vegas Sands,Casinos & Gaming,Tier 2,,S&P 500/400
-MGM Resorts,Casinos & Gaming,Tier 2,,S&P 500/400
-Norwegian Cruise Line Holdings,"Hotels, Resorts & Cruise Lines",Tier 2,,S&P 500/400
-PNC Financial Services,Diversified Banks,Tier 2,,S&P 500/400
-Ralph Lauren Corporation,"Apparel, Accessories & Luxury Goods",Tier 2,,S&P 500/400
-Synchrony Financial,Consumer Finance,Tier 2,,S&P 500/400
-"Tapestry, Inc.","Apparel, Accessories & Luxury Goods",Tier 2,,S&P 500/400
-Tractor Supply,Other Specialty Retail,Tier 2,,S&P 500/400
-Truist Financial,Diversified Banks,Tier 2,,S&P 500/400
-U.S. Bancorp,Diversified Banks,Tier 2,,S&P 500/400
-UnitedHealth Group,Managed Health Care,Tier 2,,S&P 500/400
-Wynn Resorts,Casinos & Gaming,Tier 2,,S&P 500/400
-Ally Financial,Consumer Finance,Tier 2,,S&P 500/400
-AutoNation,Automotive Retail,Tier 2,,S&P 500/400
-Abercrombie & Fitch,Apparel Retail,Tier 2,,S&P 500/400
-BJ's Wholesale Club,Consumer Staples Merchandise Retail,Tier 2,,S&P 500/400
-Burlington Stores,Apparel Retail,Tier 2,,S&P 500/400
-Boyd Gaming,Casinos & Gaming,Tier 2,,S&P 500/400
-Churchill Downs Inc.,Casinos & Gaming,Tier 2,,S&P 500/400
-Choice Hotels,"Hotels, Resorts & Cruise Lines",Tier 2,,S&P 500/400
-Columbia Sportswear,"Apparel, Accessories & Luxury Goods",Tier 2,,S&P 500/400
-Crocs,Footwear,Tier 2,,S&P 500/400
-FirstCash,Consumer Finance,Tier 2,,S&P 500/400
-Five Below,Other Specialty Retail,Tier 2,,S&P 500/400
-Floor & Decor,Home Improvement Retail,Tier 2,,S&P 500/400
-Hilton Grand Vacations,"Hotels, Resorts & Cruise Lines",Tier 2,,S&P 500/400
-HealthEquity,Managed Health Care,Tier 2,,S&P 500/400
-Lithia Motors,Automotive Retail,Tier 2,,S&P 500/400
-Molina Healthcare,Managed Health Care,Tier 2,,S&P 500/400
-Vail Resorts,"Hotels, Resorts & Cruise Lines",Tier 2,,S&P 500/400
-Murphy USA,Automotive Retail,Tier 2,,S&P 500/400
-Ollie's Bargain Outlet,Broadline Retail,Tier 2,,S&P 500/400
-Penske Automotive Group,Automotive Retail,Tier 2,,S&P 500/400
-PVH Corp.,"Apparel, Accessories & Luxury Goods",Tier 2,,S&P 500/400
-RH,Homefurnishing Retail,Tier 2,,S&P 500/400
-Sprouts Farmers Market,Food Retail,Tier 2,,S&P 500/400
-SLM Corp,Consumer Finance,Tier 2,,S&P 500/400
-Travel + Leisure Co.,"Hotels, Resorts & Cruise Lines",Tier 2,,S&P 500/400
-VF Corporation,"Apparel, Accessories & Luxury Goods",Tier 2,,S&P 500/400
-Valvoline,Automotive Retail,Tier 2,,S&P 500/400
-Meta (Facebook/Instagram),Social Media,Tier 3,,curated
-WhatsApp,Messaging,Tier 3,,curated
-TikTok,Social Media,Tier 3,,curated
-Snapchat,Social Media,Tier 3,,curated
-Reddit,Social Media,Tier 3,,curated
-Discord,Messaging,Tier 3,,curated
-Pinterest,Social Media,Tier 3,,curated
-X (Twitter),Social Media,Tier 3,,curated
-LinkedIn,Social Media,Tier 3,,curated
-Bluesky,Social Media,Tier 3,,curated
-Nextdoor,Social Media,Tier 3,,curated
-Tumblr,Social Media,Tier 3,,curated
-BeReal,Social Media,Tier 3,,curated
-Telegram,Messaging,Tier 3,,curated
-Signal,Messaging,Tier 3,,curated
-Tinder,Dating,Tier 3,,curated
-Hinge,Dating,Tier 3,,curated
-Bumble,Dating,Tier 3,,curated
-Grindr,Dating,Tier 3,,curated
-Match.com,Dating,Tier 3,,curated
-OkCupid,Dating,Tier 3,,curated
-Netflix,Streaming,Tier 3,,curated
-Disney+,Streaming,Tier 3,,curated
-Hulu,Streaming,Tier 3,,curated
-Max,Streaming,Tier 3,,curated
-Paramount+,Streaming,Tier 3,,curated
-Peacock,Streaming,Tier 3,,curated
-Spotify,Streaming,Tier 3,,curated
-Pandora,Streaming,Tier 3,,curated
-SiriusXM,Streaming,Tier 3,,curated
-iHeartRadio,Streaming,Tier 3,,curated
-Roku,Smart TV & Streaming,Tier 3,,curated
-Twitch,Streaming,Tier 3,,curated
-Tubi,Streaming,Tier 3,,curated
-Crunchyroll,Streaming,Tier 3,,curated
-Fubo,Streaming,Tier 3,,curated
-Sling TV,Streaming,Tier 3,,curated
-Apple,Big Tech,Tier 3,,curated
-Amazon,Big Tech,Tier 3,,curated
-Google,Big Tech,Tier 3,,curated
-Microsoft,Big Tech,Tier 3,,curated
-Roblox,Gaming,Tier 3,,curated
-Epic Games,Gaming,Tier 3,,curated
-Electronic Arts,Gaming,Tier 3,,curated
-Nintendo of America,Gaming,Tier 3,,curated
-Sony PlayStation,Gaming,Tier 3,,curated
-Valve (Steam),Gaming,Tier 3,,curated
-Niantic,Gaming,Tier 3,,curated
-King (Candy Crush),Gaming,Tier 3,,curated
-Supercell,Gaming,Tier 3,,curated
-PayPal,Fintech,Tier 3,,curated
-Venmo,Fintech,Tier 3,,curated
-Cash App,Fintech,Tier 3,,curated
-Robinhood,Fintech,Tier 3,,curated
-Coinbase,Crypto & Fintech,Tier 3,,curated
-Chime,Fintech,Tier 3,,curated
-SoFi,Fintech,Tier 3,,curated
-Credit Karma,Fintech,Tier 3,,curated
-TurboTax (Intuit),Fintech,Tier 3,,curated
-Klarna,Buy Now Pay Later,Tier 3,,curated
-Afterpay,Buy Now Pay Later,Tier 3,,curated
-Affirm,Buy Now Pay Later,Tier 3,,curated
-Acorns,Fintech,Tier 3,,curated
-Rocket Money,Fintech,Tier 3,,curated
-Experian,Credit Bureau,Tier 3,,curated
-Equifax,Credit Bureau,Tier 3,,curated
-TransUnion,Credit Bureau,Tier 3,,curated
-Uber,Mobility,Tier 3,,curated
-Lyft,Mobility,Tier 3,,curated
-DoorDash,Delivery,Tier 3,,curated
-Instacart,Delivery,Tier 3,,curated
-Grubhub,Delivery,Tier 3,,curated
-Lime,Mobility,Tier 3,,curated
-Turo,Mobility,Tier 3,,curated
-Airbnb,Travel,Tier 3,,curated
-Expedia,Travel,Tier 3,,curated
-Booking.com,Travel,Tier 3,,curated
-Life360,Location Tracking,Tier 3,,curated
-eBay,Online Marketplace,Tier 3,,curated
-Etsy,Online Marketplace,Tier 3,,curated
-Temu,Online Marketplace,Tier 3,,curated
-Shein,Online Marketplace,Tier 3,,curated
-Poshmark,Online Marketplace,Tier 3,,curated
-Mercari,Online Marketplace,Tier 3,,curated
-OfferUp,Online Marketplace,Tier 3,,curated
-Fetch Rewards,Shopping Rewards,Tier 3,,curated
-Ibotta,Shopping Rewards,Tier 3,,curated
-Rakuten,Shopping Rewards,Tier 3,,curated
-Groupon,Shopping Rewards,Tier 3,,curated
-The Weather Channel,Utility App,Tier 3,,curated
-AccuWeather,Utility App,Tier 3,,curated
-Zillow,Real Estate App,Tier 3,,curated
-Redfin,Real Estate App,Tier 3,,curated
-Yelp,Utility App,Tier 3,,curated
-Duolingo,Education App,Tier 3,,curated
-Grammarly,Productivity App,Tier 3,,curated
-Dropbox,Productivity App,Tier 3,,curated
-Zoom,Productivity App,Tier 3,,curated
-Truecaller,Utility App,Tier 3,,curated
-GasBuddy,Utility App,Tier 3,,curated
-MyFitnessPal,Health App,Tier 3,,curated
-Strava,Fitness App,Tier 3,,curated
-Flo,Health App,Tier 3,,curated
-Clue,Health App,Tier 3,,curated
-Calm,Health App,Tier 3,,curated
-Headspace,Health App,Tier 3,,curated
-BetterHelp,Health App,Tier 3,,curated
-Noom,Health App,Tier 3,,curated
-WeightWatchers,Health App,Tier 3,,curated
-GoodRx,Health App,Tier 3,,curated
-23andMe,Genetic Testing,Tier 3,,curated
-Ancestry,Genetic Testing,Tier 3,,curated
-Hims & Hers,Telehealth,Tier 3,,curated
-Teladoc,Telehealth,Tier 3,,curated
-OpenAI (ChatGPT),AI Assistant,Tier 3,,curated
-Anthropic (Claude),AI Assistant,Tier 3,,curated
-Character.AI,AI Assistant,Tier 3,,curated
-Perplexity,AI Assistant,Tier 3,,curated
-Ticketmaster,Ticketing,Tier 3,,curated
-StubHub,Ticketing,Tier 3,,curated
-Eventbrite,Ticketing,Tier 3,,curated
-Substack,Creator Platform,Tier 3,,curated
-Patreon,Creator Platform,Tier 3,,curated
-Quora,Social Media,Tier 3,,curated
-Vimeo,Streaming,Tier 3,,curated
-Canva,Productivity App,Tier 3,,curated
-Adobe,Productivity App,Tier 3,,curated
-Notion,Productivity App,Tier 3,,curated
-CapCut,Productivity App,Tier 3,,curated
-Lemon8,Social Media,Tier 3,,curated
-Zelle,Fintech,Tier 3,,curated
-Dave,Fintech,Tier 3,,curated
-MoneyLion,Fintech,Tier 3,,curated
-Citizen,Safety App,Tier 3,,curated
-DraftKings,Sports Betting,Tier 3,,curated
-FanDuel,Sports Betting,Tier 3,,curated
-Riot Games,Gaming,Tier 3,,curated
-The New York Times,News,Tier 3,,curated
-The Washington Post,News,Tier 3,,curated
-Hopper,Travel,Tier 3,,curated
-Kayak,Travel,Tier 3,,curated
-Tripadvisor,Travel,Tier 3,,curated
-Zocdoc,Telehealth,Tier 3,,curated
-Talkspace,Telehealth,Tier 3,,curated
-Cerebral,Telehealth,Tier 3,,curated
-Plenty of Fish,Dating,Tier 3,,curated
-Angi,Home Services App,Tier 3,,curated
-Thumbtack,Home Services App,Tier 3,,curated
-TaskRabbit,Home Services App,Tier 3,,curated
-Waymo,Mobility,Tier 3,,curated
+company,sub_sector,utility_tier,official_domain,regulated_exemption,source
+Keurig Dr Pepper,Smart Kitchen,Tier 1a,,none,curated
+Nespresso,Smart Kitchen,Tier 1a,,none,curated
+Instant Brands,Smart Kitchen,Tier 1a,,none,curated
+Ninja / SharkNinja,Smart Kitchen,Tier 1a,,none,curated
+Weber,Smart Kitchen,Tier 1a,,none,curated
+Breville,Smart Kitchen,Tier 1a,,none,curated
+Cuisinart,Smart Kitchen,Tier 1a,,none,curated
+KitchenAid,Smart Kitchen,Tier 1a,,none,curated
+Vitamix,Smart Kitchen,Tier 1a,,none,curated
+Hamilton Beach,Smart Kitchen,Tier 1a,,none,curated
+Whirlpool,Home Appliances,Tier 1a,,none,curated
+GE Appliances,Home Appliances,Tier 1a,,none,curated
+Frigidaire,Home Appliances,Tier 1a,,none,curated
+Bosch Home Appliances,Home Appliances,Tier 1a,,none,curated
+Miele,Home Appliances,Tier 1a,,none,curated
+Dyson,Home Appliances,Tier 1a,,none,curated
+Bose,Smart Audio,Tier 1a,,none,curated
+JBL (Harman),Smart Audio,Tier 1a,,none,curated
+Oral-B,Personal Care IoT,Tier 1a,,none,curated
+Philips Sonicare,Personal Care IoT,Tier 1a,,none,curated
+Quip,Personal Care IoT,Tier 1a,,none,curated
+Therabody,Personal Care IoT,Tier 1a,,none,curated
+Bowflex,Connected Fitness,Tier 1a,,none,curated
+Mattel,Toys,Tier 1a,,none,curated
+Hasbro,Toys,Tier 1a,,none,curated
+LEGO,Toys,Tier 1a,,none,curated
+VTech,Toys,Tier 1a,,none,curated
+McDonald's,Fast Food,Tier 1a,,none,curated
+Starbucks,Fast Food & Coffee,Tier 1a,,none,curated
+Domino's Pizza,Fast Food,Tier 1a,dominos.com,none,curated
+Taco Bell,Fast Food,Tier 1a,,none,curated
+Chick-fil-A,Fast Food,Tier 1a,,none,curated
+Wendy's,Fast Food,Tier 1a,,none,curated
+Burger King,Fast Food,Tier 1a,,none,curated
+Chipotle,Fast Casual,Tier 1a,,none,curated
+Dunkin',Fast Food & Coffee,Tier 1a,,none,curated
+Subway,Fast Food,Tier 1a,,none,curated
+Panera Bread,Fast Casual,Tier 1a,,none,curated
+Pizza Hut,Fast Food,Tier 1a,,none,curated
+Papa Johns,Fast Food,Tier 1a,,none,curated
+KFC,Fast Food,Tier 1a,,none,curated
+Popeyes,Fast Food,Tier 1a,,none,curated
+Sonic Drive-In,Fast Food,Tier 1a,,none,curated
+Arby's,Fast Food,Tier 1a,,none,curated
+Jack in the Box,Fast Food,Tier 1a,,none,curated
+Dairy Queen,Fast Food,Tier 1a,,none,curated
+Little Caesars,Fast Food,Tier 1a,,none,curated
+Five Guys,Fast Food,Tier 1a,,none,curated
+Shake Shack,Fast Casual,Tier 1a,,none,curated
+Wingstop,Fast Food,Tier 1a,,none,curated
+Raising Cane's,Fast Food,Tier 1a,,none,curated
+Whataburger,Fast Food,Tier 1a,,none,curated
+Culver's,Fast Food,Tier 1a,,none,curated
+In-N-Out Burger,Fast Food,Tier 1a,,none,curated
+Zaxby's,Fast Food,Tier 1a,,none,curated
+Jersey Mike's,Fast Food,Tier 1a,,none,curated
+Jimmy John's,Fast Food,Tier 1a,,none,curated
+Firehouse Subs,Fast Food,Tier 1a,,none,curated
+Panda Express,Fast Food,Tier 1a,,none,curated
+Sweetgreen,Fast Casual,Tier 1a,,none,curated
+Cava,Fast Casual,Tier 1a,,none,curated
+Dutch Bros,Fast Food & Coffee,Tier 1a,,none,curated
+Tim Hortons,Fast Food & Coffee,Tier 1a,,none,curated
+Krispy Kreme,Fast Food & Coffee,Tier 1a,,none,curated
+Applebee's,Casual Dining,Tier 1a,,none,curated
+Chili's,Casual Dining,Tier 1a,,none,curated
+Olive Garden,Casual Dining,Tier 1a,,none,curated
+Buffalo Wild Wings,Casual Dining,Tier 1a,,none,curated
+Cracker Barrel,Casual Dining,Tier 1a,,none,curated
+Denny's,Casual Dining,Tier 1a,,none,curated
+IHOP,Casual Dining,Tier 1a,,none,curated
+Texas Roadhouse,Casual Dining,Tier 1a,,none,curated
+Church & Dwight,Household Products,Tier 1a,,none,S&P 500/400
+Clorox,Household Products,Tier 1a,,none,S&P 500/400
+Coca-Cola Company (The),Soft Drinks & Non-alcoholic Beverages,Tier 1a,,none,S&P 500/400
+Colgate-Palmolive,Household Products,Tier 1a,,none,S&P 500/400
+Estée Lauder Companies (The),Personal Care Products,Tier 1a,,none,S&P 500/400
+General Mills,Packaged Foods & Meats,Tier 1a,,none,S&P 500/400
+Hershey Company (The),Packaged Foods & Meats,Tier 1a,,none,S&P 500/400
+Hormel Foods,Packaged Foods & Meats,Tier 1a,,none,S&P 500/400
+Kimberly-Clark,Household Products,Tier 1a,,none,S&P 500/400
+Kraft Heinz,Packaged Foods & Meats,Tier 1a,,none,S&P 500/400
+McCormick & Company,Packaged Foods & Meats,Tier 1a,,none,S&P 500/400
+Mondelez International,Packaged Foods & Meats,Tier 1a,,none,S&P 500/400
+Monster Beverage,Soft Drinks & Non-alcoholic Beverages,Tier 1a,,none,S&P 500/400
+PepsiCo,Soft Drinks & Non-alcoholic Beverages,Tier 1a,,none,S&P 500/400
+Procter & Gamble,Personal Care Products,Tier 1a,,none,S&P 500/400
+J.M. Smucker Company (The),Packaged Foods & Meats,Tier 1a,,none,S&P 500/400
+Tyson Foods,Packaged Foods & Meats,Tier 1a,,none,S&P 500/400
+Brunswick,Leisure Products,Tier 1a,,none,S&P 500/400
+Traeger Grills,Smart Kitchen,Tier 1b,,none,curated
+Anova Culinary,Smart Kitchen,Tier 1b,,none,curated
+Samsung Electronics America,Home Appliances & Electronics,Tier 1b,,none,curated
+LG Electronics USA,Home Appliances & Electronics,Tier 1b,,none,curated
+iRobot (Roomba),Robot Vacuums,Tier 1b,,none,curated
+Roborock,Robot Vacuums,Tier 1b,,none,curated
+Ecovacs,Robot Vacuums,Tier 1b,,none,curated
+Eufy (Anker),Smart Home,Tier 1b,,none,curated
+Philips Hue,Smart Home,Tier 1b,,none,curated
+Ring,Smart Home Security,Tier 1b,,none,curated
+Nest (Google),Smart Home,Tier 1b,google.com,none,curated
+Ecobee,Smart Home,Tier 1b,,none,curated
+Chamberlain MyQ,Smart Home,Tier 1b,,none,curated
+Yale Home,Smart Locks,Tier 1b,,none,curated
+Wyze,Smart Home Security,Tier 1b,,none,curated
+Arlo,Smart Home Security,Tier 1b,,none,curated
+SimpliSafe,Smart Home Security,Tier 1b,,none,curated
+ADT,Smart Home Security,Tier 1b,,none,curated
+TP-Link Kasa,Smart Home,Tier 1b,,none,curated
+Govee,Smart Home,Tier 1b,,none,curated
+LIFX,Smart Home,Tier 1b,,none,curated
+Lutron,Smart Home,Tier 1b,,none,curated
+Rachio,Smart Home,Tier 1b,,none,curated
+Eight Sleep,Smart Bedding,Tier 1b,,none,curated
+Sleep Number,Smart Bedding,Tier 1b,,none,curated
+Owlet,Baby Tech,Tier 1b,,none,curated
+Nanit,Baby Tech,Tier 1b,,none,curated
+Hatch,Baby Tech,Tier 1b,,none,curated
+Furbo,Pet Tech,Tier 1b,,none,curated
+Whistle,Pet Tech,Tier 1b,,none,curated
+Whisker (Litter-Robot),Pet Tech,Tier 1b,,none,curated
+Sonos,Smart Audio,Tier 1b,,none,curated
+Vizio,Smart TVs,Tier 1b,,none,curated
+TCL,Smart TVs,Tier 1b,,none,curated
+Hisense,Smart TVs,Tier 1b,,none,curated
+Withings,Personal Care IoT,Tier 1b,,none,curated
+Peloton,Connected Fitness,Tier 1b,,none,curated
+Tonal,Connected Fitness,Tier 1b,,none,curated
+Hydrow,Connected Fitness,Tier 1b,,none,curated
+iFIT (NordicTrack),Connected Fitness,Tier 1b,,none,curated
+Whoop,Wearables,Tier 1b,,none,curated
+Fitbit,Wearables,Tier 1b,,none,curated
+Oura Ring,Wearables,Tier 1b,,none,curated
+Garmin,Wearables & GPS,Tier 1b,,none,curated
+Ford Motor Company,Automotive,Tier 1b,ford.com,none,curated
+General Motors,Automotive,Tier 1b,,none,curated
+Toyota USA,Automotive,Tier 1b,,none,curated
+Honda USA,Automotive,Tier 1b,,none,curated
+Subaru of America,Automotive,Tier 1b,,none,curated
+Hyundai USA,Automotive,Tier 1b,,none,curated
+Kia America,Automotive,Tier 1b,,none,curated
+Nissan USA,Automotive,Tier 1b,,none,curated
+Mazda USA,Automotive,Tier 1b,,none,curated
+Tesla,Automotive,Tier 1b,,none,curated
+Stellantis (Jeep/Ram/Dodge),Automotive,Tier 1b,,none,curated
+BMW USA,Automotive,Tier 1b,,none,curated
+Mercedes-Benz USA,Automotive,Tier 1b,,none,curated
+Volkswagen of America,Automotive,Tier 1b,,none,curated
+Audi of America,Automotive,Tier 1b,,none,curated
+Volvo Cars USA,Automotive,Tier 1b,,none,curated
+Rivian,Automotive,Tier 1b,,none,curated
+Lucid Motors,Automotive,Tier 1b,,none,curated
+Harley-Davidson,Automotive,Tier 1b,,none,curated
+Ember,Smart Kitchen,Tier 1b,,none,curated
+Meater,Smart Kitchen,Tier 1b,,none,curated
+Tovala,Smart Kitchen,Tier 1b,,none,curated
+Mila,Smart Home,Tier 1b,,none,curated
+Molekule,Smart Home,Tier 1b,,none,curated
+Petcube,Pet Tech,Tier 1b,,none,curated
+Petlibro,Pet Tech,Tier 1b,,none,curated
+SwitchBot,Smart Home,Tier 1b,,none,curated
+Aqara,Smart Home,Tier 1b,,none,curated
+Happiest Baby (Snoo),Baby Tech,Tier 1b,,none,curated
+Miku,Baby Tech,Tier 1b,,none,curated
+Elvie,Baby Tech,Tier 1b,,none,curated
+Willow,Baby Tech,Tier 1b,,none,curated
+Bird Buddy,Smart Home,Tier 1b,,none,curated
+Polar,Wearables,Tier 1b,,none,curated
+Coros,Wearables,Tier 1b,,none,curated
+Amazfit,Wearables,Tier 1b,,none,curated
+Netgear,Home Networking,Tier 1b,,none,curated
+Linksys,Home Networking,Tier 1b,,none,curated
+HP,Printers,Tier 1b,,none,curated
+Epson,Printers,Tier 1b,,none,curated
+Canon USA,Printers,Tier 1b,,none,curated
+Polestar,Automotive,Tier 1b,,none,curated
+Porsche Cars North America,Automotive,Tier 1b,,none,curated
+Walmart,Big-Box Retail,Tier 2,,none,curated
+Target,Big-Box Retail,Tier 2,,none,curated
+Costco,Warehouse Club,Tier 2,,none,curated
+Sam's Club,Warehouse Club,Tier 2,,none,curated
+Home Depot,Home Improvement Retail,Tier 2,,none,curated
+Lowe's,Home Improvement Retail,Tier 2,,none,curated
+Best Buy,Electronics Retail,Tier 2,,none,curated
+Kroger,Grocery,Tier 2,,none,curated
+Albertsons (Safeway),Grocery,Tier 2,,none,curated
+Publix,Grocery,Tier 2,,none,curated
+H-E-B,Grocery,Tier 2,,none,curated
+Aldi,Grocery,Tier 2,,none,curated
+Trader Joe's,Grocery,Tier 2,,none,curated
+Meijer,Grocery,Tier 2,,none,curated
+Wegmans,Grocery,Tier 2,,none,curated
+Hy-Vee,Grocery,Tier 2,,none,curated
+Dollar General,Discount Retail,Tier 2,,none,curated
+Dollar Tree,Discount Retail,Tier 2,,none,curated
+CVS Pharmacy,Pharmacy,Tier 2,,partial,curated
+Walgreens,Pharmacy,Tier 2,,partial,curated
+Macy's,Department Stores,Tier 2,,none,curated
+Kohl's,Department Stores,Tier 2,,none,curated
+Nordstrom,Department Stores,Tier 2,,none,curated
+TJ Maxx (TJX),Off-Price Retail,Tier 2,,none,curated
+Ross Stores,Off-Price Retail,Tier 2,,none,curated
+Gap,Apparel Retail,Tier 2,,none,curated
+Nike,Apparel & Footwear,Tier 2,,none,curated
+Adidas,Apparel & Footwear,Tier 2,,none,curated
+Lululemon,Apparel Retail,Tier 2,,none,curated
+Ulta Beauty,Beauty Retail,Tier 2,,none,curated
+Sephora,Beauty Retail,Tier 2,,none,curated
+Bath & Body Works,Specialty Retail,Tier 2,,none,curated
+Victoria's Secret,Apparel Retail,Tier 2,,none,curated
+AutoZone,Auto Parts Retail,Tier 2,,none,curated
+O'Reilly Auto Parts,Auto Parts Retail,Tier 2,,none,curated
+PetSmart,Pet Retail,Tier 2,,none,curated
+Petco,Pet Retail,Tier 2,,none,curated
+Chewy,Pet Retail,Tier 2,,none,curated
+IKEA,Home Furnishing Retail,Tier 2,,none,curated
+Wayfair,Home Furnishing Retail,Tier 2,,none,curated
+Williams-Sonoma,Home Furnishing Retail,Tier 2,,none,curated
+Michaels,Specialty Retail,Tier 2,,none,curated
+Dick's Sporting Goods,Specialty Retail,Tier 2,,none,curated
+GameStop,Specialty Retail,Tier 2,,none,curated
+Barnes & Noble,Specialty Retail,Tier 2,,none,curated
+7-Eleven,Convenience Stores,Tier 2,,none,curated
+Wawa,Convenience Stores,Tier 2,,none,curated
+Sheetz,Convenience Stores,Tier 2,,none,curated
+Circle K,Convenience Stores,Tier 2,,none,curated
+Casey's,Convenience Stores,Tier 2,,none,curated
+Verizon,Telecom,Tier 2,,none,curated
+AT&T,Telecom,Tier 2,,none,curated
+T-Mobile,Telecom,Tier 2,,none,curated
+Comcast Xfinity,Telecom & ISP,Tier 2,,none,curated
+Charter Spectrum,Telecom & ISP,Tier 2,,none,curated
+Cox Communications,Telecom & ISP,Tier 2,,none,curated
+Optimum,Telecom & ISP,Tier 2,,none,curated
+Delta Air Lines,Airlines,Tier 2,,none,curated
+American Airlines,Airlines,Tier 2,aa.com,none,curated
+United Airlines,Airlines,Tier 2,,none,curated
+Southwest Airlines,Airlines,Tier 2,,none,curated
+JetBlue,Airlines,Tier 2,,none,curated
+Alaska Airlines,Airlines,Tier 2,,none,curated
+Marriott,Hotels,Tier 2,,none,curated
+Hilton,Hotels,Tier 2,,none,curated
+Hyatt,Hotels,Tier 2,,none,curated
+IHG Hotels,Hotels,Tier 2,,none,curated
+Wyndham Hotels,Hotels,Tier 2,,none,curated
+Carnival Cruise Line,Cruise Lines,Tier 2,,none,curated
+Royal Caribbean,Cruise Lines,Tier 2,,none,curated
+Hertz,Car Rental,Tier 2,,none,curated
+Enterprise Rent-A-Car,Car Rental,Tier 2,,none,curated
+AMC Theatres,Entertainment Venues,Tier 2,,none,curated
+Regal Cinemas,Entertainment Venues,Tier 2,,none,curated
+Six Flags,Entertainment Venues,Tier 2,,none,curated
+Planet Fitness,Gyms,Tier 2,,none,curated
+LA Fitness,Gyms,Tier 2,,none,curated
+Equinox,Gyms,Tier 2,,none,curated
+Crunch Fitness,Gyms,Tier 2,,none,curated
+UPS,Shipping,Tier 2,,none,curated
+FedEx,Shipping,Tier 2,,none,curated
+Staples,Office Supply Retail,Tier 2,,none,curated
+Office Depot,Office Supply Retail,Tier 2,,none,curated
+JCPenney,Department Stores,Tier 2,,none,curated
+Dillard's,Department Stores,Tier 2,,none,curated
+Foot Locker,Apparel & Footwear,Tier 2,,none,curated
+Academy Sports + Outdoors,Specialty Retail,Tier 2,,none,curated
+Bass Pro Shops,Specialty Retail,Tier 2,,none,curated
+REI,Specialty Retail,Tier 2,,none,curated
+Harbor Freight,Home Improvement Retail,Tier 2,,none,curated
+Ace Hardware,Home Improvement Retail,Tier 2,,none,curated
+Menards,Home Improvement Retail,Tier 2,,none,curated
+Advance Auto Parts,Auto Parts Retail,Tier 2,,none,curated
+Discount Tire,Auto Services,Tier 2,,none,curated
+CarMax,Auto Retail,Tier 2,,none,curated
+Food Lion,Grocery,Tier 2,,none,curated
+Stop & Shop,Grocery,Tier 2,,none,curated
+Giant Eagle,Grocery,Tier 2,,none,curated
+ShopRite,Grocery,Tier 2,,none,curated
+WinCo Foods,Grocery,Tier 2,,none,curated
+Harris Teeter,Grocery,Tier 2,,none,curated
+Sally Beauty,Beauty Retail,Tier 2,,none,curated
+H&M,Apparel Retail,Tier 2,,none,curated
+Zara,Apparel Retail,Tier 2,,none,curated
+Uniqlo,Apparel Retail,Tier 2,,none,curated
+American Eagle,Apparel Retail,Tier 2,,none,curated
+Urban Outfitters,Apparel Retail,Tier 2,,none,curated
+Hot Topic,Apparel Retail,Tier 2,,none,curated
+Boost Mobile,Telecom,Tier 2,,none,curated
+Mint Mobile,Telecom,Tier 2,,none,curated
+Frontier Communications,Telecom & ISP,Tier 2,,none,curated
+DirecTV,Telecom & ISP,Tier 2,,none,curated
+Spirit Airlines,Airlines,Tier 2,,none,curated
+Frontier Airlines,Airlines,Tier 2,,none,curated
+Amtrak,Rail & Bus,Tier 2,,none,curated
+Greyhound,Rail & Bus,Tier 2,,none,curated
+Avis,Car Rental,Tier 2,,none,curated
+Best Western,Hotels,Tier 2,,none,curated
+Motel 6,Hotels,Tier 2,,none,curated
+Cinemark,Entertainment Venues,Tier 2,,none,curated
+Dave & Buster's,Entertainment Venues,Tier 2,,none,curated
+Topgolf,Entertainment Venues,Tier 2,,none,curated
+SeaWorld,Entertainment Venues,Tier 2,,none,curated
+Orangetheory Fitness,Gyms,Tier 2,,none,curated
+Anytime Fitness,Gyms,Tier 2,,none,curated
+24 Hour Fitness,Gyms,Tier 2,,none,curated
+H&R Block,Tax Services,Tier 2,,partial,curated
+U-Haul,Moving & Storage,Tier 2,,none,curated
+Public Storage,Moving & Storage,Tier 2,,none,curated
+Hobby Lobby,Specialty Retail,Tier 2,,none,curated
+The Container Store,Specialty Retail,Tier 2,,none,curated
+Crate & Barrel,Home Furnishing Retail,Tier 2,,none,curated
+Ashley Furniture,Home Furnishing Retail,Tier 2,,none,curated
+Mattress Firm,Home Furnishing Retail,Tier 2,,none,curated
+Lands' End,Apparel Retail,Tier 2,,none,curated
+L.L.Bean,Apparel Retail,Tier 2,,none,curated
+J.Crew,Apparel Retail,Tier 2,,none,curated
+Express,Apparel Retail,Tier 2,,none,curated
+Torrid,Apparel Retail,Tier 2,,none,curated
+Carter's,Apparel Retail,Tier 2,,none,curated
+The Children's Place,Apparel Retail,Tier 2,,none,curated
+Skechers,Apparel & Footwear,Tier 2,,none,curated
+New Balance,Apparel & Footwear,Tier 2,,none,curated
+Under Armour,Apparel & Footwear,Tier 2,,none,curated
+Patagonia,Apparel Retail,Tier 2,,none,curated
+Levi's,Apparel Retail,Tier 2,,none,curated
+Kay Jewelers,Specialty Retail,Tier 2,,none,curated
+Claire's,Specialty Retail,Tier 2,,none,curated
+Build-A-Bear Workshop,Specialty Retail,Tier 2,,none,curated
+Grocery Outlet,Grocery,Tier 2,,none,curated
+The Fresh Market,Grocery,Tier 2,,none,curated
+Winn-Dixie,Grocery,Tier 2,,none,curated
+Smart & Final,Grocery,Tier 2,,none,curated
+Stater Bros,Grocery,Tier 2,,none,curated
+Raley's,Grocery,Tier 2,,none,curated
+Schnucks,Grocery,Tier 2,,none,curated
+Weis Markets,Grocery,Tier 2,,none,curated
+GNC,Specialty Retail,Tier 2,,none,curated
+The Vitamin Shoppe,Specialty Retail,Tier 2,,none,curated
+Great Clips,Personal Services,Tier 2,,none,curated
+Supercuts,Personal Services,Tier 2,,none,curated
+European Wax Center,Personal Services,Tier 2,,none,curated
+Massage Envy,Personal Services,Tier 2,,none,curated
+Jiffy Lube,Auto Services,Tier 2,,none,curated
+Midas,Auto Services,Tier 2,,none,curated
+Firestone Complete Auto Care,Auto Services,Tier 2,,none,curated
+Take 5 Oil Change,Auto Services,Tier 2,,none,curated
+Mister Car Wash,Auto Services,Tier 2,,none,curated
+Allegiant Air,Airlines,Tier 2,,none,curated
+Sun Country Airlines,Airlines,Tier 2,,none,curated
+Extended Stay America,Hotels,Tier 2,,none,curated
+Red Roof,Hotels,Tier 2,,none,curated
+Caesars Entertainment,Entertainment Venues,Tier 2,,none,curated
+Chuck E. Cheese,Entertainment Venues,Tier 2,,none,curated
+Main Event,Entertainment Venues,Tier 2,,none,curated
+Lucky Strike Entertainment,Entertainment Venues,Tier 2,,none,curated
+Marcus Theatres,Entertainment Venues,Tier 2,,none,curated
+Life Time,Gyms,Tier 2,,none,curated
+Gold's Gym,Gyms,Tier 2,,none,curated
+Club Pilates,Gyms,Tier 2,,none,curated
+Jackson Hewitt,Tax Services,Tier 2,,partial,curated
+Terminix,Home Services,Tier 2,,none,curated
+Orkin,Home Services,Tier 2,,none,curated
+PODS,Moving & Storage,Tier 2,,none,curated
+Extra Space Storage,Moving & Storage,Tier 2,,none,curated
+Banfield Pet Hospital,Pet Services,Tier 2,,none,curated
+KinderCare,Child Care,Tier 2,,none,curated
+Meta (Facebook/Instagram),Social Media,Tier 3,,none,curated
+WhatsApp,Messaging,Tier 3,,none,curated
+TikTok,Social Media,Tier 3,,none,curated
+Snapchat,Social Media,Tier 3,,none,curated
+Reddit,Social Media,Tier 3,,none,curated
+Discord,Messaging,Tier 3,,none,curated
+Pinterest,Social Media,Tier 3,,none,curated
+X (Twitter),Social Media,Tier 3,,none,curated
+LinkedIn,Social Media,Tier 3,,none,curated
+Bluesky,Social Media,Tier 3,,none,curated
+Nextdoor,Social Media,Tier 3,,none,curated
+Tumblr,Social Media,Tier 3,,none,curated
+BeReal,Social Media,Tier 3,,none,curated
+Telegram,Messaging,Tier 3,,none,curated
+Signal,Messaging,Tier 3,,none,curated
+Tinder,Dating,Tier 3,,none,curated
+Hinge,Dating,Tier 3,,none,curated
+Bumble,Dating,Tier 3,,none,curated
+Grindr,Dating,Tier 3,,none,curated
+Match.com,Dating,Tier 3,,none,curated
+OkCupid,Dating,Tier 3,,none,curated
+Netflix,Streaming,Tier 3,,none,curated
+Disney+,Streaming,Tier 3,,none,curated
+Hulu,Streaming,Tier 3,,none,curated
+Max,Streaming,Tier 3,,none,curated
+Paramount+,Streaming,Tier 3,,none,curated
+Peacock,Streaming,Tier 3,,none,curated
+Spotify,Streaming,Tier 3,,none,curated
+Pandora,Streaming,Tier 3,,none,curated
+SiriusXM,Streaming,Tier 3,,none,curated
+iHeartRadio,Streaming,Tier 3,,none,curated
+Roku,Smart TV & Streaming,Tier 3,,none,curated
+Twitch,Streaming,Tier 3,,none,curated
+Tubi,Streaming,Tier 3,,none,curated
+Crunchyroll,Streaming,Tier 3,,none,curated
+Fubo,Streaming,Tier 3,,none,curated
+Sling TV,Streaming,Tier 3,,none,curated
+Apple,Big Tech,Tier 3,,none,curated
+Amazon,Big Tech,Tier 3,,none,curated
+Google,Big Tech,Tier 3,,none,curated
+Microsoft,Big Tech,Tier 3,,none,curated
+Roblox,Gaming,Tier 3,,none,curated
+Epic Games,Gaming,Tier 3,,none,curated
+Electronic Arts,Gaming,Tier 3,,none,curated
+Nintendo of America,Gaming,Tier 3,,none,curated
+Sony PlayStation,Gaming,Tier 3,,none,curated
+Valve (Steam),Gaming,Tier 3,,none,curated
+Niantic,Gaming,Tier 3,,none,curated
+King (Candy Crush),Gaming,Tier 3,,none,curated
+Supercell,Gaming,Tier 3,,none,curated
+PayPal,Fintech,Tier 3,,partial,curated
+Venmo,Fintech,Tier 3,,partial,curated
+Cash App,Fintech,Tier 3,,partial,curated
+Robinhood,Fintech,Tier 3,,partial,curated
+Coinbase,Crypto & Fintech,Tier 3,,partial,curated
+Chime,Fintech,Tier 3,,partial,curated
+SoFi,Fintech,Tier 3,,partial,curated
+Credit Karma,Fintech,Tier 3,,partial,curated
+TurboTax (Intuit),Fintech,Tier 3,,partial,curated
+Klarna,Buy Now Pay Later,Tier 3,,partial,curated
+Afterpay,Buy Now Pay Later,Tier 3,,partial,curated
+Affirm,Buy Now Pay Later,Tier 3,,partial,curated
+Acorns,Fintech,Tier 3,,partial,curated
+Rocket Money,Fintech,Tier 3,,partial,curated
+Uber,Mobility,Tier 3,,none,curated
+Lyft,Mobility,Tier 3,,none,curated
+DoorDash,Delivery,Tier 3,,none,curated
+Instacart,Delivery,Tier 3,,none,curated
+Grubhub,Delivery,Tier 3,,none,curated
+Lime,Mobility,Tier 3,,none,curated
+Turo,Mobility,Tier 3,,none,curated
+Airbnb,Travel,Tier 3,,none,curated
+Expedia,Travel,Tier 3,,none,curated
+Booking.com,Travel,Tier 3,,none,curated
+Life360,Location Tracking,Tier 3,,none,curated
+eBay,Online Marketplace,Tier 3,,none,curated
+Etsy,Online Marketplace,Tier 3,,none,curated
+Temu,Online Marketplace,Tier 3,,none,curated
+Shein,Online Marketplace,Tier 3,,none,curated
+Poshmark,Online Marketplace,Tier 3,,none,curated
+Mercari,Online Marketplace,Tier 3,,none,curated
+OfferUp,Online Marketplace,Tier 3,,none,curated
+Fetch Rewards,Shopping Rewards,Tier 3,,none,curated
+Ibotta,Shopping Rewards,Tier 3,,none,curated
+Rakuten,Shopping Rewards,Tier 3,,none,curated
+Groupon,Shopping Rewards,Tier 3,,none,curated
+The Weather Channel,Utility App,Tier 3,,none,curated
+AccuWeather,Utility App,Tier 3,,none,curated
+Zillow,Real Estate App,Tier 3,,none,curated
+Redfin,Real Estate App,Tier 3,,none,curated
+Yelp,Utility App,Tier 3,,none,curated
+Duolingo,Education App,Tier 3,,none,curated
+Grammarly,Productivity App,Tier 3,,none,curated
+Dropbox,Productivity App,Tier 3,,none,curated
+Zoom,Productivity App,Tier 3,,none,curated
+Truecaller,Utility App,Tier 3,,none,curated
+GasBuddy,Utility App,Tier 3,,none,curated
+MyFitnessPal,Health App,Tier 3,,none,curated
+Strava,Fitness App,Tier 3,,none,curated
+Flo,Health App,Tier 3,,none,curated
+Clue,Health App,Tier 3,,none,curated
+Calm,Health App,Tier 3,,none,curated
+Headspace,Health App,Tier 3,,none,curated
+BetterHelp,Health App,Tier 3,,none,curated
+Noom,Health App,Tier 3,,none,curated
+WeightWatchers,Health App,Tier 3,,none,curated
+GoodRx,Health App,Tier 3,,none,curated
+23andMe,Genetic Testing,Tier 3,,none,curated
+Ancestry,Genetic Testing,Tier 3,,none,curated
+Hims & Hers,Telehealth,Tier 3,,partial,curated
+Teladoc,Telehealth,Tier 3,,partial,curated
+OpenAI (ChatGPT),AI Assistant,Tier 3,,none,curated
+Anthropic (Claude),AI Assistant,Tier 3,,none,curated
+Character.AI,AI Assistant,Tier 3,,none,curated
+Perplexity,AI Assistant,Tier 3,,none,curated
+Ticketmaster,Ticketing,Tier 3,,none,curated
+StubHub,Ticketing,Tier 3,,none,curated
+Eventbrite,Ticketing,Tier 3,,none,curated
+Substack,Creator Platform,Tier 3,,none,curated
+Patreon,Creator Platform,Tier 3,,none,curated
+Quora,Social Media,Tier 3,,none,curated
+Vimeo,Streaming,Tier 3,,none,curated
+Canva,Productivity App,Tier 3,,none,curated
+Adobe,Productivity App,Tier 3,,none,curated
+Notion,Productivity App,Tier 3,,none,curated
+CapCut,Productivity App,Tier 3,,none,curated
+Lemon8,Social Media,Tier 3,,none,curated
+Zelle,Fintech,Tier 3,,partial,curated
+Dave,Fintech,Tier 3,,partial,curated
+MoneyLion,Fintech,Tier 3,,partial,curated
+Citizen,Safety App,Tier 3,,none,curated
+DraftKings,Sports Betting,Tier 3,,none,curated
+FanDuel,Sports Betting,Tier 3,,none,curated
+Riot Games,Gaming,Tier 3,,none,curated
+The New York Times,News,Tier 3,,none,curated
+The Washington Post,News,Tier 3,,none,curated
+Hopper,Travel,Tier 3,,none,curated
+Kayak,Travel,Tier 3,,none,curated
+Tripadvisor,Travel,Tier 3,,none,curated
+Zocdoc,Telehealth,Tier 3,,partial,curated
+Talkspace,Telehealth,Tier 3,,partial,curated
+Cerebral,Telehealth,Tier 3,,partial,curated
+Plenty of Fish,Dating,Tier 3,,none,curated
+Angi,Home Services App,Tier 3,,none,curated
+Thumbtack,Home Services App,Tier 3,,none,curated
+TaskRabbit,Home Services App,Tier 3,,none,curated
+Waymo,Mobility,Tier 3,,none,curated
+Care.com,Home Services App,Tier 3,,none,curated
+Rover,Pet Services App,Tier 3,,none,curated
+Shipt,Delivery,Tier 3,,none,curated
+Glassdoor,Jobs App,Tier 3,,none,curated
+Indeed,Jobs App,Tier 3,,none,curated
+Cameo,Creator Platform,Tier 3,,none,curated
