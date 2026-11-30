@@ -71,6 +71,7 @@ Cracker Barrel,Casual Dining,Tier 1a,,curated,none,https://www.crackerbarrel.com
 Denny's,Casual Dining,Tier 1a,,curated,none,http://www.dennys.com/,Q1189695,wikidata,404,https://www.dennys.com/privacy,,wayback,strong,False,True
 IHOP,Casual Dining,Tier 1a,,curated,none,https://www.ihop.com/en,Q1653769,wikidata,200,https://www.ihop.com/en/legal/privacy-policy,,website,strong,False,
 Texas Roadhouse,Casual Dining,Tier 1a,texasroadhouse.com,curated,none,https://www.texasroadhouse.com/,,official_domain,200,https://www.texasroadhouse.com/privacy-policy,https://www.texasroadhouse.com/global-menu#texas-size-combos,website,strong,False,
+Brunswick,Boats & Marine,Tier 1a,brunswick.com,curated,none,https://www.brunswick.com/,,official_domain,200,https://www.brunswick.com/privacy-policy,,website,strong,False,
 Church & Dwight,Household Products,Tier 1a,,S&P 500/400,none,https://www.churchdwight.com/,Q5116536,wikidata,200,https://www.churchdwight.com/privacy-policy.aspx,https://www.churchdwight.com/privacy-policy.aspx#12,website,strong,False,
 Clorox,Household Products,Tier 1a,,S&P 500/400,none,https://www.thecloroxcompany.com/,Q910368,wikidata_weak_match,200,https://www.thecloroxcompany.com/privacy/,https://www.thecloroxcompany.com/privacy/california-residents/,website,strong,True,
 Coca-Cola Company (The),Soft Drinks & Non-alcoholic Beverages,Tier 1a,,S&P 500/400,none,https://www.coca-colacompany.com/,Q3295867,wikidata_weak_match,200,https://datatrust.coca-cola.com/us/en/notices/global-consumer-privacy-notice,https://datatrust.coca-cola.com/us/en/notices/supplemental-us-privacy-notice,website,strong,True,
@@ -88,7 +89,6 @@ PepsiCo,Soft Drinks & Non-alcoholic Beverages,Tier 1a,,S&P 500/400,none,https://
 Procter & Gamble,Personal Care Products,Tier 1a,,S&P 500/400,none,https://www.proctergamble.com,,guessed,unreachable,,,,none,True,True
 J.M. Smucker Company (The),Packaged Foods & Meats,Tier 1a,,S&P 500/400,none,https://www.jmsmucker.com/,Q7742790,wikidata,200,https://www.jmsmucker.com/privacy-policy,https://www.jmsmucker.com/privacy-policy#notice-at-collection#notice-at-collection,website,strong,False,
 Tyson Foods,Packaged Foods & Meats,Tier 1a,,S&P 500/400,none,https://www.tyson.com/,Q1325987,wikidata,200,https://www.tysonfoods.com/legal/privacy-policy,,website,strong,False,
-Brunswick,Leisure Products,Tier 1a,,S&P 500/400,none,http://www.brunswickga.org/,Q994144,wikidata,403,,,,none,True,True
 Traeger Grills,Smart Kitchen,Tier 1b,,curated,none,https://www.traeger.com/,,guessed,200,https://www.traeger.com/privacy-policy,,website,strong,True,
 Anova Culinary,Smart Kitchen,Tier 1b,,curated,none,https://anovaculinary.com/,Q39057352,wikidata_low_notability,200,https://anovaculinary.com/pages/privacy,,website,strong,True,
 Samsung Electronics America,Home Appliances & Electronics,Tier 1b,,curated,none,https://www.samsung.com/us/,Q20718,wikidata,200,https://www.samsung.com/us/sustainability/security-and-privacy/,https://www.samsung.com/us/privacy-policy/consumer-health-data-privacy-statement/,website,strong,False,
