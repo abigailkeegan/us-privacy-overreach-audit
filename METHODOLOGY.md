@@ -68,13 +68,26 @@ Implemented in [`src/website_discovery.py`](src/website_discovery.py).
 3. **Follow the policy one hop.** If the homepage has no state notice link, the privacy policy page is fetched and searched for one, including in-page sections such as `#california-residents`.
 4. **Try common paths.** If the homepage links no policy (often because its footer is built with JavaScript), `/privacy`, `/privacy-policy`, and similar are tried; a page counts only if its title mentions privacy.
 
+**Links that are never the company's policy** are skipped: privacy policies of Google (reCAPTCHA notices), Akamai and Cloudflare (bot-protection pages), search engines, website builders, and social networks, unless that is the company itself (Meta's policy on `facebook.com`). Links back to a homepage don't count, and a policy on the company's own site beats one on a partner's (H&R Block's own notice over a banking partner's). Parent-company policies linked from the brand's own footer are kept (Brinker for Chili's, Walmart for Sam's Club), since that is the policy the brand points customers to.
+
+**Bot-protection pages.** Some sites answer automated requests with an "Access Denied" or "Just a moment..." page instead of the homepage. These are detected and never mined for links; in the first full run, four of them had produced Akamai's own privacy policy as the "result".
+
 Requests identify themselves honestly (`PrivacyPolicyResearch/0.1`) and respect `robots.txt`.
 
-**Generic brand names.** Names like "Express", "Max", "Ember", or "Dave" match many unrelated things (the UK *Daily Express*, Cinemax, a bus company). For 48 such brands, `official_domain` is set by hand in `curated_brands.csv`, which overrides everything else.
+### Retry pass: rendered pages and archived copies
+
+For companies pass 1 couldn't resolve, each is retried once:
+
+* **Rendered in a browser.** If the homepage loaded but had no policy link, it's usually because the footer is built with JavaScript. The page is rendered in headless Chromium (Playwright), with the same honest user agent and `robots.txt` check, and its links are scored the same way.
+* **Archived copy.** If the site blocked the request, disallows it in `robots.txt`, was unreachable, or rendering found nothing, the homepage's latest copy in the Internet Archive's Wayback Machine is used instead. Links in the archived page are mapped back to the live URLs. This reads the site without getting around its block.
+
+`discovery_method` records which route found each policy.
+
+**Generic brand names.** Names like "Express", "Max", "Ember", or "King" match many unrelated things (the UK *Daily Express*, Cinemax, a bus company, a town in North Carolina). For 56 such brands, `official_domain` is set by hand in `curated_brands.csv`, which overrides everything else.
 
 ### Pass 2: web search fallback
 
-Only companies that pass 1 couldn't resolve are searched, via the `ddgs` metasearch library (Bing, then Google, then its automatic backend). Search engines often refuse automated queries, so this pass stops after 3 failures in a row and picks up where it left off on the next run; `--no-search` skips it. Two searches per company:
+Only companies still unresolved after the retry pass are searched, via the `ddgs` metasearch library (Bing, then Google, then its automatic backend). Search engines often refuse automated queries, so this pass stops after 3 failures in a row and picks up where it left off on the next run; `--no-search` skips it. Two searches per company:
 
 * `"{company} official privacy policy"`
 * `"{company} California notice at collection privacy"`

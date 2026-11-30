@@ -106,3 +106,58 @@ def test_not_state_notices(url, text):
 def test_in_page_state_section_counts():
     assert score_state_link("https://www.calm.com/privacy-policy#information-for-california-residents",
                             "Information for California Residents") > 0
+
+
+# --- regressions from the first full run ------------------------------------------
+
+from website_discovery import is_block_page, links_from_page, unarchive  # noqa: E402
+
+
+def test_recaptcha_google_policy_rejected():
+    html = '<a href="https://policies.google.com/privacy">Privacy Policy</a><a href="/privacy">Privacy</a>'
+    main, _ = links_from_page("Hobby Lobby", html, "https://www.hobbylobby.com/")
+    assert main == "https://www.hobbylobby.com/privacy"
+
+
+def test_only_third_party_policy_gives_nothing():
+    html = '<a href="https://www.akamai.com/privacy">Privacy</a>'
+    main, _ = links_from_page("Levi's", html, "https://www.levi.com/")
+    assert main == ""
+
+
+def test_company_own_domain_allowed_even_if_listed_third_party():
+    html = '<a href="https://www.facebook.com/privacy/policy/">Privacy Policy</a>'
+    main, _ = links_from_page("Meta (Facebook/Instagram)", html, "https://www.meta.com/")
+    assert main == "https://www.facebook.com/privacy/policy/"
+
+
+def test_on_site_policy_beats_partner_app_policy():
+    html = ('<a href="https://ingomoneyapp.com/sunrise-privacy-policy/">Privacy Policy</a>'
+            '<a href="/online-privacy-notice/">Privacy Notice</a>')
+    main, _ = links_from_page("H&R Block", html, "https://www.hrblock.com/")
+    assert main == "https://www.hrblock.com/online-privacy-notice/"
+
+
+def test_link_back_to_homepage_is_not_a_policy():
+    html = '<a href="/en-US">Privacy</a>'
+    main, _ = links_from_page("Afterpay", html, "https://www.afterpay.com/")
+    assert main == ""
+
+
+def test_parent_company_policy_still_allowed():
+    html = '<a href="https://brinker.com/privacy">Privacy Policy</a>'
+    main, _ = links_from_page("Chili's", html, "https://www.chilis.com/")
+    assert main == "https://brinker.com/privacy"
+
+
+def test_block_page_detected():
+    akamai = "<html><body><h1>Access Denied</h1>You don't have permission. Reference #18.9c3e1102.1764522</body></html>"
+    assert is_block_page(akamai)
+    assert not is_block_page("<html><body><a href='/privacy'>Privacy Policy</a> " + "Shop now. " * 500 + "</body></html>")
+
+
+def test_unarchive():
+    assert unarchive("https://web.archive.org/web/20251101000000/https://www.levi.com/US/en_US/privacy") == \
+        "https://www.levi.com/US/en_US/privacy"
+    assert unarchive("https://web.archive.org/web/20251101000000id_/http://kay.com/privacy") == "http://kay.com/privacy"
+    assert unarchive("https://web.archive.org/donate") == ""

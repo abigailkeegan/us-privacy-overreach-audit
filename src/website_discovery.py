@@ -9,8 +9,12 @@
 3. If no state notice is linked from the homepage, follow the privacy policy
    one hop and look for it there, including in-page sections (#california).
 4. If the homepage links nothing, try a few common paths (/privacy, ...).
+5. Retries for what's left: render JavaScript-built pages in headless Chromium
+   (Playwright), and fall back to the Wayback Machine's archived copy for sites
+   that block automated requests or disallow them in robots.txt.
 
-Requests identify themselves honestly and respect robots.txt.
+Requests identify themselves honestly and respect robots.txt. Bot-protection
+pages ("Access Denied") are detected and never mined for links.
 """
 
 import re
@@ -39,6 +43,17 @@ STATE_HREF = re.compile(r"california|ccpa|cpra|us-state|state-privacy|state-righ
 OPT_OUT_TEXT = re.compile(r"do not sell|don't sell|your privacy choices|opt[- ]?out|limit the use|cookie (settings|preferences)")
 NON_CONSUMER = re.compile(r"applicant|employee|candidate|career|recruit|\bjobs?\b|vendor|supplier|investor")
 # Narrower policies that sit next to the main one ("Financial Products Privacy Policy").
+# Sites whose privacy policy gets linked from other companies' pages (bot-block pages,
+# reCAPTCHA notices, "powered by" badges, search engines). Never the company's own policy.
+THIRD_PARTY_DOMAINS = {
+    "google.com", "akamai.com", "cloudflare.com", "duckduckgo.com", "bing.com", "recaptcha.net",
+    "hcaptcha.com", "shopify.com", "squarespace.com", "wix.com", "wordpress.com", "adobe.com",
+    "trustarc.com", "truste.com", "bbb.org", "youtube.com", "facebook.com", "instagram.com",
+    "twitter.com", "x.com", "linkedin.com", "pinterest.com", "tiktok.com", "apple.com", "microsoft.com",
+}
+# Text of bot-protection / error pages served in place of the real homepage.
+BLOCK_PAGE = re.compile(r"access denied|attention required|just a moment|verify you are (a )?human"
+                        r"|are you a robot|request blocked|pardon our interruption|reference #\s*\d", re.IGNORECASE)
 SUB_POLICY = re.compile(r"financial|pharmacy|health|credit card|\bsms\b|text messag|biometric|children|kids|recall")
 
 
@@ -194,6 +209,9 @@ def score_main_link(url: str, text: str) -> int:
     t, h = text.lower(), urlparse(url.lower()).path
     if NON_CONSUMER.search(t) or NON_CONSUMER.search(h):
         return -100
+    # A link back to a homepage ("/", "/en-US") isn't a policy.
+    if len([seg for seg in h.split("/") if seg]) <= 1 and not re.search(r"privacy|policy|legal|notice", h):
+        return -100
     score = 0
     if "privacy" in t:
         score += 50
@@ -232,10 +250,22 @@ def score_state_link(url: str, text: str) -> int:
     return score
 
 
-def best_link(pairs, scorer, exclude=(), domains=None) -> tuple[str, int]:
-    """Highest-scoring link; with `domains`, only links on those registered domains count."""
-    scored = [(scorer(u, t), u) for u, t in pairs
-              if u not in exclude and (domains is None or registered_domain(u) in domains)]
+def best_link(pairs, scorer, exclude=(), domains=None, prefer=None, company="") -> tuple[str, int]:
+    """Highest-scoring link. With `domains`, only links on those registered domains count;
+    links on `prefer` domains get a bonus over off-site ones (e.g. a partner app's policy).
+    Third-party sites (Google, Akamai, ...) never count unless listed in `domains`/`prefer`."""
+    own = set(domains or ()) | set(prefer or ())
+
+    def eligible(u):
+        reg = registered_domain(u)
+        if u in exclude or (domains is not None and reg not in domains):
+            return False
+        if reg in own or (company and domain_match(u, company) == "strong"):
+            return True  # Meta's own facebook.com policy, Apple's apple.com policy
+        return reg not in THIRD_PARTY_DOMAINS
+
+    scored = [(scorer(u, t) + (25 if prefer and registered_domain(u) in prefer else 0), u)
+              for u, t in pairs if eligible(u)]
     scored = [s for s in scored if s[0] > 0]
     if not scored:
         return "", 0
@@ -245,10 +275,36 @@ def best_link(pairs, scorer, exclude=(), domains=None) -> tuple[str, int]:
 
 # --- Putting it together -----------------------------------------------------
 
+def is_block_page(html: str) -> bool:
+    """True for bot-protection or error pages served instead of the real page (short, with block wording)."""
+    soup = BeautifulSoup(html, "lxml")
+    text = soup.get_text(" ", strip=True)
+    return len(text) < 3000 and bool(BLOCK_PAGE.search(text))
+
+
 def company_domains(*urls: str) -> set[str]:
     """Registered domains that belong to the company: those of the given pages (homepage,
     privacy policy). Used to stop a state-notice link pointing at, say, the statute itself."""
     return {registered_domain(u) for u in urls if u}
+
+
+def links_from_page(company: str, html: str, page_url: str) -> tuple[str, str]:
+    """(privacy_policy_url, state_notice_url) chosen from one page's links."""
+    pairs = links(html, page_url)
+    main, _ = best_link(pairs, score_main_link, prefer={registered_domain(page_url)}, company=company)
+    state, _ = best_link(pairs, score_state_link, exclude={main}, domains=company_domains(page_url, main))
+    return main, state
+
+
+def state_from_policy(policy_url: str, homepage_url: str, render=None) -> str:
+    """One hop: look for a state notice link inside the privacy policy page."""
+    url, page, _ = fetch(policy_url)
+    if not page and render is not None:
+        url, page = render(policy_url)
+    if not page:
+        return ""
+    state, _ = best_link(links(page, url), score_state_link, exclude={url}, domains=company_domains(homepage_url, url))
+    return state
 
 
 def discover_from_website(company: str, homepage: dict) -> dict:
@@ -265,30 +321,134 @@ def discover_from_website(company: str, homepage: dict) -> dict:
 
     final_url, html, status = fetch(homepage)
     result["homepage_status"] = {-1: "robots_disallowed", 0: "unreachable"}.get(status, str(status))
+    if html and is_block_page(html):
+        result["homepage_status"] = "blocked"
+        html = ""
     if html:
         result["homepage_url"] = final_url
-        pairs = links(html, final_url)
-        result["privacy_policy_url"], _ = best_link(pairs, score_main_link)
-        result["state_notice_url"], _ = best_link(pairs, score_state_link, exclude={result["privacy_policy_url"]},
-                                                  domains=company_domains(final_url, result["privacy_policy_url"]))
+        result["privacy_policy_url"], result["state_notice_url"] = links_from_page(company, html, final_url)
 
     if not result["privacy_policy_url"]:
         base = final_url if html else homepage
         for path in COMMON_PRIVACY_PATHS:
             url, page, code = fetch(urljoin(base, path))
             title = BeautifulSoup(page, "lxml").title if page else None
-            if title and "privacy" in title.get_text().lower():
+            if title and "privacy" in title.get_text().lower() and not is_block_page(page):
                 result["privacy_policy_url"] = url
                 result["discovery_method"] = "website_common_path"
                 break
 
-    # One hop: look for the state notice inside the privacy policy.
     if result["privacy_policy_url"] and not result["state_notice_url"]:
-        url, page, _ = fetch(result["privacy_policy_url"])
-        if page:
-            result["state_notice_url"], _ = best_link(links(page, url), score_state_link, exclude={url},
-                                                      domains=company_domains(homepage, url))
+        result["state_notice_url"] = state_from_policy(result["privacy_policy_url"], homepage)
 
     if result["privacy_policy_url"] and not result["discovery_method"]:
         result["discovery_method"] = "website"
     return result
+
+
+# --- Retries: rendered pages and archived copies -----------------------------
+
+WAYBACK_AVAILABLE = "https://archive.org/wayback/available"
+WAYBACK_PREFIX = re.compile(r"^https?://web\.archive\.org/web/\d+[a-z_]*/(https?://.*)$", re.IGNORECASE)
+
+
+class Renderer:
+    """Headless Chromium (Playwright) for pages whose links are built with JavaScript.
+
+    Identifies itself with the same honest user agent and checks robots.txt first.
+    Use as a context manager; not thread-safe, so call from one thread.
+    """
+
+    def __enter__(self):
+        from playwright.sync_api import sync_playwright
+        self._pw = sync_playwright().start()
+        self._browser = self._pw.chromium.launch()
+        self._context = self._browser.new_context(user_agent=USER_AGENT, locale="en-US")
+        return self
+
+    def __exit__(self, *exc):
+        self._browser.close()
+        self._pw.stop()
+        return False
+
+    def __call__(self, url: str) -> tuple[str, str]:
+        """Render a page. Returns (final_url, html); html is "" on failure, block page, or robots disallow."""
+        if not allowed(url):
+            return url, ""
+        page = self._context.new_page()
+        try:
+            page.goto(url, wait_until="domcontentloaded", timeout=30000)
+            page.mouse.wheel(0, 20000)  # footers often load lazily
+            try:
+                page.wait_for_load_state("networkidle", timeout=10000)
+            except Exception:
+                pass
+            html, final = page.content(), page.url
+        except Exception:
+            return url, ""
+        finally:
+            page.close()
+        return (final, "") if is_block_page(html) else (final, html)
+
+
+def wayback_snapshot(url: str) -> tuple[str, str]:
+    """Latest Wayback Machine copy of a page: (snapshot_url, html), or ("", "") if none."""
+    try:
+        resp = requests.get(WAYBACK_AVAILABLE, params={"url": url}, headers=HEADERS, timeout=TIMEOUT)
+        snap = resp.json().get("archived_snapshots", {}).get("closest", {})
+    except (requests.RequestException, ValueError):
+        return "", ""
+    if not snap.get("available") or not str(snap.get("status", "")).startswith("2"):
+        return "", ""
+    try:
+        page = requests.get(snap["url"], headers=HEADERS, timeout=60)
+    except requests.RequestException:
+        return "", ""
+    return snap["url"], page.text if page.ok else ""
+
+
+def unarchive(url: str) -> str:
+    """https://web.archive.org/web/20250101000000/https://x.com/privacy -> https://x.com/privacy"""
+    m = WAYBACK_PREFIX.match(url)
+    return m.group(1) if m else ""
+
+
+def links_from_wayback(company: str, homepage_url: str) -> tuple[str, str]:
+    """Policy and state notice links from the archived homepage, mapped back to live URLs."""
+    snap_url, html = wayback_snapshot(homepage_url)
+    if not html or is_block_page(html):
+        return "", ""
+    pairs = [(unarchive(u), t) for u, t in links(html, snap_url)]
+    pairs = [(u, t) for u, t in pairs if u]
+    main, _ = best_link(pairs, score_main_link, prefer={registered_domain(homepage_url)}, company=company)
+    state, _ = best_link(pairs, score_state_link, exclude={main}, domains=company_domains(homepage_url, main))
+    return main, state
+
+
+def retry_missing(company: str, row: dict, render: Renderer | None) -> dict:
+    """Second attempt for a company pass 1 couldn't resolve.
+
+    * Homepage loaded but no policy link (JavaScript footer): render it in a browser.
+    * Blocked, robots-disallowed, unreachable, or rendering found nothing: use the
+      Wayback Machine's archived copy of the homepage.
+    """
+    out = {}
+    home, status = row.get("homepage_url", ""), str(row.get("homepage_status", ""))
+    if not home:
+        return out
+    main = state = ""
+    if render is not None and status == "200":
+        final, html = render(home)
+        if html:
+            main, state = links_from_page(company, html, final)
+            if main:
+                out["discovery_method"] = "website_rendered"
+    if not main:
+        main, state = links_from_wayback(company, home)
+        if main:
+            out["discovery_method"] = "wayback"
+        time.sleep(1)  # be gentle with archive.org
+    if main:
+        out["privacy_policy_url"] = main
+        out["state_notice_url"] = state or state_from_policy(main, home, render)
+    return out

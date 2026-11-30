@@ -4,7 +4,11 @@ Pass 1 — company websites (src/website_discovery.py):
     look up each company's official website on Wikidata, open the homepage,
     and follow its "Privacy Policy" / "California Privacy Notice" links.
 
-Pass 2 — web search fallback, only for companies pass 1 couldn't resolve:
+Retry pass — for companies pass 1 couldn't resolve: render the homepage in
+    headless Chromium (JavaScript-built footers), or read the Wayback Machine's
+    archived copy (sites that block automated requests). Done once per company.
+
+Pass 2 — web search fallback, only for companies still unresolved:
     two searches per company ("<company> official privacy policy" and
     "<company> California notice at collection privacy"), scored on whether the
     domain belongs to the company, whether the path looks like a policy, and
@@ -29,7 +33,8 @@ import tldextract
 from tqdm import tqdm
 
 from common import domain_match, locale_penalty, name_variants  # noqa: F401  (re-exported for tests)
-from website_discovery import choose_homepage, discover_from_website, registered_domain, wikidata_websites
+from website_discovery import (Renderer, choose_homepage, discover_from_website, registered_domain, retry_missing,
+                               wikidata_websites)
 
 ROOT = Path(__file__).resolve().parent.parent
 INPUT_CSV = ROOT / "data" / "companies_seed_500.csv"
@@ -238,6 +243,25 @@ def website_pass(df: pd.DataFrame, results: dict, output_csv: Path) -> None:
     save(results, order, output_csv)
 
 
+def retry_pass(df: pd.DataFrame, results: dict, output_csv: Path) -> None:
+    """Render JavaScript footers and check archived copies for companies pass 1 missed (once per company)."""
+    order = list(df["company"])
+    todo = [c for c in order if c in results and not results[c].get("privacy_policy_url")
+            and str(results[c].get("retried", "")) != "True"]
+    if not todo:
+        return
+    print(f"Retry pass: rendering pages / checking archived copies for {len(todo)} companies...")
+    with Renderer() as render:
+        for i, company in enumerate(tqdm(todo, desc="Retry: rendered + archived"), 1):
+            row = results[company]
+            row.update(retry_missing(company, row, render))
+            row["retried"] = True
+            results[company] = finalize(row)
+            if i % CHECKPOINT_EVERY == 0:
+                save(results, order, output_csv)
+    save(results, order, output_csv)
+
+
 def search_pass(df: pd.DataFrame, results: dict, output_csv: Path) -> None:
     from ddgs import DDGS
 
@@ -283,6 +307,7 @@ def discover_all_urls(input_csv: Path = INPUT_CSV, output_csv: Path = OUTPUT_CSV
         print(f"Resuming: {len(results)}/{len(df)} companies already have a website-pass result.")
 
     website_pass(df, results, output_csv)
+    retry_pass(df, results, output_csv)
     if use_search:
         search_pass(df, results, output_csv)
 
@@ -290,7 +315,9 @@ def discover_all_urls(input_csv: Path = INPUT_CSV, output_csv: Path = OUTPUT_CSV
     found = (df_out["privacy_policy_url"] != "").sum()
     print(f"\nSaved {len(df_out)} rows to {output_csv.relative_to(ROOT)}.")
     print(f"Privacy policy found: {found}/{len(df_out)}  "
-          f"(website: {(df_out['discovery_method'].str.startswith('website')).sum()}, "
+          f"(website: {(df_out['discovery_method'].isin(['website', 'website_common_path'])).sum()}, "
+          f"rendered: {(df_out['discovery_method'] == 'website_rendered').sum()}, "
+          f"archived: {(df_out['discovery_method'] == 'wayback').sum()}, "
           f"search: {(df_out['discovery_method'] == 'search').sum()})")
     print(f"State notice found:   {(df_out['state_notice_url'] != '').sum()}/{len(df_out)}")
     print(f"Flagged for manual review: {int(df_out['needs_manual_review'].sum())}")

@@ -6,3 +6,4 @@ ddgs
 tldextract
 tqdm
 pytest
+playwright

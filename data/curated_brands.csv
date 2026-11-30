@@ -114,21 +114,21 @@ Buffalo Wild Wings,Casual Dining,Tier 1a,,none
 Cracker Barrel,Casual Dining,Tier 1a,,none
 Denny's,Casual Dining,Tier 1a,,none
 IHOP,Casual Dining,Tier 1a,,none
-Texas Roadhouse,Casual Dining,Tier 1a,,none
+Texas Roadhouse,Casual Dining,Tier 1a,texasroadhouse.com,none
 Ford Motor Company,Automotive,Tier 1b,ford.com,none
 General Motors,Automotive,Tier 1b,,none
 Toyota USA,Automotive,Tier 1b,,none
-Honda USA,Automotive,Tier 1b,,none
+Honda USA,Automotive,Tier 1b,honda.com,none
 Subaru of America,Automotive,Tier 1b,,none
 Hyundai USA,Automotive,Tier 1b,,none
 Kia America,Automotive,Tier 1b,,none
 Nissan USA,Automotive,Tier 1b,,none
-Mazda USA,Automotive,Tier 1b,,none
+Mazda USA,Automotive,Tier 1b,mazdausa.com,none
 Tesla,Automotive,Tier 1b,,none
 Stellantis (Jeep/Ram/Dodge),Automotive,Tier 1b,,none
 BMW USA,Automotive,Tier 1b,,none
 Mercedes-Benz USA,Automotive,Tier 1b,,none
-Volkswagen of America,Automotive,Tier 1b,,none
+Volkswagen of America,Automotive,Tier 1b,vw.com,none
 Audi of America,Automotive,Tier 1b,,none
 Volvo Cars USA,Automotive,Tier 1b,,none
 Rivian,Automotive,Tier 1b,,none
@@ -161,7 +161,7 @@ TJ Maxx (TJX),Off-Price Retail,Tier 2,,none
 Ross Stores,Off-Price Retail,Tier 2,,none
 Gap,Apparel Retail,Tier 2,gap.com,none
 Nike,Apparel & Footwear,Tier 2,,none
-Adidas,Apparel & Footwear,Tier 2,,none
+Adidas,Apparel & Footwear,Tier 2,adidas.com,none
 Lululemon,Apparel Retail,Tier 2,,none
 Ulta Beauty,Beauty Retail,Tier 2,,none
 Sephora,Beauty Retail,Tier 2,,none
@@ -189,7 +189,7 @@ AT&T,Telecom,Tier 2,,none
 T-Mobile,Telecom,Tier 2,,none
 Comcast Xfinity,Telecom & ISP,Tier 2,,none
 Charter Spectrum,Telecom & ISP,Tier 2,,none
-Cox Communications,Telecom & ISP,Tier 2,,none
+Cox Communications,Telecom & ISP,Tier 2,cox.com,none
 Optimum,Telecom & ISP,Tier 2,,none
 Delta Air Lines,Airlines,Tier 2,,none
 American Airlines,Airlines,Tier 2,aa.com,none
@@ -263,7 +263,7 @@ Nintendo of America,Gaming,Tier 3,,none
 Sony PlayStation,Gaming,Tier 3,,none
 Valve (Steam),Gaming,Tier 3,,none
 Niantic,Gaming,Tier 3,,none
-King (Candy Crush),Gaming,Tier 3,,none
+King (Candy Crush),Gaming,Tier 3,king.com,none
 Supercell,Gaming,Tier 3,,none
 PayPal,Fintech,Tier 3,,partial
 Venmo,Fintech,Tier 3,,partial
@@ -404,7 +404,7 @@ Kayak,Travel,Tier 3,,none
 Tripadvisor,Travel,Tier 3,,none
 Zocdoc,Telehealth,Tier 3,,partial
 Talkspace,Telehealth,Tier 3,,partial
-Cerebral,Telehealth,Tier 3,,partial
+Cerebral,Telehealth,Tier 3,cerebral.com,partial
 Plenty of Fish,Dating,Tier 3,,none
 Angi,Home Services App,Tier 3,angi.com,none
 Thumbtack,Home Services App,Tier 3,,none

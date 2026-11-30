@@ -161,6 +161,7 @@ def run_discovery(tmp_path, monkeypatch, companies, failing, website_finds=()):
                 "privacy_policy_url": f"https://www.{slug}.com/privacy" if found else "",
                 "state_notice_url": "", "discovery_method": "website" if found else ""}
     monkeypatch.setattr(discover, "discover_from_website", fake_site)
+    monkeypatch.setattr(discover, "retry_pass", lambda *a: None)
     FakeDDGS.failing, FakeDDGS.attempted = set(failing), set()
 
     seed, out = tmp_path / "seed.csv", tmp_path / "out.csv"
