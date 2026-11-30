@@ -334,3 +334,36 @@ def test_open_fallback_held_to_known_domain():
 ])
 def test_third_brave_run_regressions(bad, good, company):
     assert best(company, [bad, good]) == good
+
+
+# --- manual review file --------------------------------------------------------------
+
+def test_apply_review(tmp_path):
+    import pandas as pd
+    results = {
+        "Quora": {"company": "Quora", "official_domain": "", "homepage_url": "https://www.quora.com/",
+                  "privacy_policy_url": "https://www.quora.com/Does-my-website-need-a-privacy-policy",
+                  "state_notice_url": "", "discovery_method": "search", "needs_manual_review": True},
+        "Yelp": {"company": "Yelp", "official_domain": "", "homepage_url": "https://www.yelp.com/",
+                 "privacy_policy_url": "https://www.yelp.com/tos/privacy_en_us_20190329",
+                 "state_notice_url": "", "discovery_method": "search", "needs_manual_review": True},
+        "Zara": {"company": "Zara", "official_domain": "", "homepage_url": "https://www.zara.com/",
+                 "privacy_policy_url": "https://www.zara.com/us/privacy.html",
+                 "state_notice_url": "", "discovery_method": "search", "needs_manual_review": True},
+    }
+    review = tmp_path / "review.csv"
+    pd.DataFrame([
+        {"company": "Quora", "corrected_privacy_policy_url": "https://www.quora.com/about/privacy",
+         "corrected_state_notice_url": "", "reviewed": "yes"},
+        {"company": "Zara", "corrected_privacy_policy_url": "", "corrected_state_notice_url": "", "reviewed": "yes"},
+        {"company": "Yelp", "corrected_privacy_policy_url": "https://www.yelp.com/tos/privacy_policy",
+         "corrected_state_notice_url": "", "reviewed": "no"},  # not reviewed yet: ignored
+    ]).to_csv(review, index=False)
+
+    assert discover.apply_review(results, review) == 2
+    assert results["Quora"]["privacy_policy_url"] == "https://www.quora.com/about/privacy"
+    assert results["Quora"]["discovery_method"] == "manual"
+    assert results["Quora"]["needs_manual_review"] is False
+    assert results["Zara"]["privacy_policy_url"] == "https://www.zara.com/us/privacy.html"  # confirmed as-is
+    assert results["Zara"]["needs_manual_review"] is False
+    assert results["Yelp"]["discovery_method"] == "search"  # untouched

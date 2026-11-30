@@ -134,7 +134,10 @@ A row is flagged `needs_manual_review` if:
 * the homepage was guessed, or came from a Wikidata item that is obscure (fewer than 3 Wikipedia links) or only partly matches the name (`onepeloton.com` for Peloton), or
 * the policy is on a domain that's neither the homepage's nor a strong match for the company name.
 
-The fix for a flagged row is to set `official_domain` in `curated_brands.csv` (or correct the URL by hand) and rerun stages 1 and 2. Results are saved as they come in, and reruns resume where the last run stopped.
+Two ways to fix a flagged row:
+
+* **Wrong company or site:** set `official_domain` in `curated_brands.csv` and rerun stages 1 and 2.
+* **Right site, wrong page:** record the decision in [`data/url_review.csv`](data/url_review.csv). Each row lists the URL found, why it's doubtful, and blank `corrected_privacy_policy_url` / `corrected_state_notice_url` columns. Set `reviewed` to `yes` and either fill in the correct URL or leave it blank to confirm the current one. Stage 2 applies these decisions at the end of every run (`discovery_method = manual` for corrections), so manual work survives reruns. Results are saved as they come in, and reruns resume where the last run stopped.
 
 Both passes are covered by offline tests built from wrong matches seen in live runs: [`tests/test_website_discovery.py`](tests/test_website_discovery.py) (Walmart's Canadian site, the UK *Express*, store-location pages, a link to the statute) and [`tests/test_scoring.py`](tests/test_scoring.py) (Domino's matching the Australian company, Ford's Spanish subdomain, a job-applicant notice, a Reddit thread).
 

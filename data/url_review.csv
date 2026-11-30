@@ -1,0 +1,16 @@
+company,privacy_policy_url,state_notice_url,discovery_method,concern,corrected_privacy_policy_url,corrected_state_notice_url,reviewed
+Quora,https://www.quora.com/Does-my-website-need-to-have-a-privacy-policy,https://www.quora.com/What-are-the-data-privacy-laws-in-California,search,"A Q&A question page about privacy policies, not Quora's own policy.",,,no
+Miele,https://www.miele.com/en/com/data-privacy-applicants-7467.htm,,search,"A job-applicant privacy notice, not the consumer policy.",,,no
+Macy's,https://marketplace.macys.com/privacy.html,,search,"A marketplace-seller policy, not the shopper policy.",,,no
+Procter & Gamble,https://assets.ctfassets.net/e41z9dqsyc70/32Xyb5Ltg8CJeSNykCI8wc/54954ffa8ec54f2da1cd662cb43e584e/The_Procter___Gamble_Company_-_Data_Privacy_Framework_-_Consumer_Privacy_Policy__1_.pdf,https://regulations.justia.com/states/california/title-11/division-6/chapter-1/article-2/section-7012/,search,An unlabeled PDF on a content-delivery host; can't tell what it is.,,,no
+O'Reilly Auto Parts,https://www.oreillyauto.com/feedback-privacy-policy,https://www.oreillyauto.com/california-privacy-policy-spanish,search,"A feedback-form privacy policy, probably not the main one.",,,no
+Yelp,https://www.yelp.com/tos/privacy_en_us_20190329,,search,Dated 2019; likely superseded by a newer version.,,,no
+Zara,https://www.zara.com/static/pdfs/US/privacy-policy/privacy-policy-en_US-20230104.html,,search,Dated 2023; check whether a newer U.S. version exists.,,,no
+Chime,https://help.chime.com/privacy-online-safety-05961699,,search,"A help-center article about privacy, not the policy itself.",,,no
+Indeed,https://www.indeed.com/legal/privacyfaq?hl=en&amp=&co=US,https://www.indeed.com/legal/ccpa-dns,search,"A privacy FAQ page, not the policy itself.",,,no
+StubHub,https://www.stubhub.com/legal,,search,A general legal hub; the policy may be one click deeper.,,,no
+Uber,https://help.uber.com/riders/section/legal-privacy-and-other-inquiries?nodeId=8bfdaddc-bd30-4786-830c-8f4f18203362,https://help.uber.com/en/driving-and-delivering/article/for-california-users?nodeId=1c94a2c5-e265-435d-83fe-bfa8d3d0bf26,search,A help-center page; the policy itself may be linked from it.,,,no
+FedEx,http://www.fedex.com/us/security/index.html,https://www.fedex.com/content/dam/fedex-com/legal/ccpa-metrics.pdf,website,A 'security' page; may not be the full privacy policy.,,,no
+L.L.Bean,https://www.llbean.com/llb/shop/518583,https://www.llbean.com/llb/shop/518583?nav=F3tj518583-518583#H2_Section11,website,Shop-style URL with no 'privacy' in it; confirm it is the privacy page.,,,no
+Ember,https://ember.com/pages/california-privacy-notice,https://ember.com/pages/california-privacy-notice#MainContent,website,The California notice was picked as the main policy; the general policy may be separate.,,,no
+BMW USA,https://securelogin.bmw.com/legal/privacy.htm,,search,On a login subdomain (securelogin.bmw.com); confirm it is the U.S. consumer policy.,,,no

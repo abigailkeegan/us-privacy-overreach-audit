@@ -128,6 +128,8 @@ After stage 2, filter `data/companies_urls_500.csv` for `needs_manual_review == 
 - [x] Automated privacy policy / state notice URL discovery
 - [x] Rebalanced company list: 150 / 193 / 150 across tiers
 - [x] Refined sample for the purpose-based measure: exempt sectors removed, Tier 1 split into offline (1a) and connected (1b), 517 companies
+- [x] Privacy policy URL for all 517 companies (website, browser, archive, Brave Search)
+- [ ] Manually review 15 doubtful URLs in `data/url_review.csv`
 - [ ] Group brands that share one privacy policy after URL discovery
 - [ ] Async Playwright scraper with accordion expansion and Wayback Machine fallback
 - [ ] Readability metrics and regex keyword flags
@@ -151,6 +153,7 @@ After stage 2, filter `data/companies_urls_500.csv` for `needs_manual_review == 
 │   ├── DATA_DICTIONARY.md  # Column definitions
 │   ├── curated_brands.csv  # Hand-curated consumer brands (input)
 │   ├── purpose_map.csv     # Purpose phrase -> Deliver / Improve / Monetize
+│   ├── url_review.csv      # Manual decisions on doubtful policy URLs
 │   └── companies_seed_500.csv  # Stage 1 output
 ├── src/
 │   ├── common.py           # Shared name and domain helpers

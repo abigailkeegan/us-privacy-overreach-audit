@@ -44,6 +44,7 @@ from website_discovery import (Renderer, choose_homepage, discover_from_website,
 ROOT = Path(__file__).resolve().parent.parent
 INPUT_CSV = ROOT / "data" / "companies_seed_500.csv"
 OUTPUT_CSV = ROOT / "data" / "companies_urls_500.csv"
+REVIEW_CSV = ROOT / "data" / "url_review.csv"
 
 MANUAL_REVIEW_THRESHOLD = 40
 CHECKPOINT_EVERY = 25
@@ -302,7 +303,7 @@ def review_flag(row: dict) -> bool:
 def finalize(row: dict) -> dict:
     row["main_domain_match"] = policy_domain_match(row)
     row["needs_manual_review"] = review_flag(row)
-    return row
+    return row  # manual review decisions are re-applied afterwards by apply_review()
 
 
 def base_row(seed_row) -> dict:
@@ -413,7 +414,35 @@ def search_pass(df: pd.DataFrame, results: dict, output_csv: Path) -> None:
             save(results, order, output_csv)
 
 
-def discover_all_urls(input_csv: Path = INPUT_CSV, output_csv: Path = OUTPUT_CSV, use_search: bool = True) -> pd.DataFrame:
+def apply_review(results: dict, review_csv: Path) -> int:
+    """Apply manual review decisions from data/url_review.csv.
+
+    For rows marked reviewed = "yes": a filled-in corrected URL replaces the
+    discovered one (discovery_method becomes "manual"); with no correction, the
+    current URL is confirmed. Either way the row is no longer flagged for review.
+    Applied on every run, so manual work survives reruns. Returns rows applied.
+    """
+    if not review_csv.exists():
+        return 0
+    review = pd.read_csv(review_csv, keep_default_na=False)
+    applied = 0
+    for r in review.to_dict("records"):
+        if str(r.get("reviewed", "")).strip().lower() != "yes" or r["company"] not in results:
+            continue
+        row = results[r["company"]]
+        if r.get("corrected_privacy_policy_url", "").strip():
+            row["privacy_policy_url"] = r["corrected_privacy_policy_url"].strip()
+            row["discovery_method"] = "manual"
+        if r.get("corrected_state_notice_url", "").strip():
+            row["state_notice_url"] = r["corrected_state_notice_url"].strip()
+        row["main_domain_match"] = policy_domain_match(row)
+        row["needs_manual_review"] = False
+        applied += 1
+    return applied
+
+
+def discover_all_urls(input_csv: Path = INPUT_CSV, output_csv: Path = OUTPUT_CSV, use_search: bool = True,
+                      review_csv: Path = REVIEW_CSV) -> pd.DataFrame:
     df = pd.read_csv(input_csv, keep_default_na=False)
     for col, default in (("official_domain", ""), ("source", ""), ("regulated_exemption", "none")):
         if col not in df.columns:
@@ -429,6 +458,9 @@ def discover_all_urls(input_csv: Path = INPUT_CSV, output_csv: Path = OUTPUT_CSV
     retry_pass(df, results, output_csv)
     if use_search:
         search_pass(df, results, output_csv)
+    n_reviewed = apply_review(results, review_csv)
+    if n_reviewed:
+        print(f"Applied {n_reviewed} manual review decisions from {review_csv.relative_to(ROOT)}.")
 
     df_out = save(results, list(df["company"]), output_csv)
     found = (df_out["privacy_policy_url"] != "").sum()

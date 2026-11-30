@@ -33,11 +33,26 @@ All stage 1 columns, plus:
 | `homepage_status` | `str` | HTTP status of the homepage, or `blocked` (bot-protection page) / `unreachable` / `robots_disallowed` / `no_homepage`. |
 | `privacy_policy_url` | `str` | General privacy policy URL (empty if not found). |
 | `state_notice_url` | `str` | California / U.S. state notice URL, possibly an in-page section (`#california`); empty if not found. |
-| `discovery_method` | `str` | `website`, `website_common_path`, `website_rendered` (headless browser), `wayback` (archived copy), `search`, or empty if not found. |
+| `discovery_method` | `str` | `website`, `website_common_path`, `website_rendered` (headless browser), `wayback` (archived copy), `search`, `manual` (corrected in `url_review.csv`), or empty if not found. |
 | `retried` | `bool` | The retry pass has already tried this company. |
 | `search_score` | `int` | Heuristic score, for rows found by search only. |
 | `main_domain_match` | `str` | `strong` if the policy is on the homepage's domain, otherwise `strong` / `weak` / `none` against the company name. |
 | `needs_manual_review` | `bool` | See METHODOLOGY.md §2, Manual review. |
+
+## `url_review.csv` (input, hand-maintained)
+
+Manual decisions on doubtful policy URLs, applied by stage 2 on every run.
+
+| Column | Type | Description |
+| :--- | :--- | :--- |
+| `company` | `str` | Brand name (matches `companies_urls_500.csv`). |
+| `privacy_policy_url` | `str` | URL found by discovery when the row was added (for reference). |
+| `state_notice_url` | `str` | State notice URL found (for reference). |
+| `discovery_method` | `str` | How it was found (for reference). |
+| `concern` | `str` | Why the URL looks doubtful. |
+| `corrected_privacy_policy_url` | `str` | Fill in to replace the URL; leave blank to confirm it. |
+| `corrected_state_notice_url` | `str` | Fill in to replace the state notice URL. |
+| `reviewed` | `str` | `yes` once decided; anything else is ignored. |
 
 ## Final dataset (planned)
 
