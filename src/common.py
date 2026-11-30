@@ -86,8 +86,9 @@ def locale_penalty(url: str) -> int:
     """Penalty for URLs that point at a non-U.S. version of a site."""
     ext = tldextract.extract(url)
     penalty = 0
-    country = ext.suffix.lower().split(".")[-1]
-    if len(country) == 2 and country not in GENERIC_CCTLDS:
+    labels = ext.suffix.lower().split(".")
+    # ".co" alone is used generically, but ".gov.co" / ".com.co" are Colombian.
+    if len(labels[-1]) == 2 and (labels[-1] not in GENERIC_CCTLDS or len(labels) > 1):
         penalty -= 40
 
     first_sub = ext.subdomain.lower().split(".")[0] if ext.subdomain else ""

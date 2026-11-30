@@ -24,6 +24,7 @@ Output: data/companies_urls_500.csv
 """
 
 import argparse
+import re
 import contextlib
 import os
 import random
@@ -67,8 +68,21 @@ BAD_PATH_KEYWORDS = ["/news/", "/blog/", "/press/", "/article/", "/articles/", "
 # User-generated content on the company's own domain (forum threads, Q&A) is never the policy.
 USER_CONTENT_KEYWORDS = ["/comments/", "/r/", "/forum", "/community/", "/discussions/", "/questions/", "/answers/"]
 # Company pages that are privacy notices, but not the consumer one.
-NON_CONSUMER_KEYWORDS = ["applicant", "employee", "candidate", "career", "recruit", "jobs", "vendor", "supplier", "investor"]
-NON_CONSUMER_SUBDOMAINS = {"jobs", "careers", "press", "blog", "media", "news", "newsroom", "investors", "ir", "corporate"}
+NON_CONSUMER_KEYWORDS = ["applicant", "employee", "candidate", "career", "recruit", "jobs", "vendor", "supplier", "investor",
+                         "driver", "shopper", "dasher", "courier", "storefront", "merchant", "retailer", "for-business"]
+# Pages that are privacy-related but not the U.S. consumer policy: EU-specific notices,
+# Privacy Shield certifications, store return/shop policies.
+NOT_US_CONSUMER_POLICY = re.compile(r"gdpr|privacy-?shield|shop-policy|\beea\b|consumer-health-data"
+                                    r"|teens?\b|kids|children|wifi|wi-fi|consentmanagement")
+# Opt-out forms and "privacy choices" articles are not the policy itself.
+OPT_OUT_PATH = re.compile(r"/dns\b|do-not-sell|opt-?out|privacy-choices|your-privacy-choices")
+# Locale codes inside a path or filename ("hk_en_privacy_policy.pdf", "/en-gb/").
+FOREIGN_LOCALE = re.compile(r"(?<![a-z])(?:(?:hk|uk|gb|au|ca|in|sg|eu|de|fr|jp|nz|ie)[_-]en|en[_-](?:gb|au|ca|in|sg|hk|ie|nz))(?![a-z])")
+# Dated revisions ("privacy_en_us_20190329", "privacy-policy-revision-2024-02-15") are usually superseded.
+OLD_YEAR = re.compile(r"(?<!\d)(?:19\d\d|20(?:0\d|1\d|2[0-4]))(?!\d)")
+NON_CONSUMER_SUBDOMAINS = {"jobs", "careers", "press", "blog", "media", "news", "newsroom", "investors", "ir", "corporate",
+                           "biz", "business", "shop", "external", "supplier", "vendors",
+                           "developer", "developers", "admanager", "ads", "advertising", "applianceparts"}
 
 
 def score_candidate(url: str, company: str, is_state_notice: bool = False, official_domain: str = "") -> tuple[int, str]:
@@ -109,8 +123,19 @@ def score_candidate(url: str, company: str, is_state_notice: bool = False, offic
         score -= 10
 
     subdomains = set(ext.subdomain.lower().split("."))
-    if any(k in path for k in NON_CONSUMER_KEYWORDS) or subdomains & NON_CONSUMER_SUBDOMAINS:
+    if any(k in path or k in ext.subdomain.lower() for k in NON_CONSUMER_KEYWORDS) or any(sd.split("-")[0] in NON_CONSUMER_SUBDOMAINS for sd in subdomains):
         score -= 40
+
+    if NOT_US_CONSUMER_POLICY.search(path):
+        score -= 60
+    if not is_state_notice and OPT_OUT_PATH.search(path):
+        score -= 50
+    if not is_state_notice and "privac" not in url.lower():
+        score -= 40  # a contact page or legal hub on the right site isn't the policy
+    if FOREIGN_LOCALE.search(path):
+        score -= 40
+    if OLD_YEAR.search(path):
+        score -= 30
 
     score += locale_penalty(url)
     return score, match
@@ -184,9 +209,15 @@ def search(client, query: str) -> list[dict]:
 
 
 def find_best_url(ddgs, query: str, company: str, is_state_notice: bool = False,
-                  official_domain: str = "") -> tuple[str, int, str]:
-    """Search and return (best_url, score, domain_match); empty URL if nothing scores above 0."""
-    results = search(ddgs, query)
+                  official_domain: str = "", required: bool = True) -> tuple[str, int, str]:
+    """Search and return (best_url, score, domain_match); empty URL if nothing scores above 0.
+    With required=False, a search that finds nothing returns empty instead of raising."""
+    try:
+        results = search(ddgs, query)
+    except SearchFailed:
+        if required:
+            raise
+        results = []
 
     scored = []
     for r in results:
@@ -202,18 +233,35 @@ def find_best_url(ddgs, query: str, company: str, is_state_notice: bool = False,
     return best_url, best_score, best_match
 
 
-def discover_one(ddgs, company: str, official_domain: str = "") -> dict:
-    """Run both searches for one company and return the result columns."""
-    main_url, main_score, main_match = find_best_url(
-        ddgs, f"{company} official privacy policy", company, official_domain=official_domain
-    )
-    time.sleep(random.uniform(1.0, 2.0))
+def discover_one(ddgs, company: str, official_domain: str = "", site_domain: str = "") -> dict:
+    """Run the searches for one company and return the result columns.
 
-    state_url, state_score, state_match = find_best_url(
-        ddgs, f"{company} California notice at collection privacy", company,
-        is_state_notice=True, official_domain=official_domain,
-    )
-    time.sleep(random.uniform(1.0, 2.0))
+    With `site_domain` (the company's known homepage domain, even if the site blocked
+    us), search within that site first ("privacy policy site:menards.com"), accepting
+    only results on it. Fall back to an open search only if that finds nothing, so
+    lookalike domains (cava.wine, okcupid.site) only win when nothing better exists.
+    When the domain is known, the open-search fallback is held to it as well, so
+    hiltonny.org can't stand in for hilton.com; a company with nothing on its own
+    domain is left empty for manual review.
+    """
+    site_domain = official_domain or site_domain
+    pause = (lambda: None) if isinstance(ddgs, BraveSearch) else (lambda: time.sleep(random.uniform(1.0, 2.0)))
+
+    def best(open_query: str, site_query: str, is_state_notice: bool) -> tuple[str, int, str]:
+        if site_domain:
+            found = find_best_url(ddgs, f"{site_query} site:{site_domain}", company,
+                                  is_state_notice=is_state_notice, official_domain=site_domain, required=False)
+            pause()
+            if found[0] or official_domain:
+                return found
+        found = find_best_url(ddgs, open_query, company, is_state_notice=is_state_notice,
+                              official_domain=site_domain)
+        pause()
+        return found
+
+    main_url, main_score, main_match = best(f"{company} official privacy policy", "privacy policy", False)
+    state_url, state_score, state_match = best(f"{company} California notice at collection privacy",
+                                               "California privacy notice", True)
 
     if state_url == main_url:
         state_url = ""
@@ -315,6 +363,13 @@ def retry_pass(df: pd.DataFrame, results: dict, output_csv: Path) -> None:
     save(results, order, output_csv)
 
 
+def trusted_domain(row: dict) -> str:
+    """The company's homepage domain, when it came from Wikidata or official_domain (not a guess)."""
+    if row.get("homepage_url") and str(row.get("homepage_source", "")).startswith(("wikidata", "official_domain")):
+        return registered_domain(row["homepage_url"])
+    return ""
+
+
 def search_client():
     """Brave Search API if BRAVE_API_KEY is set (in the environment or .env), else free ddgs scraping."""
     key = os.environ.get("BRAVE_API_KEY", "").strip()
@@ -336,7 +391,7 @@ def search_pass(df: pd.DataFrame, results: dict, output_csv: Path) -> None:
         for company in tqdm(todo, desc="Pass 2: web search"):
             row = results[company]
             try:
-                found = discover_one(client, company, row["official_domain"])
+                found = discover_one(client, company, row["official_domain"], site_domain=trusted_domain(row))
             except SearchConfigError as e:
                 tqdm.write(f"\n{e}\nStopping pass 2.")
                 break

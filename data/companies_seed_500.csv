@@ -2,7 +2,7 @@ company,sub_sector,utility_tier,official_domain,regulated_exemption,source
 Keurig Dr Pepper,Smart Kitchen,Tier 1a,,none,curated
 Nespresso,Smart Kitchen,Tier 1a,,none,curated
 Instant Brands,Smart Kitchen,Tier 1a,,none,curated
-Ninja / SharkNinja,Smart Kitchen,Tier 1a,,none,curated
+Ninja / SharkNinja,Smart Kitchen,Tier 1a,sharkninja.com,none,curated
 Weber,Smart Kitchen,Tier 1a,,none,curated
 Breville,Smart Kitchen,Tier 1a,,none,curated
 Cuisinart,Smart Kitchen,Tier 1a,,none,curated
@@ -17,7 +17,7 @@ Miele,Home Appliances,Tier 1a,,none,curated
 Dyson,Home Appliances,Tier 1a,dyson.com,none,curated
 Bose,Smart Audio,Tier 1a,bose.com,none,curated
 JBL (Harman),Smart Audio,Tier 1a,,none,curated
-Oral-B,Personal Care IoT,Tier 1a,,none,curated
+Oral-B,Personal Care IoT,Tier 1a,pg.com,none,curated
 Philips Sonicare,Personal Care IoT,Tier 1a,,none,curated
 Quip,Personal Care IoT,Tier 1a,getquip.com,none,curated
 Therabody,Personal Care IoT,Tier 1a,,none,curated
@@ -59,7 +59,7 @@ Jimmy John's,Fast Food,Tier 1a,,none,curated
 Firehouse Subs,Fast Food,Tier 1a,,none,curated
 Panda Express,Fast Food,Tier 1a,,none,curated
 Sweetgreen,Fast Casual,Tier 1a,,none,curated
-Cava,Fast Casual,Tier 1a,,none,curated
+Cava,Fast Casual,Tier 1a,cava.com,none,curated
 Dutch Bros,Fast Food & Coffee,Tier 1a,,none,curated
 Tim Hortons,Fast Food & Coffee,Tier 1a,,none,curated
 Krispy Kreme,Fast Food & Coffee,Tier 1a,,none,curated
@@ -162,9 +162,9 @@ Petlibro,Pet Tech,Tier 1b,,none,curated
 SwitchBot,Smart Home,Tier 1b,,none,curated
 Aqara,Smart Home,Tier 1b,,none,curated
 Happiest Baby (Snoo),Baby Tech,Tier 1b,,none,curated
-Miku,Baby Tech,Tier 1b,,none,curated
+Miku,Baby Tech,Tier 1b,mikucare.com,none,curated
 Elvie,Baby Tech,Tier 1b,,none,curated
-Willow,Baby Tech,Tier 1b,,none,curated
+Willow,Baby Tech,Tier 1b,onewillow.com,none,curated
 Bird Buddy,Smart Home,Tier 1b,,none,curated
 Polar,Wearables,Tier 1b,polar.com,none,curated
 Coros,Wearables,Tier 1b,coros.com,none,curated
@@ -391,7 +391,7 @@ Max,Streaming,Tier 3,max.com,none,curated
 Paramount+,Streaming,Tier 3,,none,curated
 Peacock,Streaming,Tier 3,peacocktv.com,none,curated
 Spotify,Streaming,Tier 3,,none,curated
-Pandora,Streaming,Tier 3,,none,curated
+Pandora,Streaming,Tier 3,pandora.com,none,curated
 SiriusXM,Streaming,Tier 3,,none,curated
 iHeartRadio,Streaming,Tier 3,,none,curated
 Roku,Smart TV & Streaming,Tier 3,,none,curated

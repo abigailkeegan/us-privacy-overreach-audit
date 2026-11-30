@@ -2,7 +2,7 @@ company,sub_sector,utility_tier,official_domain,regulated_exemption
 Keurig Dr Pepper,Smart Kitchen,Tier 1a,,none
 Nespresso,Smart Kitchen,Tier 1a,,none
 Instant Brands,Smart Kitchen,Tier 1a,,none
-Ninja / SharkNinja,Smart Kitchen,Tier 1a,,none
+Ninja / SharkNinja,Smart Kitchen,Tier 1a,sharkninja.com,none
 Traeger Grills,Smart Kitchen,Tier 1b,,none
 Weber,Smart Kitchen,Tier 1a,,none
 Anova Culinary,Smart Kitchen,Tier 1b,,none
@@ -52,7 +52,7 @@ JBL (Harman),Smart Audio,Tier 1a,,none
 Vizio,Smart TVs,Tier 1b,,none
 TCL,Smart TVs,Tier 1b,,none
 Hisense,Smart TVs,Tier 1b,,none
-Oral-B,Personal Care IoT,Tier 1a,,none
+Oral-B,Personal Care IoT,Tier 1a,pg.com,none
 Philips Sonicare,Personal Care IoT,Tier 1a,,none
 Quip,Personal Care IoT,Tier 1a,getquip.com,none
 Therabody,Personal Care IoT,Tier 1a,,none
@@ -103,7 +103,7 @@ Jimmy John's,Fast Food,Tier 1a,,none
 Firehouse Subs,Fast Food,Tier 1a,,none
 Panda Express,Fast Food,Tier 1a,,none
 Sweetgreen,Fast Casual,Tier 1a,,none
-Cava,Fast Casual,Tier 1a,,none
+Cava,Fast Casual,Tier 1a,cava.com,none
 Dutch Bros,Fast Food & Coffee,Tier 1a,,none
 Tim Hortons,Fast Food & Coffee,Tier 1a,,none
 Krispy Kreme,Fast Food & Coffee,Tier 1a,,none
@@ -243,7 +243,7 @@ Max,Streaming,Tier 3,max.com,none
 Paramount+,Streaming,Tier 3,,none
 Peacock,Streaming,Tier 3,peacocktv.com,none
 Spotify,Streaming,Tier 3,,none
-Pandora,Streaming,Tier 3,,none
+Pandora,Streaming,Tier 3,pandora.com,none
 SiriusXM,Streaming,Tier 3,,none
 iHeartRadio,Streaming,Tier 3,,none
 Roku,Smart TV & Streaming,Tier 3,,none
@@ -421,9 +421,9 @@ Petlibro,Pet Tech,Tier 1b,,none
 SwitchBot,Smart Home,Tier 1b,,none
 Aqara,Smart Home,Tier 1b,,none
 Happiest Baby (Snoo),Baby Tech,Tier 1b,,none
-Miku,Baby Tech,Tier 1b,,none
+Miku,Baby Tech,Tier 1b,mikucare.com,none
 Elvie,Baby Tech,Tier 1b,,none
-Willow,Baby Tech,Tier 1b,,none
+Willow,Baby Tech,Tier 1b,onewillow.com,none
 Bird Buddy,Smart Home,Tier 1b,,none
 Polar,Wearables,Tier 1b,polar.com,none
 Coros,Wearables,Tier 1b,coros.com,none

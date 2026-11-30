@@ -251,3 +251,86 @@ def test_load_dotenv(tmp_path, monkeypatch):
     load_dotenv(env)
     import os
     assert os.environ["BRAVE_API_KEY"] == "abc123"
+
+
+# --- regressions from the first Brave Search run ------------------------------------
+
+@pytest.mark.parametrize("bad, good, company", [
+    ("https://www.uber.com/global/en/privacy-notice-drivers-delivery-people/", "https://www.uber.com/legal/en/document/?name=privacy-notice", "Uber"),
+    ("https://shoppers.instacart.com/privacy-policy", "https://www.instacart.com/privacy", "Instacart"),
+    ("https://www.vitaminshoppe.com/u/privacyshield", "https://www.vitaminshoppe.com/u/privacy-policy", "The Vitamin Shoppe"),
+    ("https://www.uniqlo.com/utgp/2024/app-assets/hk_en_privacy_policy.pdf", "https://www.uniqlo.com/us/en/privacy", "Uniqlo"),
+    ("https://www.yelp.com/tos/privacy_en_us_20190329", "https://www.yelp.com/tos/privacy_policy", "Yelp"),
+    ("https://www.usa.philips.com/a-w/mobile-privacy-notice/sonicare-connected-app-gdpr.html", "https://www.usa.philips.com/a-w/privacy-notice.html", "Philips Sonicare"),
+])
+def test_wrong_kind_of_policy_loses(bad, good, company):
+    assert best(company, [bad, good]) == good
+
+
+class FakeClient(discover.BraveSearch):
+    """Returns canned results per query; records the queries asked."""
+    def __init__(self, answers):
+        self.answers, self.queries = answers, []
+
+    def search(self, query):
+        self.queries.append(query)
+        for key, urls in self.answers.items():
+            if key in query:
+                return [{"href": u} for u in urls]
+        return []
+
+
+def test_site_search_beats_lookalike_domain():
+    client = FakeClient({"site:cava.com": ["https://cava.com/privacy-policy"],
+                         "Cava official privacy policy": ["https://www.cava.wine/en/regulatory-board/privacy-policy/"]})
+    found = discover.discover_one(client, "Cava", site_domain="cava.com")
+    assert found["privacy_policy_url"] == "https://cava.com/privacy-policy"
+    assert not any("official privacy policy" in q for q in client.queries)  # no open search needed
+
+
+def test_open_search_used_when_site_search_finds_nothing():
+    client = FakeClient({"Menards official privacy policy": ["https://www.menards.com/main/privacy-policy.html"]})
+    found = discover.discover_one(client, "Menards", site_domain="menards.com")
+    assert found["privacy_policy_url"] == "https://www.menards.com/main/privacy-policy.html"
+    assert client.queries[0].endswith("site:menards.com")
+
+
+def test_trusted_domain_ignores_guessed_homepages():
+    assert discover.trusted_domain({"homepage_url": "https://www.menards.com/", "homepage_source": "wikidata"}) == "menards.com"
+    assert discover.trusted_domain({"homepage_url": "https://www.cava.com/", "homepage_source": "guessed"}) == ""
+
+
+@pytest.mark.parametrize("bad, good, company", [
+    ("https://www.wayfair.com/privacyrights/dns", "https://www.wayfair.com/customerservice/general_info#privacy", "Wayfair"),
+    ("https://www.uber.com/us/en/legal/consumer-health-data-privacy-policy-and-notice/", "https://www.uber.com/legal/en/document/?name=privacy-notice", "Uber"),
+    ("https://biz.yelp.com/support-center/Legal_Privacy/Your-Privacy-Choices/", "https://www.yelp.com/tos/privacy_policy", "Yelp"),
+    ("https://external-midwest.menards.com/MidwestWebsite/privacyPolicy.do", "https://www.menards.com/main/privacy-policy.html", "Menards"),
+])
+def test_second_brave_run_regressions(bad, good, company):
+    assert best(company, [bad, good]) == good
+
+
+def test_parent_policy_via_official_domain():
+    urls = ["https://oralb.com/en-us/contact-us/", "https://privacypolicy.pg.com/en-US/"]
+    assert best("Oral-B", urls, official="pg.com") == urls[1]
+
+
+def test_compound_country_ending_is_foreign():
+    assert discover.locale_penalty("https://meta.gov.co/transparencia") < 0
+    assert discover.locale_penalty("https://www.hinge.co/privacy") == 0
+
+
+def test_open_fallback_held_to_known_domain():
+    client = FakeClient({"Hilton official privacy policy": ["https://www.hiltonny.org/html/refuse.html"]})
+    found = discover.discover_one(client, "Hilton", site_domain="hilton.com")
+    assert found["privacy_policy_url"] == ""  # left for manual review, not a lookalike
+
+
+@pytest.mark.parametrize("bad, good, company", [
+    ("https://www.uber.com/global/en/privacy/uber-for-teens-privacy-notice/", "https://www.uber.com/legal/en/document/?name=privacy-notice", "Uber"),
+    ("https://www.united.com/en/us/fly/travel/inflight/wifi-privacy-policy.html", "https://www.united.com/en/us/fly/privacy-policy.html", "United Airlines"),
+    ("https://developer.macys.com/privacy-policy", "https://www.macys.com/p/privacy-policy", "Macy's"),
+    ("https://home.admanager.hulu.com/privacy-policy", "https://www.hulu.com/privacy-policy", "Hulu"),
+])
+def test_third_brave_run_regressions(bad, good, company):
+    assert best(company, [bad, good]) == good
