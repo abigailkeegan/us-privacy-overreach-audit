@@ -161,3 +161,37 @@ def test_unarchive():
         "https://www.levi.com/US/en_US/privacy"
     assert unarchive("https://web.archive.org/web/20251101000000id_/http://kay.com/privacy") == "http://kay.com/privacy"
     assert unarchive("https://web.archive.org/donate") == ""
+
+
+# --- regressions from the second full run -----------------------------------------
+
+from website_discovery import common_path_candidates  # noqa: E402
+
+
+def test_merchant_page_is_not_consumer_policy():
+    html = '<a href="/en-US/for-retailers">Privacy</a>'
+    main, _ = links_from_page("Afterpay", html, "https://www.afterpay.com/en-US")
+    assert main == ""
+
+
+def test_promo_modal_is_not_policy():
+    html = '<a href="/content/subway/content-pages/us/en_us/modals/homepage/doritos">See privacy details</a>'
+    main, _ = links_from_page("Subway", html, "https://www.subway.com/en-us")
+    assert main == ""
+
+
+def test_common_paths_try_language_prefix_first():
+    cands = common_path_candidates("https://www.afterpay.com/en-US")
+    assert cands[1] == "https://www.afterpay.com/en-US/privacy-policy"
+    assert "https://www.afterpay.com/privacy-policy" in cands
+    assert "https://www.subway.com/en-us/privacy/privacy-policy" in common_path_candidates("https://www.subway.com/en-us")
+    assert common_path_candidates("https://www.cox.com/residential/home.html")[0] == "https://www.cox.com/privacy"
+
+
+def test_own_site_bonus_never_turns_ordinary_links_into_policies():
+    # Regression: the +25 own-site bonus was added to every link, so "Find Stores Near Me"
+    # and "Terms of Use" became "policies" on sites with no privacy link in the HTML.
+    html = ('<a href="/en-US/categories/now-in-store/locations">Find Stores Near Me</a>'
+            '<a href="/legal/terms">Terms of Use</a><a href="/en-us/locator">Locator</a>')
+    main, _ = links_from_page("Afterpay", html, "https://www.afterpay.com/en-US")
+    assert main == ""

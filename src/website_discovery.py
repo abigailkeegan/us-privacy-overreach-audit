@@ -33,7 +33,8 @@ USER_AGENT = "Mozilla/5.0 (compatible; PrivacyPolicyResearch/0.1; academic resea
 HEADERS = {"User-Agent": USER_AGENT, "Accept-Language": "en-US,en;q=0.9"}
 TIMEOUT = 20
 
-COMMON_PRIVACY_PATHS = ["/privacy", "/privacy-policy", "/privacy-notice", "/legal/privacy", "/privacy-statement"]
+COMMON_PRIVACY_PATHS = ["/privacy", "/privacy-policy", "/privacy-notice", "/legal/privacy", "/privacy-statement",
+                        "/privacy/privacy-policy"]
 
 STATE_TEXT = re.compile(
     r"california|ccpa|cpra|\bu\.?s\.? state|state privacy|state-specific|your state|notice at collection"
@@ -41,7 +42,12 @@ STATE_TEXT = re.compile(
 )
 STATE_HREF = re.compile(r"california|ccpa|cpra|us-state|state-privacy|state-rights|notice-at-collection|ca-privacy|us-privacy")
 OPT_OUT_TEXT = re.compile(r"do not sell|don't sell|your privacy choices|opt[- ]?out|limit the use|cookie (settings|preferences)")
-NON_CONSUMER = re.compile(r"applicant|employee|candidate|career|recruit|\bjobs?\b|vendor|supplier|investor")
+# Pages for audiences other than consumers: job seekers, suppliers, investors, merchants.
+NON_CONSUMER = re.compile(r"applicant|employee|candidate|career|recruit|\bjobs?\b|vendor|supplier|investor"
+                          r"|retailer|merchant|for-business|for-partners")
+# Promotional pop-ups and modals, which sometimes mention privacy in passing.
+LOCALE_PREFIX = re.compile(r"^[a-z]{2}([-_][a-z]{2})?$", re.IGNORECASE)
+PROMO_PATH = re.compile(r"/modals?/|popup|pop-up|/promo")
 # Narrower policies that sit next to the main one ("Financial Products Privacy Policy").
 # Sites whose privacy policy gets linked from other companies' pages (bot-block pages,
 # reCAPTCHA notices, "powered by" badges, search engines). Never the company's own policy.
@@ -209,6 +215,8 @@ def score_main_link(url: str, text: str) -> int:
     t, h = text.lower(), urlparse(url.lower()).path
     if NON_CONSUMER.search(t) or NON_CONSUMER.search(h):
         return -100
+    if PROMO_PATH.search(h):
+        return -100
     # A link back to a homepage ("/", "/en-US") isn't a policy.
     if len([seg for seg in h.split("/") if seg]) <= 1 and not re.search(r"privacy|policy|legal|notice", h):
         return -100
@@ -264,8 +272,14 @@ def best_link(pairs, scorer, exclude=(), domains=None, prefer=None, company="") 
             return True  # Meta's own facebook.com policy, Apple's apple.com policy
         return reg not in THIRD_PARTY_DOMAINS
 
-    scored = [(scorer(u, t) + (25 if prefer and registered_domain(u) in prefer else 0), u)
-              for u, t in pairs if eligible(u)]
+    scored = []
+    for u, t in pairs:
+        if not eligible(u):
+            continue
+        score = scorer(u, t)
+        if score > 0 and prefer and registered_domain(u) in prefer:
+            score += 25  # only lifts links that already look like a policy
+        scored.append((score, u))
     scored = [s for s in scored if s[0] > 0]
     if not scored:
         return "", 0
@@ -286,6 +300,16 @@ def company_domains(*urls: str) -> set[str]:
     """Registered domains that belong to the company: those of the given pages (homepage,
     privacy policy). Used to stop a state-notice link pointing at, say, the statute itself."""
     return {registered_domain(u) for u in urls if u}
+
+
+def common_path_candidates(base_url: str) -> list[str]:
+    """URLs to try when the homepage links no policy. For sites that live under a
+    language prefix (afterpay.com/en-US, subway.com/en-us) try both with and without it."""
+    p = urlparse(base_url)
+    root = f"{p.scheme}://{p.netloc}"
+    first = next((seg for seg in p.path.split("/") if seg), "")
+    prefixes = [f"/{first}", ""] if LOCALE_PREFIX.match(first) else [""]
+    return [root + prefix + path for prefix in prefixes for path in COMMON_PRIVACY_PATHS]
 
 
 def links_from_page(company: str, html: str, page_url: str) -> tuple[str, str]:
@@ -330,8 +354,8 @@ def discover_from_website(company: str, homepage: dict) -> dict:
 
     if not result["privacy_policy_url"]:
         base = final_url if html else homepage
-        for path in COMMON_PRIVACY_PATHS:
-            url, page, code = fetch(urljoin(base, path))
+        for candidate in common_path_candidates(base):
+            url, page, code = fetch(candidate)
             title = BeautifulSoup(page, "lxml").title if page else None
             if title and "privacy" in title.get_text().lower() and not is_block_page(page):
                 result["privacy_policy_url"] = url
