@@ -36,6 +36,7 @@ MANUAL_REVIEW_THRESHOLD = 40
 CHECKPOINT_EVERY = 25
 MAX_RESULTS = 10
 SEARCH_BACKENDS = ["bing", "google", "auto"]
+MAX_CONSECUTIVE_FAILURES = 3
 
 # Third-party sites that often rank for "<company> privacy policy". Skipped unless
 # the domain belongs to the company itself (e.g. Reddit's own policy on reddit.com).
@@ -150,6 +151,10 @@ def score_candidate(url: str, company: str, is_state_notice: bool = False, offic
     return score, match
 
 
+class SearchFailed(Exception):
+    """Every search backend refused or errored, so we learned nothing about this company."""
+
+
 def search(ddgs, query: str) -> list[dict]:
     """Query each backend in turn; individual engines often refuse automated queries for a while."""
     for attempt in range(2):
@@ -161,8 +166,7 @@ def search(ddgs, query: str) -> list[dict]:
             if results:
                 return results
         time.sleep(5 * (attempt + 1))
-    tqdm.write(f"Search failed on all backends: {query!r}")
-    return []
+    raise SearchFailed(query)
 
 
 def find_best_url(ddgs, query: str, company: str, is_state_notice: bool = False,
@@ -229,11 +233,27 @@ def discover_all_urls(input_csv: Path = INPUT_CSV, output_csv: Path = OUTPUT_CSV
     else:
         results, done_set = [], set()
 
+    consecutive_failures = 0
+    skipped = 0
     with DDGS() as ddgs:
         for _, row in tqdm(df.iterrows(), total=len(df), desc="Discovering policy URLs"):
             company = row["company"]
             if company in done_set:
                 continue
+
+            # A failed search is not recorded, so the company is retried on the next run.
+            try:
+                found = discover_one(ddgs, company, row["official_domain"])
+            except SearchFailed as e:
+                skipped += 1
+                consecutive_failures += 1
+                tqdm.write(f"Search failed on all backends, will retry next run: {e}")
+                if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
+                    tqdm.write(f"\n{consecutive_failures} companies in a row failed: search engines are "
+                               "likely rate-limiting. Stopping; wait a while and rerun to resume.")
+                    break
+                continue
+            consecutive_failures = 0
 
             results.append({
                 "company": company,
@@ -241,16 +261,22 @@ def discover_all_urls(input_csv: Path = INPUT_CSV, output_csv: Path = OUTPUT_CSV
                 "utility_tier": row["utility_tier"],
                 "official_domain": row["official_domain"],
                 "source": row.get("source", ""),
-                **discover_one(ddgs, company, row["official_domain"]),
+                **found,
             })
 
             if len(results) % CHECKPOINT_EVERY == 0:
                 pd.DataFrame(results).to_csv(output_csv, index=False)
 
     df_final = pd.DataFrame(results)
+    if df_final.empty:
+        print("\nNo companies completed; nothing saved.")
+        return df_final
     df_final.to_csv(output_csv, index=False)
 
+    remaining = len(df) - len(df_final)
     print(f"\nSaved {len(df_final)} rows to {output_csv.relative_to(ROOT)}.")
+    if remaining:
+        print(f"{remaining} companies still to do ({skipped} failed this run). Rerun to resume.")
     print(f"Rows flagged for manual review: {int(df_final['needs_manual_review'].sum())}")
     return df_final
 

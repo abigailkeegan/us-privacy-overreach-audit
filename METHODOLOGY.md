@@ -59,7 +59,7 @@ If `official_domain` is filled in for a brand in `data/curated_brands.csv`, only
 | Third-party site (Wikipedia, news, review sites, app stores, policy generators), unless it is the company's own domain | reject |
 | User-generated content on the company's domain (forum threads, Q&A) | reject |
 
-A row is flagged `needs_manual_review` if no main policy was found, its score is under 40, or its domain match isn't `strong`. The fix for a flagged row is to fill in `official_domain` and rerun that company. The script saves a checkpoint every 25 companies and resumes from it.
+A row is flagged `needs_manual_review` if no main policy was found, its score is under 40, or its domain match isn't `strong`. The fix for a flagged row is to fill in `official_domain` and rerun that company. The script saves a checkpoint every 25 companies and resumes from it. A company whose searches fail on every backend is not recorded, so a later run retries it. After 3 failures in a row the run stops, since that usually means the engines are rate-limiting.
 
 The scoring rules are covered by offline tests in [`tests/test_scoring.py`](tests/test_scoring.py), including the wrong matches from early test runs (Domino's matching the Australian company, Ford matching a Spanish subdomain, a job-applicant notice, a Reddit thread).
 
