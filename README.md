@@ -129,7 +129,8 @@ After stage 2, filter `data/companies_urls_500.csv` for `needs_manual_review == 
 - [ ] Pydantic schema + LLM extraction with evidence quotes
 - [ ] Hand-labeled validation set (20–25 policies) with precision / recall
 - [x] Overreach measure based on companies' stated purposes (see METHODOLOGY.md §5)
-- [ ] Purpose map (`data/purpose_map.csv`)
+- [x] Draft purpose map (`data/purpose_map.csv`), 46 patterns with tests
+- [ ] Verify CCPA citations in the purpose map
 - [ ] Figures: heatmap, "what you get vs. what they get" cards
 - [ ] Optional: consumer expectation survey
 - [ ] Interactive lookup table (Streamlit or GitHub Pages)
@@ -144,13 +145,16 @@ After stage 2, filter `data/companies_urls_500.csv` for `needs_manual_review == 
 ├── data/
 │   ├── DATA_DICTIONARY.md  # Column definitions
 │   ├── curated_brands.csv  # Hand-curated consumer brands (input)
+│   ├── purpose_map.csv     # Purpose phrase -> Deliver / Improve / Monetize
 │   └── companies_seed_500.csv  # Stage 1 output
 ├── src/
 │   ├── common.py           # Shared name-normalization helpers
+│   ├── purpose_map.py      # Applies purpose_map.csv to purpose phrases
 │   ├── 01_build_companies.py
 │   └── 02_discover_urls.py
 ├── tests/
-│   └── test_scoring.py     # Offline tests for URL scoring
+│   ├── test_scoring.py     # Offline tests for URL scoring
+│   └── test_purpose_map.py # Tests for purpose classification
 ├── notebooks/              # Analysis (planned)
 └── figures/                # Charts embedded in this README (planned)
 ```

@@ -1,0 +1,47 @@
+pattern,bucket,example,basis,note
+"\b(provide|deliver|operate|offer|fulfil+)\w*\b(?:(?!advertis|\bads?\b|marketing|offers?\b|promotion).){0,40}\b(products?|services?|website|app|apps|platform|features?|experience you request)",deliver,to provide our products and services,CCPA §1798.140(e)(5) performing services,"Skipped when advertising or marketing words sit between the verb and the object (""provide you with relevant ads on our services"")."
+"\bprocess\w*\b.{0,30}\b(orders?|purchases?|transactions?|payments?|returns?|refunds?|exchanges?)",deliver,to process your orders and payments,CCPA §1798.140(e)(5),
+\b(ship|shipping|deliver(y|ies)|fulfil+ment)\b,deliver,for shipping and delivery,CCPA §1798.140(e)(5),
+\b(billing|invoic\w*|collect payment),deliver,for billing,CCPA §1798.140(e)(5),
+"\b(create|maintain|manage|administer|service)\w*\b.{0,25}\baccounts?\b",deliver,to create and manage your account,CCPA §1798.140(e)(5) maintaining or servicing accounts,
+\b(registration|register you)\b,deliver,to complete your registration,CCPA §1798.140(e)(5),
+\b(authenticat\w*|verify (your )?identity|identity verification|log ?in|sign ?in)\b,deliver,to verify your identity,CCPA §1798.140(e)(5) verifying customer information,
+"\bcustomer (service|support|care)\b|\brespond\w*\b.{0,30}\b(inquir\w*|requests?|questions?|comments?|complaints?)",deliver,to respond to your inquiries,CCPA §1798.140(e)(5) providing customer service,
+\b(warrant(y|ies)|repairs?|maintenance|servic(e|ing) your (vehicle|device|product))\b,deliver,to provide warranty service,CCPA §1798.140(e)(5),
+\b(recalls?|safety (notices?|alerts?|updates?)|product safety)\b,deliver,to send safety and recall notices,CCPA §1798.140(e)(8) quality and safety,
+"\b(transactional|service-related|operational) (communications?|messages?|emails?)\b|\b(communicat\w*|notif\w*|contact)\w*\b.{0,25}\babout your (order|account|purchase|reservation|booking|subscription)",deliver,to send you messages about your order,CCPA §1798.140(e)(5),Only messages about the customer's own transaction; promotional messages are Monetize.
+"\b(security|fraud|integrity)\b|\bprotect\w*\b.{0,40}\b(malicious|deceptive|illegal|unauthorized|abuse)",deliver,to detect and prevent fraud,CCPA §1798.140(e)(2) security and integrity,
+\b(debug\w*|troubleshoot\w*|identify and repair errors|fix (bugs|errors))\b,deliver,to debug and repair errors,CCPA §1798.140(e)(3) debugging,
+"\b(comply|compliance)\b.{0,30}\b(law|legal|regulat\w*|obligations?)|\blegal (obligations?|requirements?)\b|\b(law enforcement|subpoena|court order|legal process)\b|\b(establish|exercise|defend)\w*\b.{0,20}\blegal claims?\b",deliver,to comply with legal obligations,Legal compliance exception (CCPA §1798.145),
+"\benforce\w*\b.{0,20}\b(terms|agreements?|policies)\b",deliver,to enforce our terms,Legal compliance exception (CCPA §1798.145),
+"\bshort-term,? transient use\b",deliver,"short-term, transient use",CCPA §1798.140(e)(4),
+"\b(administer|operate|manage)\w*\b.{0,25}\b(loyalty|rewards?) programs?\b",deliver,to administer our loyalty program,CCPA §1798.140(e)(5),Running a program the customer joined. Offers sent through it are Monetize.
+\b(reservations?|bookings?|appointments?|tickets?)\b,deliver,to manage your reservations,CCPA §1798.140(e)(5),
+"\bimprov\w*\b.{0,30}\b(products?|services?|website|app|apps|features?|offerings?|experience|operations)",improve,to improve our products and services,CCPA §1798.140(e)(7) internal research,
+"\b(develop\w*|design\w*|creat\w*)\b.{0,20}\bnew (products?|services?|features?)",improve,to develop new products,CCPA §1798.140(e)(7),
+\b(research|internal research|product development|technological development)\b,improve,for research and development,CCPA §1798.140(e)(7),
+"\b(analytic\w*|analy[sz]\w*\b.{0,25}\b(usage|use of|trends|how you|traffic|performance)|usage (data|statistics)|statistical)\b",improve,to analyze how you use our services,CCPA §1798.140(e)(5) providing analytic services,"Ad measurement is Monetize, not Improve."
+"\bpersonali[sz]\w*\b.{0,25}\b(experience|content|website|app|services?)\b|\bcustomi[sz]\w*\b.{0,25}\b(experience|content)\b",improve,to personalize your experience,Not a CCPA business purpose; project definition,Personalized ads or offers are Monetize.
+\brecommend\w*\b,improve,to provide recommendations,Not a CCPA business purpose; project definition,
+"\b(machine learning|artificial intelligence|\bai\b|train\w*\b.{0,20}\b(models?|algorithms?))",improve,to train our machine learning models,CCPA §1798.140(e)(7),Also sets the ai_training practice flag.
+\b(quality (assurance|control)|maintain\w* the quality)\b,improve,for quality assurance,CCPA §1798.140(e)(8),
+"\b(understand|learn about)\w*\b.{0,20}\b(our )?(customers?|users?|audience)\b",improve,to better understand our customers,Project definition,"If tied to marketing or ads in the same phrase, Monetize also matches."
+\b(advertis\w*|ads?)\b,monetize,to show you advertising,CCPA §1798.140(e)(6) (non-targeted) and cross-context behavioral advertising §1798.140(k),"Stricter than the CCPA, which treats non-targeted ads as a business purpose. Stated openly in METHODOLOGY."
+\b(interest-based|targeted|behavioral|behavioural|cross-context|personali[sz]ed) (ads?|advertis\w*|marketing|offers?|content)\b,monetize,for interest-based advertising,CCPA §1798.140(k) cross-context behavioral advertising,
+\bmarketing\b|\bmarket (to|our)\b,monetize,for marketing purposes,CCPA §1798.140(e)(6),
+\b(promotion\w*|offers?|deals|coupons?|discounts?|newsletters?|sweepstakes|contests?)\b,monetize,to send you promotional offers,CCPA §1798.140(g) commercial purposes,A contest the customer entered could be argued Deliver; kept Monetize because contests are marketing.
+\b(sell|sale|sold|selling)\b,monetize,we may sell your personal information,CCPA §1798.140(ad) sell,"Negations (""we do not sell"") must be removed at extraction; the map applies only to affirmative purposes."
+"\bshar\w*\b.{0,40}\b(advertis\w*|ad partners|ad networks|marketing partners|data brokers|third parties for their own)",monetize,we share with advertising partners,CCPA §1798.140(ah) share,
+\bdata brokers?\b,monetize,we share with data brokers,CCPA data broker definition §1798.99.80,
+\b(joint marketing|co-branded|marketing partners|business partners for their own)\b,monetize,with joint marketing partners,Project definition,
+\b(custom|lookalike|look-alike|similar) audiences?\b|\b(ad|advertising) networks?\b|\bretarget\w*\b|\bremarket\w*\b,monetize,to create custom audiences on social media,CCPA §1798.140(k),
+"\bmeasur\w*\b.{0,30}\b(effectiveness|performance)\b.{0,20}\b(ads?|advertis\w*|campaigns?|marketing)\b|\b(auditing|count\w*)\b.{0,20}\bad impressions\b",monetize,to measure the effectiveness of our ads,CCPA §1798.140(e)(1) auditing ad impressions,"Measures the ad business, not the product."
+"\b(build|create|develop|enhance)\w*\b.{0,20}\b(consumer |customer |marketing )?profiles?\b|\binferences?\b",monetize,to build a profile about you,CCPA §1798.140(v)(1)(K) inferences,"""Your account profile"" is Deliver; the account pattern also matches it."
+\bcommercial purposes?\b,monetize,for commercial purposes,CCPA §1798.140(g) commercial purposes,
+\b(monetiz\w*|revenue)\b,monetize,to generate revenue,Project definition,
+"\b(keep you (informed|updated|posted)|inform you|tell you|let you know)\b.{0,25}\b(new|upcoming|special|latest|events?|sales?)\b",monetize,to keep you informed about new products,CCPA §1798.140(g) commercial purposes,Messages about the customer's own order are Deliver.
+\b(merger|acquisition|bankruptcy|sale of (all or part of )?(our|the) (business|company|assets)|corporate transaction)\b,review,in connection with a merger or acquisition,Corporate transaction; neither delivers nor directly monetizes,
+\bwith your consent\b|\bas (otherwise )?described (to you )?(at|when) (the time of )?collect\w*\b|\bany other purpose\b,review,for other purposes with your consent,Open-ended purpose,Too vague to bucket. Counted in purpose_linkage review.
+\baffiliates?\b|\bsubsidiar\w*\b,review,we share with our affiliates,Depends on why,Affiliates may provide service or market to you; read the surrounding text.
+^\s*(to )?(communicate|contact) (with )?you\.?\s*$,review,to communicate with you,Ambiguous,"Bare ""communicate with you"" can be transactional or promotional."
+\b(operate|run|manage|conduct)\w* our business\b|\bbusiness purposes\b,review,to operate our business,Open-ended purpose,Too vague to bucket on its own.

@@ -126,7 +126,7 @@ These replace the earlier 0–3 scale. The states are kept separate instead of b
 
 ### Purpose classification
 
-Every purpose phrase the policy gives is mapped to one of three buckets. This mapping is the one place a judgment is made, so it is published as a fixed table (to live in `data/purpose_map.csv`) and applied the same way to every company:
+Every purpose phrase the policy gives is mapped to buckets. This mapping is the one place a judgment is made, so it is published as a fixed table, [`data/purpose_map.csv`](data/purpose_map.csv), and applied the same way to every company by [`src/purpose_map.py`](src/purpose_map.py):
 
 | Bucket | Meaning | Example phrases |
 | :--- | :--- | :--- |
@@ -135,6 +135,27 @@ Every purpose phrase the policy gives is mapped to one of three buckets. This ma
 | **Monetize** | Turns the customer's data into revenue | advertising and marketing; targeted / cross-context behavioral advertising; sale; sharing with partners, affiliates' marketing, or data brokers; "commercial purposes" |
 
 *Improve* is a deliberate middle bucket. Analytics and product research are arguable either way, so headline numbers are reported using **Deliver vs. Monetize only**, and a robustness check shows how results change if *Improve* is counted as overreach.
+
+**How the map works.** Each row of `purpose_map.csv` is a case-insensitive regular expression with its bucket, an example phrase, its legal basis (the CCPA definition it follows, where one exists), and a note on edge cases:
+
+| Column | Meaning |
+| :--- | :--- |
+| `pattern` | Regular expression matched against the purpose phrase |
+| `bucket` | `deliver`, `improve`, `monetize`, or `review` |
+| `example` | A phrase the pattern is meant to catch |
+| `basis` | CCPA section the classification follows, or "Project definition" |
+| `note` | Edge cases and where the line is drawn |
+
+* **A phrase can land in several buckets.** "To provide our services and send you marketing" is both Deliver and Monetize, so a data category used for it counts as monetized.
+* **`review`** marks phrases too vague to classify without reading the surrounding text: "to operate our business", "with your consent", "share with our affiliates", mergers and acquisitions. These are counted separately and checked by hand.
+* **`unmapped`** phrases (no pattern matches) go to the LLM for a suggested bucket, then to human review. Once decided, they're added to the map as a new row, so the map only grows by explicit, published decisions.
+* **Negations are removed first.** "We do not sell your information" is filtered out at extraction; the map only sees purposes the policy affirmatively claims.
+
+**Where the map is stricter than the law.** The CCPA counts some advertising as a legitimate "business purpose" (non-targeted ads, and measuring ad impressions, § 1798.140(e)(1) and (6)). This project classifies all advertising and ad measurement as **Monetize**, because none of it is needed to deliver the product. This is the project's one deliberate departure from the statutory definitions, and the robustness check reports results both ways.
+
+**Tests.** [`tests/test_purpose_map.py`](tests/test_purpose_map.py) checks the map against realistic policy phrases, including compound phrases and wrong matches found while drafting (e.g. "provide you with relevant advertising on our services" must not count as Deliver).
+
+*Before publishing: verify the CCPA subsection citations in the `basis` column against the current statute text. Subsection letters shift when the law is amended.*
 
 When `purpose_linkage` is `blanket`, every listed purpose is treated as applying to every collected category, because that is the right the company reserved. The share of companies that only give blanket purposes is itself a finding about transparency.
 
@@ -147,7 +168,7 @@ When `purpose_linkage` is `blanket`, every listed purpose is treated as applying
 
 **Stage 2 — structured LLM extraction**
 * A Pydantic schema enforces the fields above. The model extracts categories, the five booleans, purpose phrases as written, practice flags, and policy context, each with an `evidence_quote`.
-* Purpose phrases are mapped to buckets by `purpose_map.csv` first. Only phrases not in the map go to the LLM, and those are reviewed and added to the map so the mapping stays fixed and inspectable.
+* Purpose phrases are mapped to buckets by `purpose_map.csv` first. Only `unmapped` phrases go to the LLM, and its suggestions are reviewed before being added to the map, so the mapping stays fixed and inspectable.
 * California notices at collection are processed first where they exist, because they are legally required to list purposes and sale/sharing per category (Cal. Civ. Code § 1798.100).
 
 ## 5. Measuring Overreach
