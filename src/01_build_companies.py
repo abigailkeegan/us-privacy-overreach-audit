@@ -16,12 +16,13 @@ insurance brokers are excluded.
 Output: data/companies_seed_500.csv
 """
 
-import re
 from io import StringIO
 from pathlib import Path
 
 import pandas as pd
 import requests
+
+from common import normalize
 
 ROOT = Path(__file__).resolve().parent.parent
 CURATED_CSV = ROOT / "data" / "curated_brands.csv"
@@ -96,19 +97,6 @@ ALREADY_COVERED = {
     "O'Reilly Automotive", "Alaska Air Group", "Wyndham Hotels & Resorts",
     "Carnival Corporation", "Chime Financial", "Ross Stores", "Dollar Tree",
 }
-
-_SUFFIXES = re.compile(
-    r"\b(incorporated|inc|corporation|corp|company|co|holdings|group|plc|ltd|llc|the)\b"
-)
-
-
-def normalize(name: str) -> str:
-    """Lowercase key for deduplication: drop parentheses, punctuation, corporate suffixes."""
-    name = re.sub(r"\(.*?\)", "", name.lower())
-    name = re.sub(r"[^a-z0-9& ]", "", name.replace("-", " "))
-    name = _SUFFIXES.sub("", name)
-    return re.sub(r"\s+", " ", name).strip()
-
 
 def fetch_sp_consumer_companies() -> pd.DataFrame:
     """Return consumer-facing S&P 500 / S&P 400 constituents from Wikipedia."""

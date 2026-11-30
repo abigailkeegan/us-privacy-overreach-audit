@@ -1,434 +1,434 @@
-company,sub_sector,utility_tier
-Keurig Dr Pepper,Smart Kitchen,Tier 1
-Nespresso,Smart Kitchen,Tier 1
-Instant Brands,Smart Kitchen,Tier 1
-Ninja / SharkNinja,Smart Kitchen,Tier 1
-Traeger Grills,Smart Kitchen,Tier 1
-Weber,Smart Kitchen,Tier 1
-Anova Culinary,Smart Kitchen,Tier 1
-Breville,Smart Kitchen,Tier 1
-Cuisinart,Smart Kitchen,Tier 1
-KitchenAid,Smart Kitchen,Tier 1
-Vitamix,Smart Kitchen,Tier 1
-Hamilton Beach,Smart Kitchen,Tier 1
-Whirlpool,Home Appliances,Tier 1
-GE Appliances,Home Appliances,Tier 1
-Samsung Electronics America,Home Appliances & Electronics,Tier 1
-LG Electronics USA,Home Appliances & Electronics,Tier 1
-Frigidaire,Home Appliances,Tier 1
-Bosch Home Appliances,Home Appliances,Tier 1
-Miele,Home Appliances,Tier 1
-iRobot (Roomba),Robot Vacuums,Tier 1
-Dyson,Home Appliances,Tier 1
-Roborock,Robot Vacuums,Tier 1
-Ecovacs,Robot Vacuums,Tier 1
-Eufy (Anker),Smart Home,Tier 1
-Philips Hue,Smart Home,Tier 1
-Ring,Smart Home Security,Tier 1
-Nest (Google),Smart Home,Tier 1
-Ecobee,Smart Home,Tier 1
-Chamberlain MyQ,Smart Home,Tier 1
-Yale Home,Smart Locks,Tier 1
-Wyze,Smart Home Security,Tier 1
-Arlo,Smart Home Security,Tier 1
-SimpliSafe,Smart Home Security,Tier 1
-ADT,Smart Home Security,Tier 1
-TP-Link Kasa,Smart Home,Tier 1
-Govee,Smart Home,Tier 1
-LIFX,Smart Home,Tier 1
-Lutron,Smart Home,Tier 1
-Rachio,Smart Home,Tier 1
-Eight Sleep,Smart Bedding,Tier 1
-Sleep Number,Smart Bedding,Tier 1
-Owlet,Baby Tech,Tier 1
-Nanit,Baby Tech,Tier 1
-Hatch,Baby Tech,Tier 1
-Furbo,Pet Tech,Tier 1
-Whistle,Pet Tech,Tier 1
-Whisker (Litter-Robot),Pet Tech,Tier 1
-Sonos,Smart Audio,Tier 1
-Bose,Smart Audio,Tier 1
-JBL (Harman),Smart Audio,Tier 1
-Vizio,Smart TVs,Tier 1
-TCL,Smart TVs,Tier 1
-Hisense,Smart TVs,Tier 1
-Oral-B,Personal Care IoT,Tier 1
-Philips Sonicare,Personal Care IoT,Tier 1
-Quip,Personal Care IoT,Tier 1
-Therabody,Personal Care IoT,Tier 1
-Withings,Personal Care IoT,Tier 1
-Peloton,Connected Fitness,Tier 1
-Tonal,Connected Fitness,Tier 1
-Hydrow,Connected Fitness,Tier 1
-iFIT (NordicTrack),Connected Fitness,Tier 1
-Bowflex,Connected Fitness,Tier 1
-Whoop,Wearables,Tier 1
-Fitbit,Wearables,Tier 1
-Oura Ring,Wearables,Tier 1
-Garmin,Wearables & GPS,Tier 1
-Mattel,Toys,Tier 1
-Hasbro,Toys,Tier 1
-LEGO,Toys,Tier 1
-VTech,Toys,Tier 1
-McDonald's,Fast Food,Tier 1
-Starbucks,Fast Food & Coffee,Tier 1
-Domino's Pizza,Fast Food,Tier 1
-Taco Bell,Fast Food,Tier 1
-Chick-fil-A,Fast Food,Tier 1
-Wendy's,Fast Food,Tier 1
-Burger King,Fast Food,Tier 1
-Chipotle,Fast Casual,Tier 1
-Dunkin',Fast Food & Coffee,Tier 1
-Subway,Fast Food,Tier 1
-Panera Bread,Fast Casual,Tier 1
-Pizza Hut,Fast Food,Tier 1
-Papa Johns,Fast Food,Tier 1
-KFC,Fast Food,Tier 1
-Popeyes,Fast Food,Tier 1
-Sonic Drive-In,Fast Food,Tier 1
-Arby's,Fast Food,Tier 1
-Jack in the Box,Fast Food,Tier 1
-Dairy Queen,Fast Food,Tier 1
-Little Caesars,Fast Food,Tier 1
-Five Guys,Fast Food,Tier 1
-Shake Shack,Fast Casual,Tier 1
-Wingstop,Fast Food,Tier 1
-Raising Cane's,Fast Food,Tier 1
-Whataburger,Fast Food,Tier 1
-Culver's,Fast Food,Tier 1
-In-N-Out Burger,Fast Food,Tier 1
-Zaxby's,Fast Food,Tier 1
-Jersey Mike's,Fast Food,Tier 1
-Jimmy John's,Fast Food,Tier 1
-Firehouse Subs,Fast Food,Tier 1
-Panda Express,Fast Food,Tier 1
-Sweetgreen,Fast Casual,Tier 1
-Cava,Fast Casual,Tier 1
-Dutch Bros,Fast Food & Coffee,Tier 1
-Tim Hortons,Fast Food & Coffee,Tier 1
-Krispy Kreme,Fast Food & Coffee,Tier 1
-Applebee's,Casual Dining,Tier 1
-Chili's,Casual Dining,Tier 1
-Olive Garden,Casual Dining,Tier 1
-Buffalo Wild Wings,Casual Dining,Tier 1
-Cracker Barrel,Casual Dining,Tier 1
-Denny's,Casual Dining,Tier 1
-IHOP,Casual Dining,Tier 1
-Texas Roadhouse,Casual Dining,Tier 1
-Ford Motor Company,Automotive,Tier 1
-General Motors,Automotive,Tier 1
-Toyota USA,Automotive,Tier 1
-Honda USA,Automotive,Tier 1
-Subaru of America,Automotive,Tier 1
-Hyundai USA,Automotive,Tier 1
-Kia America,Automotive,Tier 1
-Nissan USA,Automotive,Tier 1
-Mazda USA,Automotive,Tier 1
-Tesla,Automotive,Tier 1
-Stellantis (Jeep/Ram/Dodge),Automotive,Tier 1
-BMW USA,Automotive,Tier 1
-Mercedes-Benz USA,Automotive,Tier 1
-Volkswagen of America,Automotive,Tier 1
-Audi of America,Automotive,Tier 1
-Volvo Cars USA,Automotive,Tier 1
-Rivian,Automotive,Tier 1
-Lucid Motors,Automotive,Tier 1
-Harley-Davidson,Automotive,Tier 1
-Walmart,Big-Box Retail,Tier 2
-Target,Big-Box Retail,Tier 2
-Costco,Warehouse Club,Tier 2
-Sam's Club,Warehouse Club,Tier 2
-Home Depot,Home Improvement Retail,Tier 2
-Lowe's,Home Improvement Retail,Tier 2
-Best Buy,Electronics Retail,Tier 2
-Kroger,Grocery,Tier 2
-Albertsons (Safeway),Grocery,Tier 2
-Publix,Grocery,Tier 2
-H-E-B,Grocery,Tier 2
-Aldi,Grocery,Tier 2
-Trader Joe's,Grocery,Tier 2
-Meijer,Grocery,Tier 2
-Wegmans,Grocery,Tier 2
-Hy-Vee,Grocery,Tier 2
-Dollar General,Discount Retail,Tier 2
-Dollar Tree,Discount Retail,Tier 2
-CVS Pharmacy,Pharmacy,Tier 2
-Walgreens,Pharmacy,Tier 2
-Macy's,Department Stores,Tier 2
-Kohl's,Department Stores,Tier 2
-Nordstrom,Department Stores,Tier 2
-TJ Maxx (TJX),Off-Price Retail,Tier 2
-Ross Stores,Off-Price Retail,Tier 2
-Gap,Apparel Retail,Tier 2
-Nike,Apparel & Footwear,Tier 2
-Adidas,Apparel & Footwear,Tier 2
-Lululemon,Apparel Retail,Tier 2
-Ulta Beauty,Beauty Retail,Tier 2
-Sephora,Beauty Retail,Tier 2
-Bath & Body Works,Specialty Retail,Tier 2
-Victoria's Secret,Apparel Retail,Tier 2
-AutoZone,Auto Parts Retail,Tier 2
-O'Reilly Auto Parts,Auto Parts Retail,Tier 2
-PetSmart,Pet Retail,Tier 2
-Petco,Pet Retail,Tier 2
-Chewy,Pet Retail,Tier 2
-IKEA,Home Furnishing Retail,Tier 2
-Wayfair,Home Furnishing Retail,Tier 2
-Williams-Sonoma,Home Furnishing Retail,Tier 2
-Michaels,Specialty Retail,Tier 2
-Dick's Sporting Goods,Specialty Retail,Tier 2
-GameStop,Specialty Retail,Tier 2
-Barnes & Noble,Specialty Retail,Tier 2
-7-Eleven,Convenience Stores,Tier 2
-Wawa,Convenience Stores,Tier 2
-Sheetz,Convenience Stores,Tier 2
-Circle K,Convenience Stores,Tier 2
-Casey's,Convenience Stores,Tier 2
-Verizon,Telecom,Tier 2
-AT&T,Telecom,Tier 2
-T-Mobile,Telecom,Tier 2
-Comcast Xfinity,Telecom & ISP,Tier 2
-Charter Spectrum,Telecom & ISP,Tier 2
-Cox Communications,Telecom & ISP,Tier 2
-Optimum,Telecom & ISP,Tier 2
-Delta Air Lines,Airlines,Tier 2
-American Airlines,Airlines,Tier 2
-United Airlines,Airlines,Tier 2
-Southwest Airlines,Airlines,Tier 2
-JetBlue,Airlines,Tier 2
-Alaska Airlines,Airlines,Tier 2
-Marriott,Hotels,Tier 2
-Hilton,Hotels,Tier 2
-Hyatt,Hotels,Tier 2
-IHG Hotels,Hotels,Tier 2
-Wyndham Hotels,Hotels,Tier 2
-Carnival Cruise Line,Cruise Lines,Tier 2
-Royal Caribbean,Cruise Lines,Tier 2
-Hertz,Car Rental,Tier 2
-Enterprise Rent-A-Car,Car Rental,Tier 2
-AMC Theatres,Entertainment Venues,Tier 2
-Regal Cinemas,Entertainment Venues,Tier 2
-Six Flags,Entertainment Venues,Tier 2
-Planet Fitness,Gyms,Tier 2
-LA Fitness,Gyms,Tier 2
-Equinox,Gyms,Tier 2
-Crunch Fitness,Gyms,Tier 2
-Chase,Banking,Tier 2
-Bank of America,Banking,Tier 2
-Wells Fargo,Banking,Tier 2
-Citi,Banking,Tier 2
-Capital One,Banking,Tier 2
-American Express,Banking,Tier 2
-Discover,Banking,Tier 2
-State Farm,Insurance,Tier 2
-GEICO,Insurance,Tier 2
-Progressive,Insurance,Tier 2
-Allstate,Insurance,Tier 2
-UPS,Shipping,Tier 2
-FedEx,Shipping,Tier 2
-Meta (Facebook/Instagram),Social Media,Tier 3
-WhatsApp,Messaging,Tier 3
-TikTok,Social Media,Tier 3
-Snapchat,Social Media,Tier 3
-Reddit,Social Media,Tier 3
-Discord,Messaging,Tier 3
-Pinterest,Social Media,Tier 3
-X (Twitter),Social Media,Tier 3
-LinkedIn,Social Media,Tier 3
-Bluesky,Social Media,Tier 3
-Nextdoor,Social Media,Tier 3
-Tumblr,Social Media,Tier 3
-BeReal,Social Media,Tier 3
-Telegram,Messaging,Tier 3
-Signal,Messaging,Tier 3
-Tinder,Dating,Tier 3
-Hinge,Dating,Tier 3
-Bumble,Dating,Tier 3
-Grindr,Dating,Tier 3
-Match.com,Dating,Tier 3
-OkCupid,Dating,Tier 3
-Netflix,Streaming,Tier 3
-Disney+,Streaming,Tier 3
-Hulu,Streaming,Tier 3
-Max,Streaming,Tier 3
-Paramount+,Streaming,Tier 3
-Peacock,Streaming,Tier 3
-Spotify,Streaming,Tier 3
-Pandora,Streaming,Tier 3
-SiriusXM,Streaming,Tier 3
-iHeartRadio,Streaming,Tier 3
-Roku,Smart TV & Streaming,Tier 3
-Twitch,Streaming,Tier 3
-Tubi,Streaming,Tier 3
-Crunchyroll,Streaming,Tier 3
-Fubo,Streaming,Tier 3
-Sling TV,Streaming,Tier 3
-Apple,Big Tech,Tier 3
-Amazon,Big Tech,Tier 3
-Google,Big Tech,Tier 3
-Microsoft,Big Tech,Tier 3
-Roblox,Gaming,Tier 3
-Epic Games,Gaming,Tier 3
-Electronic Arts,Gaming,Tier 3
-Nintendo of America,Gaming,Tier 3
-Sony PlayStation,Gaming,Tier 3
-Valve (Steam),Gaming,Tier 3
-Niantic,Gaming,Tier 3
-King (Candy Crush),Gaming,Tier 3
-Supercell,Gaming,Tier 3
-PayPal,Fintech,Tier 3
-Venmo,Fintech,Tier 3
-Cash App,Fintech,Tier 3
-Robinhood,Fintech,Tier 3
-Coinbase,Crypto & Fintech,Tier 3
-Chime,Fintech,Tier 3
-SoFi,Fintech,Tier 3
-Credit Karma,Fintech,Tier 3
-TurboTax (Intuit),Fintech,Tier 3
-Klarna,Buy Now Pay Later,Tier 3
-Afterpay,Buy Now Pay Later,Tier 3
-Affirm,Buy Now Pay Later,Tier 3
-Acorns,Fintech,Tier 3
-Rocket Money,Fintech,Tier 3
-Experian,Credit Bureau,Tier 3
-Equifax,Credit Bureau,Tier 3
-TransUnion,Credit Bureau,Tier 3
-Uber,Mobility,Tier 3
-Lyft,Mobility,Tier 3
-DoorDash,Delivery,Tier 3
-Instacart,Delivery,Tier 3
-Grubhub,Delivery,Tier 3
-Lime,Mobility,Tier 3
-Turo,Mobility,Tier 3
-Airbnb,Travel,Tier 3
-Expedia,Travel,Tier 3
-Booking.com,Travel,Tier 3
-Life360,Location Tracking,Tier 3
-eBay,Online Marketplace,Tier 3
-Etsy,Online Marketplace,Tier 3
-Temu,Online Marketplace,Tier 3
-Shein,Online Marketplace,Tier 3
-Poshmark,Online Marketplace,Tier 3
-Mercari,Online Marketplace,Tier 3
-OfferUp,Online Marketplace,Tier 3
-Fetch Rewards,Shopping Rewards,Tier 3
-Ibotta,Shopping Rewards,Tier 3
-Rakuten,Shopping Rewards,Tier 3
-Groupon,Shopping Rewards,Tier 3
-The Weather Channel,Utility App,Tier 3
-AccuWeather,Utility App,Tier 3
-Zillow,Real Estate App,Tier 3
-Redfin,Real Estate App,Tier 3
-Yelp,Utility App,Tier 3
-Duolingo,Education App,Tier 3
-Grammarly,Productivity App,Tier 3
-Dropbox,Productivity App,Tier 3
-Zoom,Productivity App,Tier 3
-Truecaller,Utility App,Tier 3
-GasBuddy,Utility App,Tier 3
-MyFitnessPal,Health App,Tier 3
-Strava,Fitness App,Tier 3
-Flo,Health App,Tier 3
-Clue,Health App,Tier 3
-Calm,Health App,Tier 3
-Headspace,Health App,Tier 3
-BetterHelp,Health App,Tier 3
-Noom,Health App,Tier 3
-WeightWatchers,Health App,Tier 3
-GoodRx,Health App,Tier 3
-23andMe,Genetic Testing,Tier 3
-Ancestry,Genetic Testing,Tier 3
-Hims & Hers,Telehealth,Tier 3
-Teladoc,Telehealth,Tier 3
-OpenAI (ChatGPT),AI Assistant,Tier 3
-Anthropic (Claude),AI Assistant,Tier 3
-Character.AI,AI Assistant,Tier 3
-Perplexity,AI Assistant,Tier 3
-Ticketmaster,Ticketing,Tier 3
-StubHub,Ticketing,Tier 3
-Eventbrite,Ticketing,Tier 3
-Staples,Office Supply Retail,Tier 2
-Office Depot,Office Supply Retail,Tier 2
-JCPenney,Department Stores,Tier 2
-Dillard's,Department Stores,Tier 2
-Foot Locker,Apparel & Footwear,Tier 2
-Academy Sports + Outdoors,Specialty Retail,Tier 2
-Bass Pro Shops,Specialty Retail,Tier 2
-REI,Specialty Retail,Tier 2
-Harbor Freight,Home Improvement Retail,Tier 2
-Ace Hardware,Home Improvement Retail,Tier 2
-Menards,Home Improvement Retail,Tier 2
-Advance Auto Parts,Auto Parts Retail,Tier 2
-Discount Tire,Auto Services,Tier 2
-CarMax,Auto Retail,Tier 2
-Food Lion,Grocery,Tier 2
-Stop & Shop,Grocery,Tier 2
-Giant Eagle,Grocery,Tier 2
-ShopRite,Grocery,Tier 2
-WinCo Foods,Grocery,Tier 2
-Harris Teeter,Grocery,Tier 2
-Sally Beauty,Beauty Retail,Tier 2
-H&M,Apparel Retail,Tier 2
-Zara,Apparel Retail,Tier 2
-Uniqlo,Apparel Retail,Tier 2
-American Eagle,Apparel Retail,Tier 2
-Urban Outfitters,Apparel Retail,Tier 2
-Hot Topic,Apparel Retail,Tier 2
-Boost Mobile,Telecom,Tier 2
-Mint Mobile,Telecom,Tier 2
-Frontier Communications,Telecom & ISP,Tier 2
-DirecTV,Telecom & ISP,Tier 2
-Spirit Airlines,Airlines,Tier 2
-Frontier Airlines,Airlines,Tier 2
-Amtrak,Rail & Bus,Tier 2
-Greyhound,Rail & Bus,Tier 2
-Avis,Car Rental,Tier 2
-Best Western,Hotels,Tier 2
-Motel 6,Hotels,Tier 2
-Cinemark,Entertainment Venues,Tier 2
-Dave & Buster's,Entertainment Venues,Tier 2
-Topgolf,Entertainment Venues,Tier 2
-SeaWorld,Entertainment Venues,Tier 2
-Orangetheory Fitness,Gyms,Tier 2
-Anytime Fitness,Gyms,Tier 2
-24 Hour Fitness,Gyms,Tier 2
-TD Bank,Banking,Tier 2
-Navy Federal Credit Union,Banking,Tier 2
-USAA,Banking & Insurance,Tier 2
-Liberty Mutual,Insurance,Tier 2
-Nationwide,Insurance,Tier 2
-Farmers Insurance,Insurance,Tier 2
-H&R Block,Tax Services,Tier 2
-U-Haul,Moving & Storage,Tier 2
-Public Storage,Moving & Storage,Tier 2
-USPS,Shipping,Tier 2
-Substack,Creator Platform,Tier 3
-Patreon,Creator Platform,Tier 3
-Quora,Social Media,Tier 3
-Vimeo,Streaming,Tier 3
-Canva,Productivity App,Tier 3
-Adobe,Productivity App,Tier 3
-Notion,Productivity App,Tier 3
-CapCut,Productivity App,Tier 3
-Lemon8,Social Media,Tier 3
-Zelle,Fintech,Tier 3
-Dave,Fintech,Tier 3
-MoneyLion,Fintech,Tier 3
-Citizen,Safety App,Tier 3
-DraftKings,Sports Betting,Tier 3
-FanDuel,Sports Betting,Tier 3
-Riot Games,Gaming,Tier 3
-The New York Times,News,Tier 3
-The Washington Post,News,Tier 3
-Hopper,Travel,Tier 3
-Kayak,Travel,Tier 3
-Tripadvisor,Travel,Tier 3
-Zocdoc,Telehealth,Tier 3
-Talkspace,Telehealth,Tier 3
-Cerebral,Telehealth,Tier 3
-Plenty of Fish,Dating,Tier 3
-Angi,Home Services App,Tier 3
-Thumbtack,Home Services App,Tier 3
-TaskRabbit,Home Services App,Tier 3
-Waymo,Mobility,Tier 3
-Care.com,Home Services App,Tier 3
+company,sub_sector,utility_tier,official_domain
+Keurig Dr Pepper,Smart Kitchen,Tier 1,
+Nespresso,Smart Kitchen,Tier 1,
+Instant Brands,Smart Kitchen,Tier 1,
+Ninja / SharkNinja,Smart Kitchen,Tier 1,
+Traeger Grills,Smart Kitchen,Tier 1,
+Weber,Smart Kitchen,Tier 1,
+Anova Culinary,Smart Kitchen,Tier 1,
+Breville,Smart Kitchen,Tier 1,
+Cuisinart,Smart Kitchen,Tier 1,
+KitchenAid,Smart Kitchen,Tier 1,
+Vitamix,Smart Kitchen,Tier 1,
+Hamilton Beach,Smart Kitchen,Tier 1,
+Whirlpool,Home Appliances,Tier 1,
+GE Appliances,Home Appliances,Tier 1,
+Samsung Electronics America,Home Appliances & Electronics,Tier 1,
+LG Electronics USA,Home Appliances & Electronics,Tier 1,
+Frigidaire,Home Appliances,Tier 1,
+Bosch Home Appliances,Home Appliances,Tier 1,
+Miele,Home Appliances,Tier 1,
+iRobot (Roomba),Robot Vacuums,Tier 1,
+Dyson,Home Appliances,Tier 1,
+Roborock,Robot Vacuums,Tier 1,
+Ecovacs,Robot Vacuums,Tier 1,
+Eufy (Anker),Smart Home,Tier 1,
+Philips Hue,Smart Home,Tier 1,
+Ring,Smart Home Security,Tier 1,
+Nest (Google),Smart Home,Tier 1,google.com
+Ecobee,Smart Home,Tier 1,
+Chamberlain MyQ,Smart Home,Tier 1,
+Yale Home,Smart Locks,Tier 1,
+Wyze,Smart Home Security,Tier 1,
+Arlo,Smart Home Security,Tier 1,
+SimpliSafe,Smart Home Security,Tier 1,
+ADT,Smart Home Security,Tier 1,
+TP-Link Kasa,Smart Home,Tier 1,
+Govee,Smart Home,Tier 1,
+LIFX,Smart Home,Tier 1,
+Lutron,Smart Home,Tier 1,
+Rachio,Smart Home,Tier 1,
+Eight Sleep,Smart Bedding,Tier 1,
+Sleep Number,Smart Bedding,Tier 1,
+Owlet,Baby Tech,Tier 1,
+Nanit,Baby Tech,Tier 1,
+Hatch,Baby Tech,Tier 1,
+Furbo,Pet Tech,Tier 1,
+Whistle,Pet Tech,Tier 1,
+Whisker (Litter-Robot),Pet Tech,Tier 1,
+Sonos,Smart Audio,Tier 1,
+Bose,Smart Audio,Tier 1,
+JBL (Harman),Smart Audio,Tier 1,
+Vizio,Smart TVs,Tier 1,
+TCL,Smart TVs,Tier 1,
+Hisense,Smart TVs,Tier 1,
+Oral-B,Personal Care IoT,Tier 1,
+Philips Sonicare,Personal Care IoT,Tier 1,
+Quip,Personal Care IoT,Tier 1,
+Therabody,Personal Care IoT,Tier 1,
+Withings,Personal Care IoT,Tier 1,
+Peloton,Connected Fitness,Tier 1,
+Tonal,Connected Fitness,Tier 1,
+Hydrow,Connected Fitness,Tier 1,
+iFIT (NordicTrack),Connected Fitness,Tier 1,
+Bowflex,Connected Fitness,Tier 1,
+Whoop,Wearables,Tier 1,
+Fitbit,Wearables,Tier 1,
+Oura Ring,Wearables,Tier 1,
+Garmin,Wearables & GPS,Tier 1,
+Mattel,Toys,Tier 1,
+Hasbro,Toys,Tier 1,
+LEGO,Toys,Tier 1,
+VTech,Toys,Tier 1,
+McDonald's,Fast Food,Tier 1,
+Starbucks,Fast Food & Coffee,Tier 1,
+Domino's Pizza,Fast Food,Tier 1,dominos.com
+Taco Bell,Fast Food,Tier 1,
+Chick-fil-A,Fast Food,Tier 1,
+Wendy's,Fast Food,Tier 1,
+Burger King,Fast Food,Tier 1,
+Chipotle,Fast Casual,Tier 1,
+Dunkin',Fast Food & Coffee,Tier 1,
+Subway,Fast Food,Tier 1,
+Panera Bread,Fast Casual,Tier 1,
+Pizza Hut,Fast Food,Tier 1,
+Papa Johns,Fast Food,Tier 1,
+KFC,Fast Food,Tier 1,
+Popeyes,Fast Food,Tier 1,
+Sonic Drive-In,Fast Food,Tier 1,
+Arby's,Fast Food,Tier 1,
+Jack in the Box,Fast Food,Tier 1,
+Dairy Queen,Fast Food,Tier 1,
+Little Caesars,Fast Food,Tier 1,
+Five Guys,Fast Food,Tier 1,
+Shake Shack,Fast Casual,Tier 1,
+Wingstop,Fast Food,Tier 1,
+Raising Cane's,Fast Food,Tier 1,
+Whataburger,Fast Food,Tier 1,
+Culver's,Fast Food,Tier 1,
+In-N-Out Burger,Fast Food,Tier 1,
+Zaxby's,Fast Food,Tier 1,
+Jersey Mike's,Fast Food,Tier 1,
+Jimmy John's,Fast Food,Tier 1,
+Firehouse Subs,Fast Food,Tier 1,
+Panda Express,Fast Food,Tier 1,
+Sweetgreen,Fast Casual,Tier 1,
+Cava,Fast Casual,Tier 1,
+Dutch Bros,Fast Food & Coffee,Tier 1,
+Tim Hortons,Fast Food & Coffee,Tier 1,
+Krispy Kreme,Fast Food & Coffee,Tier 1,
+Applebee's,Casual Dining,Tier 1,
+Chili's,Casual Dining,Tier 1,
+Olive Garden,Casual Dining,Tier 1,
+Buffalo Wild Wings,Casual Dining,Tier 1,
+Cracker Barrel,Casual Dining,Tier 1,
+Denny's,Casual Dining,Tier 1,
+IHOP,Casual Dining,Tier 1,
+Texas Roadhouse,Casual Dining,Tier 1,
+Ford Motor Company,Automotive,Tier 1,ford.com
+General Motors,Automotive,Tier 1,
+Toyota USA,Automotive,Tier 1,
+Honda USA,Automotive,Tier 1,
+Subaru of America,Automotive,Tier 1,
+Hyundai USA,Automotive,Tier 1,
+Kia America,Automotive,Tier 1,
+Nissan USA,Automotive,Tier 1,
+Mazda USA,Automotive,Tier 1,
+Tesla,Automotive,Tier 1,
+Stellantis (Jeep/Ram/Dodge),Automotive,Tier 1,
+BMW USA,Automotive,Tier 1,
+Mercedes-Benz USA,Automotive,Tier 1,
+Volkswagen of America,Automotive,Tier 1,
+Audi of America,Automotive,Tier 1,
+Volvo Cars USA,Automotive,Tier 1,
+Rivian,Automotive,Tier 1,
+Lucid Motors,Automotive,Tier 1,
+Harley-Davidson,Automotive,Tier 1,
+Walmart,Big-Box Retail,Tier 2,
+Target,Big-Box Retail,Tier 2,
+Costco,Warehouse Club,Tier 2,
+Sam's Club,Warehouse Club,Tier 2,
+Home Depot,Home Improvement Retail,Tier 2,
+Lowe's,Home Improvement Retail,Tier 2,
+Best Buy,Electronics Retail,Tier 2,
+Kroger,Grocery,Tier 2,
+Albertsons (Safeway),Grocery,Tier 2,
+Publix,Grocery,Tier 2,
+H-E-B,Grocery,Tier 2,
+Aldi,Grocery,Tier 2,
+Trader Joe's,Grocery,Tier 2,
+Meijer,Grocery,Tier 2,
+Wegmans,Grocery,Tier 2,
+Hy-Vee,Grocery,Tier 2,
+Dollar General,Discount Retail,Tier 2,
+Dollar Tree,Discount Retail,Tier 2,
+CVS Pharmacy,Pharmacy,Tier 2,
+Walgreens,Pharmacy,Tier 2,
+Macy's,Department Stores,Tier 2,
+Kohl's,Department Stores,Tier 2,
+Nordstrom,Department Stores,Tier 2,
+TJ Maxx (TJX),Off-Price Retail,Tier 2,
+Ross Stores,Off-Price Retail,Tier 2,
+Gap,Apparel Retail,Tier 2,
+Nike,Apparel & Footwear,Tier 2,
+Adidas,Apparel & Footwear,Tier 2,
+Lululemon,Apparel Retail,Tier 2,
+Ulta Beauty,Beauty Retail,Tier 2,
+Sephora,Beauty Retail,Tier 2,
+Bath & Body Works,Specialty Retail,Tier 2,
+Victoria's Secret,Apparel Retail,Tier 2,
+AutoZone,Auto Parts Retail,Tier 2,
+O'Reilly Auto Parts,Auto Parts Retail,Tier 2,
+PetSmart,Pet Retail,Tier 2,
+Petco,Pet Retail,Tier 2,
+Chewy,Pet Retail,Tier 2,
+IKEA,Home Furnishing Retail,Tier 2,
+Wayfair,Home Furnishing Retail,Tier 2,
+Williams-Sonoma,Home Furnishing Retail,Tier 2,
+Michaels,Specialty Retail,Tier 2,
+Dick's Sporting Goods,Specialty Retail,Tier 2,
+GameStop,Specialty Retail,Tier 2,
+Barnes & Noble,Specialty Retail,Tier 2,
+7-Eleven,Convenience Stores,Tier 2,
+Wawa,Convenience Stores,Tier 2,
+Sheetz,Convenience Stores,Tier 2,
+Circle K,Convenience Stores,Tier 2,
+Casey's,Convenience Stores,Tier 2,
+Verizon,Telecom,Tier 2,
+AT&T,Telecom,Tier 2,
+T-Mobile,Telecom,Tier 2,
+Comcast Xfinity,Telecom & ISP,Tier 2,
+Charter Spectrum,Telecom & ISP,Tier 2,
+Cox Communications,Telecom & ISP,Tier 2,
+Optimum,Telecom & ISP,Tier 2,
+Delta Air Lines,Airlines,Tier 2,
+American Airlines,Airlines,Tier 2,aa.com
+United Airlines,Airlines,Tier 2,
+Southwest Airlines,Airlines,Tier 2,
+JetBlue,Airlines,Tier 2,
+Alaska Airlines,Airlines,Tier 2,
+Marriott,Hotels,Tier 2,
+Hilton,Hotels,Tier 2,
+Hyatt,Hotels,Tier 2,
+IHG Hotels,Hotels,Tier 2,
+Wyndham Hotels,Hotels,Tier 2,
+Carnival Cruise Line,Cruise Lines,Tier 2,
+Royal Caribbean,Cruise Lines,Tier 2,
+Hertz,Car Rental,Tier 2,
+Enterprise Rent-A-Car,Car Rental,Tier 2,
+AMC Theatres,Entertainment Venues,Tier 2,
+Regal Cinemas,Entertainment Venues,Tier 2,
+Six Flags,Entertainment Venues,Tier 2,
+Planet Fitness,Gyms,Tier 2,
+LA Fitness,Gyms,Tier 2,
+Equinox,Gyms,Tier 2,
+Crunch Fitness,Gyms,Tier 2,
+Chase,Banking,Tier 2,
+Bank of America,Banking,Tier 2,
+Wells Fargo,Banking,Tier 2,
+Citi,Banking,Tier 2,
+Capital One,Banking,Tier 2,
+American Express,Banking,Tier 2,
+Discover,Banking,Tier 2,
+State Farm,Insurance,Tier 2,
+GEICO,Insurance,Tier 2,
+Progressive,Insurance,Tier 2,
+Allstate,Insurance,Tier 2,
+UPS,Shipping,Tier 2,
+FedEx,Shipping,Tier 2,
+Meta (Facebook/Instagram),Social Media,Tier 3,
+WhatsApp,Messaging,Tier 3,
+TikTok,Social Media,Tier 3,
+Snapchat,Social Media,Tier 3,
+Reddit,Social Media,Tier 3,
+Discord,Messaging,Tier 3,
+Pinterest,Social Media,Tier 3,
+X (Twitter),Social Media,Tier 3,
+LinkedIn,Social Media,Tier 3,
+Bluesky,Social Media,Tier 3,
+Nextdoor,Social Media,Tier 3,
+Tumblr,Social Media,Tier 3,
+BeReal,Social Media,Tier 3,
+Telegram,Messaging,Tier 3,
+Signal,Messaging,Tier 3,
+Tinder,Dating,Tier 3,
+Hinge,Dating,Tier 3,
+Bumble,Dating,Tier 3,
+Grindr,Dating,Tier 3,
+Match.com,Dating,Tier 3,
+OkCupid,Dating,Tier 3,
+Netflix,Streaming,Tier 3,
+Disney+,Streaming,Tier 3,
+Hulu,Streaming,Tier 3,
+Max,Streaming,Tier 3,
+Paramount+,Streaming,Tier 3,
+Peacock,Streaming,Tier 3,
+Spotify,Streaming,Tier 3,
+Pandora,Streaming,Tier 3,
+SiriusXM,Streaming,Tier 3,
+iHeartRadio,Streaming,Tier 3,
+Roku,Smart TV & Streaming,Tier 3,
+Twitch,Streaming,Tier 3,
+Tubi,Streaming,Tier 3,
+Crunchyroll,Streaming,Tier 3,
+Fubo,Streaming,Tier 3,
+Sling TV,Streaming,Tier 3,
+Apple,Big Tech,Tier 3,
+Amazon,Big Tech,Tier 3,
+Google,Big Tech,Tier 3,
+Microsoft,Big Tech,Tier 3,
+Roblox,Gaming,Tier 3,
+Epic Games,Gaming,Tier 3,
+Electronic Arts,Gaming,Tier 3,
+Nintendo of America,Gaming,Tier 3,
+Sony PlayStation,Gaming,Tier 3,
+Valve (Steam),Gaming,Tier 3,
+Niantic,Gaming,Tier 3,
+King (Candy Crush),Gaming,Tier 3,
+Supercell,Gaming,Tier 3,
+PayPal,Fintech,Tier 3,
+Venmo,Fintech,Tier 3,
+Cash App,Fintech,Tier 3,
+Robinhood,Fintech,Tier 3,
+Coinbase,Crypto & Fintech,Tier 3,
+Chime,Fintech,Tier 3,
+SoFi,Fintech,Tier 3,
+Credit Karma,Fintech,Tier 3,
+TurboTax (Intuit),Fintech,Tier 3,
+Klarna,Buy Now Pay Later,Tier 3,
+Afterpay,Buy Now Pay Later,Tier 3,
+Affirm,Buy Now Pay Later,Tier 3,
+Acorns,Fintech,Tier 3,
+Rocket Money,Fintech,Tier 3,
+Experian,Credit Bureau,Tier 3,
+Equifax,Credit Bureau,Tier 3,
+TransUnion,Credit Bureau,Tier 3,
+Uber,Mobility,Tier 3,
+Lyft,Mobility,Tier 3,
+DoorDash,Delivery,Tier 3,
+Instacart,Delivery,Tier 3,
+Grubhub,Delivery,Tier 3,
+Lime,Mobility,Tier 3,
+Turo,Mobility,Tier 3,
+Airbnb,Travel,Tier 3,
+Expedia,Travel,Tier 3,
+Booking.com,Travel,Tier 3,
+Life360,Location Tracking,Tier 3,
+eBay,Online Marketplace,Tier 3,
+Etsy,Online Marketplace,Tier 3,
+Temu,Online Marketplace,Tier 3,
+Shein,Online Marketplace,Tier 3,
+Poshmark,Online Marketplace,Tier 3,
+Mercari,Online Marketplace,Tier 3,
+OfferUp,Online Marketplace,Tier 3,
+Fetch Rewards,Shopping Rewards,Tier 3,
+Ibotta,Shopping Rewards,Tier 3,
+Rakuten,Shopping Rewards,Tier 3,
+Groupon,Shopping Rewards,Tier 3,
+The Weather Channel,Utility App,Tier 3,
+AccuWeather,Utility App,Tier 3,
+Zillow,Real Estate App,Tier 3,
+Redfin,Real Estate App,Tier 3,
+Yelp,Utility App,Tier 3,
+Duolingo,Education App,Tier 3,
+Grammarly,Productivity App,Tier 3,
+Dropbox,Productivity App,Tier 3,
+Zoom,Productivity App,Tier 3,
+Truecaller,Utility App,Tier 3,
+GasBuddy,Utility App,Tier 3,
+MyFitnessPal,Health App,Tier 3,
+Strava,Fitness App,Tier 3,
+Flo,Health App,Tier 3,
+Clue,Health App,Tier 3,
+Calm,Health App,Tier 3,
+Headspace,Health App,Tier 3,
+BetterHelp,Health App,Tier 3,
+Noom,Health App,Tier 3,
+WeightWatchers,Health App,Tier 3,
+GoodRx,Health App,Tier 3,
+23andMe,Genetic Testing,Tier 3,
+Ancestry,Genetic Testing,Tier 3,
+Hims & Hers,Telehealth,Tier 3,
+Teladoc,Telehealth,Tier 3,
+OpenAI (ChatGPT),AI Assistant,Tier 3,
+Anthropic (Claude),AI Assistant,Tier 3,
+Character.AI,AI Assistant,Tier 3,
+Perplexity,AI Assistant,Tier 3,
+Ticketmaster,Ticketing,Tier 3,
+StubHub,Ticketing,Tier 3,
+Eventbrite,Ticketing,Tier 3,
+Staples,Office Supply Retail,Tier 2,
+Office Depot,Office Supply Retail,Tier 2,
+JCPenney,Department Stores,Tier 2,
+Dillard's,Department Stores,Tier 2,
+Foot Locker,Apparel & Footwear,Tier 2,
+Academy Sports + Outdoors,Specialty Retail,Tier 2,
+Bass Pro Shops,Specialty Retail,Tier 2,
+REI,Specialty Retail,Tier 2,
+Harbor Freight,Home Improvement Retail,Tier 2,
+Ace Hardware,Home Improvement Retail,Tier 2,
+Menards,Home Improvement Retail,Tier 2,
+Advance Auto Parts,Auto Parts Retail,Tier 2,
+Discount Tire,Auto Services,Tier 2,
+CarMax,Auto Retail,Tier 2,
+Food Lion,Grocery,Tier 2,
+Stop & Shop,Grocery,Tier 2,
+Giant Eagle,Grocery,Tier 2,
+ShopRite,Grocery,Tier 2,
+WinCo Foods,Grocery,Tier 2,
+Harris Teeter,Grocery,Tier 2,
+Sally Beauty,Beauty Retail,Tier 2,
+H&M,Apparel Retail,Tier 2,
+Zara,Apparel Retail,Tier 2,
+Uniqlo,Apparel Retail,Tier 2,
+American Eagle,Apparel Retail,Tier 2,
+Urban Outfitters,Apparel Retail,Tier 2,
+Hot Topic,Apparel Retail,Tier 2,
+Boost Mobile,Telecom,Tier 2,
+Mint Mobile,Telecom,Tier 2,
+Frontier Communications,Telecom & ISP,Tier 2,
+DirecTV,Telecom & ISP,Tier 2,
+Spirit Airlines,Airlines,Tier 2,
+Frontier Airlines,Airlines,Tier 2,
+Amtrak,Rail & Bus,Tier 2,
+Greyhound,Rail & Bus,Tier 2,
+Avis,Car Rental,Tier 2,
+Best Western,Hotels,Tier 2,
+Motel 6,Hotels,Tier 2,
+Cinemark,Entertainment Venues,Tier 2,
+Dave & Buster's,Entertainment Venues,Tier 2,
+Topgolf,Entertainment Venues,Tier 2,
+SeaWorld,Entertainment Venues,Tier 2,
+Orangetheory Fitness,Gyms,Tier 2,
+Anytime Fitness,Gyms,Tier 2,
+24 Hour Fitness,Gyms,Tier 2,
+TD Bank,Banking,Tier 2,
+Navy Federal Credit Union,Banking,Tier 2,
+USAA,Banking & Insurance,Tier 2,
+Liberty Mutual,Insurance,Tier 2,
+Nationwide,Insurance,Tier 2,
+Farmers Insurance,Insurance,Tier 2,
+H&R Block,Tax Services,Tier 2,
+U-Haul,Moving & Storage,Tier 2,
+Public Storage,Moving & Storage,Tier 2,
+USPS,Shipping,Tier 2,
+Substack,Creator Platform,Tier 3,
+Patreon,Creator Platform,Tier 3,
+Quora,Social Media,Tier 3,
+Vimeo,Streaming,Tier 3,
+Canva,Productivity App,Tier 3,
+Adobe,Productivity App,Tier 3,
+Notion,Productivity App,Tier 3,
+CapCut,Productivity App,Tier 3,
+Lemon8,Social Media,Tier 3,
+Zelle,Fintech,Tier 3,
+Dave,Fintech,Tier 3,
+MoneyLion,Fintech,Tier 3,
+Citizen,Safety App,Tier 3,
+DraftKings,Sports Betting,Tier 3,
+FanDuel,Sports Betting,Tier 3,
+Riot Games,Gaming,Tier 3,
+The New York Times,News,Tier 3,
+The Washington Post,News,Tier 3,
+Hopper,Travel,Tier 3,
+Kayak,Travel,Tier 3,
+Tripadvisor,Travel,Tier 3,
+Zocdoc,Telehealth,Tier 3,
+Talkspace,Telehealth,Tier 3,
+Cerebral,Telehealth,Tier 3,
+Plenty of Fish,Dating,Tier 3,
+Angi,Home Services App,Tier 3,
+Thumbtack,Home Services App,Tier 3,
+TaskRabbit,Home Services App,Tier 3,
+Waymo,Mobility,Tier 3,
+Care.com,Home Services App,Tier 3,

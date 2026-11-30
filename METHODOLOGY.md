@@ -25,24 +25,43 @@ Possible further sources: NRF Top 100 Retailers, QSR Magazine Top 50, top free U
 
 ## 2. URL Discovery
 
-`src/02_discover_urls.py` runs two DuckDuckGo searches per company:
+`src/02_discover_urls.py` runs two web searches per company (via the `ddgs` metasearch library, trying Bing, then Google, then its automatic backend, since individual engines often refuse automated queries for a while):
 
 * `"{company} official privacy policy"`
 * `"{company} California notice at collection privacy"`
 
-Candidate URLs are scored with simple heuristics:
+The top 10 results for each are scored, and the highest-scoring URL is kept if its score is above 0.
+
+**Domain match.** Each URL's domain is classified against the company name:
+
+| Match | Rule | Example | Score |
+| :--- | :--- | :--- | ---: |
+| `strong` | Domain equals the compact name, its first distinctive word, a parenthetical alias, or a close prefix | `dominos.com` for *Domino's Pizza*; `facebook.com` for *Meta (Facebook/Instagram)* | +40 |
+| `weak` | Domain contains the name plus other words | `dominospizzaenterprises.com` (the Australian company) | +10 |
+| `none` | No overlap | | −20 |
+
+If `official_domain` is filled in for a brand in `data/curated_brands.csv`, only URLs on that registered domain are accepted. This is the fix for brands whose domain doesn't resemble their name (e.g. `aa.com` for American Airlines).
+
+**Other signals:**
 
 | Signal | Score |
 | :--- | ---: |
-| Company name token in domain | +30 |
 | `privacy` in path | +25 |
 | `policy` / `notice` / `legal` in path | +10 |
-| `california` / `ccpa` / `cpra` / `state` in path (state notice search only) | +35 |
-| `/news/`, `/blog/`, `/press/`, `/article/` in path | −25 |
+| State notice search: `california` / `ccpa` / `cpra` / `state` in path | +35 (required) |
+| Main site (`www.` or no subdomain) | +5 |
+| `/en-us/` or `/us/` locale path | +5 |
+| News, blog, press, article, or form paths | −25 |
 | PDF | −10 |
-| Blocked domain (Wikipedia, Reddit, news sites, policy generators) | −100 |
+| Non-U.S. country TLD (`.com.au`, `.co.uk`, `.ca`, ...) | −40 |
+| Locale subdomain or path (`es.ford.com`, `/gb/en/`) | −30 |
+| Not the consumer notice: job applicant, employee, vendor, investor pages; `jobs.`, `press.`, `blog.` subdomains | −40 |
+| Third-party site (Wikipedia, news, review sites, app stores, policy generators), unless it is the company's own domain | reject |
+| User-generated content on the company's domain (forum threads, Q&A) | reject |
 
-Rows with a main-policy score under 40 are flagged `needs_manual_review`. The script saves a checkpoint every 25 companies and resumes from it.
+A row is flagged `needs_manual_review` if no main policy was found, its score is under 40, or its domain match isn't `strong`. The fix for a flagged row is to fill in `official_domain` and rerun that company. The script saves a checkpoint every 25 companies and resumes from it.
+
+The scoring rules are covered by offline tests in [`tests/test_scoring.py`](tests/test_scoring.py), including the wrong matches from early test runs (Domino's matching the Australian company, Ford matching a Spanish subdomain, a job-applicant notice, a Reddit thread).
 
 ## 3. Scraping (planned)
 

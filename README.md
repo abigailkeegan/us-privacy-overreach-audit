@@ -108,10 +108,12 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 python src/01_build_companies.py   # -> data/companies_seed_500.csv
-python src/02_discover_urls.py     # -> data/companies_urls_500.csv (~20-25 min, resumable)
+python src/02_discover_urls.py     # -> data/companies_urls_500.csv (~40 min, resumable)
+
+pytest tests                       # offline tests for URL scoring
 ```
 
-After stage 2, filter `data/companies_urls_500.csv` for `needs_manual_review == True` and fill in those URLs by hand. These are usually holding companies whose name differs from the consumer brand.
+After stage 2, filter `data/companies_urls_500.csv` for `needs_manual_review == True`. For each flagged brand, add its `official_domain` to `data/curated_brands.csv`, then rerun stages 1 and 2 for those rows.
 
 ---
 
@@ -139,8 +141,11 @@ After stage 2, filter `data/companies_urls_500.csv` for `needs_manual_review == 
 │   ├── curated_brands.csv  # Hand-curated consumer brands (input)
 │   └── companies_seed_500.csv  # Stage 1 output
 ├── src/
+│   ├── common.py           # Shared name-normalization helpers
 │   ├── 01_build_companies.py
 │   └── 02_discover_urls.py
+├── tests/
+│   └── test_scoring.py     # Offline tests for URL scoring
 ├── notebooks/              # Analysis (planned)
 └── figures/                # Charts embedded in this README (planned)
 ```
