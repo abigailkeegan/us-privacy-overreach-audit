@@ -138,7 +138,7 @@ General Motors,Automotive,Tier 1b,,curated,none,https://www.generalmotors.com,,g
 Toyota USA,Automotive,Tier 1b,,curated,none,https://www.toyota.com/,Q7830838,wikidata,200,https://www.toyota.com/support/privacy-notice/,,website,strong,False,,
 Honda USA,Automotive,Tier 1b,honda.com,curated,none,https://powersports.honda.com/,Q133454966,wikidata_low_notability,200,https://honda.com/privacy/Privacy-Notice,https://www.honda.com/privacy/cal-privacy-notice,website,strong,True,,
 Subaru of America,Automotive,Tier 1b,,curated,none,https://www.subaru.com/,Q7630825,wikidata,200,https://www.subaru.com/support/consumer-privacy.html,,website,strong,False,,
-Hyundai USA,Automotive,Tier 1b,,curated,none,https://www.hyundaigroup.com:443/,Q29311,wikidata_weak_match,200,https://www.hyundaigroup.com/policy/private.asp,,search,strong,True,True,15
+Hyundai USA,Automotive,Tier 1b,hyundaiusa.com,curated,none,https://www.hyundaiusa.com/us/en,,official_domain,200,https://www.hyundaiusa.com/us/en/privacy-policy,https://www.hyundaiusa.com/us/en/written-notice,website,strong,False,,
 Kia America,Automotive,Tier 1b,,curated,none,https://www.kia.com/us/en,Q35349,wikidata,200,https://www.kia.com/us/en/privacy,https://www.kia.com/us/en/privacy#your-california-privacy-rights,website,strong,False,,
 Nissan USA,Automotive,Tier 1b,,curated,none,https://www.nissanusa.com/,Q11403931,wikidata,200,https://www.nissanusa.com/privacy.html,https://www.nissanusa.com/california-lemon-law.html,website,strong,False,,
 Mazda USA,Automotive,Tier 1b,mazdausa.com,curated,none,https://www.mazdausa.com/,,official_domain,200,https://www.mazdausa.com/site/privacy,https://privacy.mazdausa.com/us/california,website,strong,False,,
@@ -240,7 +240,7 @@ Southwest Airlines,Airlines,Tier 2,,curated,none,https://www.southwest.com/,Q503
 JetBlue,Airlines,Tier 2,,curated,none,https://www.jetblue.com/,Q161086,wikidata,200,https://www.jetblue.com/legal/privacy,,website,strong,False,,
 Alaska Airlines,Airlines,Tier 2,,curated,none,https://www.alaskaair.com/,Q822614,wikidata_weak_match,200,https://www.alaskaair.com/content/legal/privacy-policy?lid=vanity-privacy,,website_common_path,strong,True,,
 Marriott,Hotels,Tier 2,,curated,none,https://www.marriott.com/default.mi,Q1141173,wikidata,403,https://www.marriott.com/marriott/privacy-modal.mi?template=V2,,website_common_path,strong,False,,
-Hilton,Hotels,Tier 2,,curated,none,http://www.hiltonny.org/,Q2890404,wikidata,unreachable,https://www.hiltonny.org/html/refuse.html,,search,strong,False,True,5
+Hilton,Hotels,Tier 2,hilton.com,curated,none,https://www.hilton.com,,official_domain,403,https://www.hilton.com/en/p/global-privacy-statement/,https://www.hilton.com/en/p/global-privacy-statement/#californiarights,website_common_path,strong,False,,
 Hyatt,Hotels,Tier 2,,curated,none,https://www.hyatt.com/,Q1425063,wikidata,429,https://hyatt.com/en-US/info/privacy-policy-global,,search,strong,False,True,85
 IHG Hotels,Hotels,Tier 2,,curated,none,https://www.ihghotels.com,,guessed,unreachable,https://www.ihg.com/content/us/en/customer-care/privacy_statement,,search,strong,True,True,70
 Wyndham Hotels,Hotels,Tier 2,,curated,none,https://www.wyndhamhotels.com/,,guessed,200,https://www.wyndhamhotels.com/about-us/privacy-notice-more-info,,website,strong,True,,
@@ -281,7 +281,7 @@ Sally Beauty,Beauty Retail,Tier 2,,curated,none,https://www.sallybeauty.com/,,gu
 H&M,Apparel Retail,Tier 2,,curated,none,https://www2.hm.com,Q188326,wikidata,403,https://www2.hm.com/en_us/customer-service/legal-and-privacy/privacy-link.html,https://www2.hm.com/en_us/customer-service/legal-and-privacy/california-privacy-rights.html,search,strong,False,True,80
 Zara,Apparel Retail,Tier 2,,curated,none,https://www.zara.com/,Q147662,wikidata,200,https://www.zara.com/static/pdfs/US/privacy-policy/privacy-policy-en_US-20230104.html,,search,strong,False,True,80
 Uniqlo,Apparel Retail,Tier 2,,curated,none,https://www.uniqlo.com/,Q26070,wikidata,403,https://faq-us.uniqlo.com/articles/en_US/FAQ/Site-Privacy-Policy,https://faq-us.uniqlo.com/articles/en_US/FAQ/What-is-the-California-Consumer-Privacy-Act,search,strong,False,True,50
-American Eagle,Apparel Retail,Tier 2,,curated,none,https://americaneagle.online,Q62056921,wikidata_low_notability,unreachable,https://americaneagle.online/disclaimer/,,search,strong,True,True,5
+American Eagle,Apparel Retail,Tier 2,ae.com,curated,none,https://www.ae.com/us/en,Q2842931,wikidata,200,https://www.ae.com/us/en/content/help/privacy-notice,https://www.ae.com/us/en/content/help/privacy-notice?details=sec10,website,strong,False,,
 Urban Outfitters,Apparel Retail,Tier 2,,curated,none,http://www.urbanoutfitters.com,Q3552193,wikidata,403,https://www.urbanoutfitters.com/help/privacy,https://www.urbanoutfitters.com/help/ccpa,search,strong,False,True,70
 Hot Topic,Apparel Retail,Tier 2,,curated,none,https://www.hottopic.com/,Q9294032,wikidata,200,https://www.hottopic.com/customer-service/hot-topic-policies/privacy-policy/,https://www.hottopic.com/customer-service/hot-topic-policies/privacy-policy/#CPRA,website,strong,False,,
 Boost Mobile,Telecom,Tier 2,,curated,none,https://www.boostmobile.com/,Q4943790,wikidata,200,https://help.boostmobile.com/docs/privacy-policy,https://help.boostmobile.com/docs/privacy-policy#california-notice-at-collection,website,strong,False,,
@@ -363,7 +363,7 @@ PODS,Moving & Storage,Tier 2,,curated,none,https://www.pods.com/,Q7119908,wikida
 Extra Space Storage,Moving & Storage,Tier 2,,curated,none,https://www.extraspace.com/,Q5422162,wikidata_weak_match,200,https://www.extraspace.com/help/privacy/,https://www.extraspace.com/storage/facilities/us/district_of_columbia/washington/,website,strong,True,,
 Banfield Pet Hospital,Pet Services,Tier 2,,curated,none,https://www.banfield.com/,Q2882416,wikidata,200,https://www.mars.com/privacy,https://www.mars.com/about/policies-and-practices/ccpa-rights-metrics,website,none,True,,
 KinderCare,Child Care,Tier 2,,curated,none,https://www.kindercare.com/,Q6410551,wikidata,200,https://www.kindercare.com/kindercare-legal/legal-information,,website,strong,False,,
-Meta (Facebook/Instagram),Social Media,Tier 3,,curated,none,http://www.meta.gov.co/,Q238629,wikidata,unreachable,,,,none,True,True,
+Meta (Facebook/Instagram),Social Media,Tier 3,facebook.com,curated,none,https://www.facebook.com,Q355,wikidata,robots_disallowed,https://www.facebook.com/privacy/policy/?entry_point=facebook_page_footer,,wayback,strong,False,True,
 WhatsApp,Messaging,Tier 3,,curated,none,https://www.whatsapp.com/,,guessed,200,https://www.whatsapp.com/legal/,,website,strong,True,,
 TikTok,Social Media,Tier 3,,curated,none,https://www.tiktok.com/,Q48938223,wikidata,200,https://www.tiktok.com/privacy/overview/en,,website_common_path,strong,False,,
 Snapchat,Social Media,Tier 3,,curated,none,https://www.snapchat.com/,Q333618,wikidata,200,https://snap.com/en-US/privacy/privacy-policy/,https://www.snapchat.com/local/united-states/california/los-angeles,website,strong,False,,

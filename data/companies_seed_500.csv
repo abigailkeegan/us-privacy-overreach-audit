@@ -138,7 +138,7 @@ General Motors,Automotive,Tier 1b,,none,curated
 Toyota USA,Automotive,Tier 1b,,none,curated
 Honda USA,Automotive,Tier 1b,honda.com,none,curated
 Subaru of America,Automotive,Tier 1b,,none,curated
-Hyundai USA,Automotive,Tier 1b,,none,curated
+Hyundai USA,Automotive,Tier 1b,hyundaiusa.com,none,curated
 Kia America,Automotive,Tier 1b,,none,curated
 Nissan USA,Automotive,Tier 1b,,none,curated
 Mazda USA,Automotive,Tier 1b,mazdausa.com,none,curated
@@ -240,7 +240,7 @@ Southwest Airlines,Airlines,Tier 2,,none,curated
 JetBlue,Airlines,Tier 2,,none,curated
 Alaska Airlines,Airlines,Tier 2,,none,curated
 Marriott,Hotels,Tier 2,,none,curated
-Hilton,Hotels,Tier 2,,none,curated
+Hilton,Hotels,Tier 2,hilton.com,none,curated
 Hyatt,Hotels,Tier 2,,none,curated
 IHG Hotels,Hotels,Tier 2,,none,curated
 Wyndham Hotels,Hotels,Tier 2,,none,curated
@@ -281,7 +281,7 @@ Sally Beauty,Beauty Retail,Tier 2,,none,curated
 H&M,Apparel Retail,Tier 2,,none,curated
 Zara,Apparel Retail,Tier 2,,none,curated
 Uniqlo,Apparel Retail,Tier 2,,none,curated
-American Eagle,Apparel Retail,Tier 2,,none,curated
+American Eagle,Apparel Retail,Tier 2,ae.com,none,curated
 Urban Outfitters,Apparel Retail,Tier 2,,none,curated
 Hot Topic,Apparel Retail,Tier 2,,none,curated
 Boost Mobile,Telecom,Tier 2,,none,curated
@@ -363,7 +363,7 @@ PODS,Moving & Storage,Tier 2,,none,curated
 Extra Space Storage,Moving & Storage,Tier 2,,none,curated
 Banfield Pet Hospital,Pet Services,Tier 2,,none,curated
 KinderCare,Child Care,Tier 2,,none,curated
-Meta (Facebook/Instagram),Social Media,Tier 3,,none,curated
+Meta (Facebook/Instagram),Social Media,Tier 3,facebook.com,none,curated
 WhatsApp,Messaging,Tier 3,,none,curated
 TikTok,Social Media,Tier 3,,none,curated
 Snapchat,Social Media,Tier 3,,none,curated
