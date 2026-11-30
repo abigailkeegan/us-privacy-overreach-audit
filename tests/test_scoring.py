@@ -150,6 +150,7 @@ def run_discovery(tmp_path, monkeypatch, companies, failing, website_finds=()):
     import types
     import pandas as pd
 
+    monkeypatch.delenv("BRAVE_API_KEY", raising=False)  # use the fake free-search path
     monkeypatch.setitem(sys.modules, "ddgs", types.SimpleNamespace(DDGS=FakeDDGS))
     monkeypatch.setattr(discover.time, "sleep", lambda s: None)
     monkeypatch.setattr(discover, "wikidata_websites", lambda names: {n: [] for n in names})
@@ -193,3 +194,60 @@ def test_search_pass_stops_after_repeated_failures(tmp_path, monkeypatch):
     df = run_discovery(tmp_path, monkeypatch, companies, failing=set(companies))
     assert len(FakeDDGS.attempted) == discover.MAX_CONSECUTIVE_FAILURES
     assert len(df) == 5  # website-pass rows are kept even though search failed
+
+
+# --- Brave Search API path -------------------------------------------------------
+
+class FakeResponse:
+    def __init__(self, status, payload=None):
+        self.status_code, self._payload, self.text = status, payload or {}, str(payload)
+        self.ok = 200 <= status < 300
+
+    def json(self):
+        return self._payload
+
+
+def test_brave_results_converted_to_ddgs_shape(monkeypatch):
+    import requests
+    calls = []
+
+    def fake_get(url, params, headers, timeout):
+        calls.append((params["q"], headers["X-Subscription-Token"], params["country"]))
+        return FakeResponse(200, {"web": {"results": [{"url": "https://www.levi.com/US/en_US/privacy"}]}})
+    monkeypatch.setattr(requests, "get", fake_get)
+    monkeypatch.setattr(discover.time, "sleep", lambda s: None)
+
+    client = discover.BraveSearch("test-key")
+    assert discover.search(client, "Levi's official privacy policy") == [{"href": "https://www.levi.com/US/en_US/privacy"}]
+    assert calls == [("Levi's official privacy policy", "test-key", "us")]
+
+
+def test_brave_bad_key_raises_config_error(monkeypatch):
+    import requests
+    monkeypatch.setattr(requests, "get", lambda *a, **k: FakeResponse(401, {"error": "invalid token"}))
+    with pytest.raises(discover.SearchConfigError):
+        discover.BraveSearch("bad").search("anything")
+
+
+def test_brave_rate_limit_retries_then_fails(monkeypatch):
+    import requests
+    monkeypatch.setattr(requests, "get", lambda *a, **k: FakeResponse(429))
+    monkeypatch.setattr(discover.time, "sleep", lambda s: None)
+    with pytest.raises(discover.SearchFailed):
+        discover.BraveSearch("k").search("anything")
+
+
+def test_search_client_uses_brave_when_key_set(monkeypatch):
+    monkeypatch.setenv("BRAVE_API_KEY", "test-key")
+    client, name = discover.search_client()
+    assert isinstance(client, discover.BraveSearch) and "Brave" in name
+
+
+def test_load_dotenv(tmp_path, monkeypatch):
+    from common import load_dotenv
+    monkeypatch.delenv("BRAVE_API_KEY", raising=False)
+    env = tmp_path / ".env"
+    env.write_text('# comment\nBRAVE_API_KEY="abc123"\n')
+    load_dotenv(env)
+    import os
+    assert os.environ["BRAVE_API_KEY"] == "abc123"

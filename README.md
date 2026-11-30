@@ -110,6 +110,7 @@ cd us-privacy-overreach-audit
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 playwright install chromium         # headless browser for JavaScript-built pages
+cp .env.example .env                # optional: add a BRAVE_API_KEY for the search fallback
 
 python src/01_build_companies.py   # -> data/companies_seed_500.csv
 python src/02_discover_urls.py     # -> data/companies_urls_500.csv (resumable; --no-search skips the search fallback)

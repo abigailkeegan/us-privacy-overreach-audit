@@ -13,8 +13,10 @@ Pass 2 — web search fallback, only for companies still unresolved:
     "<company> California notice at collection privacy"), scored on whether the
     domain belongs to the company, whether the path looks like a policy, and
     penalties for non-U.S. versions, news/blog pages, PDFs, and third-party sites.
-    Search engines often block automated queries; pass 2 stops after 3 failures
-    in a row and can be rerun later (or skipped with --no-search).
+    Uses the Brave Search API when BRAVE_API_KEY is set (in .env); otherwise
+    scrapes free search engines via ddgs, which often block automated queries.
+    Pass 2 stops after 3 failures in a row and can be rerun later (or skipped
+    with --no-search).
 
 Results are saved as they come in; rerunning resumes where the last run stopped.
 
@@ -22,6 +24,8 @@ Output: data/companies_urls_500.csv
 """
 
 import argparse
+import contextlib
+import os
 import random
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -32,7 +36,7 @@ import pandas as pd
 import tldextract
 from tqdm import tqdm
 
-from common import domain_match, locale_penalty, name_variants  # noqa: F401  (re-exported for tests)
+from common import domain_match, load_dotenv, locale_penalty, name_variants  # noqa: F401  (re-exported for tests)
 from website_discovery import (Renderer, choose_homepage, discover_from_website, registered_domain, retry_missing,
                                wikidata_websites)
 
@@ -116,8 +120,57 @@ class SearchFailed(Exception):
     """Every search backend refused or errored, so we learned nothing about this company."""
 
 
-def search(ddgs, query: str) -> list[dict]:
-    """Query each backend in turn; individual engines often refuse automated queries for a while."""
+class SearchConfigError(Exception):
+    """The search API rejected the key; no point trying more companies."""
+
+
+class BraveSearch:
+    """Brave Search API client (https://brave.com/search/api/), used when BRAVE_API_KEY is set.
+
+    An official API, so it isn't blocked like scraped search pages. Paced to one
+    request per second, which the free plan allows.
+    """
+    URL = "https://api.search.brave.com/res/v1/web/search"
+    MIN_INTERVAL = 1.1
+
+    def __init__(self, api_key: str):
+        self.api_key = api_key
+        self._last = 0.0
+
+    def search(self, query: str) -> list[dict]:
+        """Return results as [{"href": url}], the same shape as ddgs."""
+        import requests
+
+        for attempt in range(3):
+            wait = self.MIN_INTERVAL - (time.monotonic() - self._last)
+            if wait > 0:
+                time.sleep(wait)
+            self._last = time.monotonic()
+            try:
+                resp = requests.get(self.URL, params={"q": query, "count": MAX_RESULTS, "country": "us",
+                                                      "search_lang": "en"},
+                                    headers={"Accept": "application/json", "X-Subscription-Token": self.api_key},
+                                    timeout=30)
+            except requests.RequestException:
+                time.sleep(5 * (attempt + 1))
+                continue
+            if resp.status_code in (401, 403, 422):
+                raise SearchConfigError(f"Brave Search API rejected the request ({resp.status_code}): "
+                                        f"check BRAVE_API_KEY. {resp.text[:200]}")
+            if resp.status_code == 429:  # over the rate or monthly limit
+                time.sleep(5 * (attempt + 1))
+                continue
+            if resp.ok:
+                return [{"href": r["url"]} for r in resp.json().get("web", {}).get("results", []) if r.get("url")]
+        raise SearchFailed(query)
+
+
+def search(client, query: str) -> list[dict]:
+    """Search with the Brave API if configured, otherwise try each ddgs backend in turn
+    (individual engines often refuse automated queries for a while)."""
+    if isinstance(client, BraveSearch):
+        return client.search(query)
+    ddgs = client
     for attempt in range(2):
         for backend in SEARCH_BACKENDS:
             try:
@@ -262,20 +315,31 @@ def retry_pass(df: pd.DataFrame, results: dict, output_csv: Path) -> None:
     save(results, order, output_csv)
 
 
-def search_pass(df: pd.DataFrame, results: dict, output_csv: Path) -> None:
+def search_client():
+    """Brave Search API if BRAVE_API_KEY is set (in the environment or .env), else free ddgs scraping."""
+    key = os.environ.get("BRAVE_API_KEY", "").strip()
+    if key:
+        return BraveSearch(key), "Brave Search API"
     from ddgs import DDGS
+    return DDGS(), "ddgs (free search engines; often blocked)"
 
+
+def search_pass(df: pd.DataFrame, results: dict, output_csv: Path) -> None:
     order = list(df["company"])
     todo = [c for c in order if c in results and not results[c].get("privacy_policy_url")]
     if not todo:
         return
-    print(f"Pass 2: searching for {len(todo)} companies the websites didn't resolve...")
+    client, name = search_client()
+    print(f"Pass 2: searching for {len(todo)} companies the websites didn't resolve, using {name}...")
     consecutive_failures = 0
-    with DDGS() as ddgs:
+    with contextlib.nullcontext(client) if isinstance(client, BraveSearch) else client as client:
         for company in tqdm(todo, desc="Pass 2: web search"):
             row = results[company]
             try:
-                found = discover_one(ddgs, company, row["official_domain"])
+                found = discover_one(client, company, row["official_domain"])
+            except SearchConfigError as e:
+                tqdm.write(f"\n{e}\nStopping pass 2.")
+                break
             except SearchFailed as e:
                 consecutive_failures += 1
                 tqdm.write(f"Search failed on all backends, will retry next run: {e}")
@@ -325,6 +389,7 @@ def discover_all_urls(input_csv: Path = INPUT_CSV, output_csv: Path = OUTPUT_CSV
 
 
 if __name__ == "__main__":
+    load_dotenv(ROOT / ".env")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--no-search", action="store_true", help="skip the web search fallback (pass 2)")
     args = parser.parse_args()

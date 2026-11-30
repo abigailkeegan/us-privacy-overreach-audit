@@ -1,6 +1,8 @@
 """Name-handling helpers shared by the pipeline stages."""
 
+import os
 import re
+from pathlib import Path
 from urllib.parse import urlparse
 
 import tldextract
@@ -101,3 +103,16 @@ def locale_penalty(url: str) -> int:
 def is_us_site(url: str) -> bool:
     """True unless the URL points at a non-U.S. version of a site (country TLD, locale subdomain or path)."""
     return locale_penalty(url) >= 0
+
+
+def load_dotenv(path: Path) -> None:
+    """Load KEY=value lines from a .env file into os.environ (without overriding
+    variables already set). Keeps API keys out of the code and out of git."""
+    if not path.exists():
+        return
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip().strip("'\""))

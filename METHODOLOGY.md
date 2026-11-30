@@ -87,7 +87,12 @@ For companies pass 1 couldn't resolve, each is retried once:
 
 ### Pass 2: web search fallback
 
-Only companies still unresolved after the retry pass are searched, via the `ddgs` metasearch library (Bing, then Google, then its automatic backend). Search engines often refuse automated queries, so this pass stops after 3 failures in a row and picks up where it left off on the next run; `--no-search` skips it. Two searches per company:
+Only companies still unresolved after the retry pass are searched. Two search routes:
+
+* **Brave Search API** (used when `BRAVE_API_KEY` is set in `.env`). An official API, so it isn't blocked, paced to one request per second. A rejected key stops the pass with a clear message.
+* **Free search engines** via the `ddgs` library (Bing, then Google, then its automatic backend). These often refuse automated queries; in this project they blocked nearly every attempt.
+
+Either way the pass stops after 3 failures in a row and picks up where it left off on the next run; `--no-search` skips it. Two searches per company:
 
 * `"{company} official privacy policy"`
 * `"{company} California notice at collection privacy"`
