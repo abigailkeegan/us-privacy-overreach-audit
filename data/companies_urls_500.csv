@@ -16,7 +16,7 @@ Bosch Home Appliances,Home Appliances,Tier 1a,,curated,none,https://www.boschhom
 Miele,Home Appliances,Tier 1a,,curated,none,https://www.miele.com/en/com/index.htm,Q695230,wikidata,200,https://www.mieleusa.com/cs/legal/privacy-policy-14,,manual,strong,False,True,35,True
 Dyson,Home Appliances,Tier 1a,dyson.com,curated,none,https://www.dyson.com/en,Q621429,wikidata,200,https://privacy.dyson.com/en/privacy-policy.aspx,,manual,strong,False,,,True
 Bose,Smart Audio,Tier 1a,bose.com,curated,none,https://www.bose.com/home,Q328568,wikidata,200,https://www.bose.com/legal/privacy-policy,https://www.bose.com/legal/privacy-policy#Additional_privacy_information_for_California_residents,website,strong,False,,,
-JBL (Harman),Smart Audio,Tier 1a,,curated,none,https://www.jbl.com/,Q1153754,wikidata,403,https://www.harman.com/privacy-policy-statement,,wayback,strong,False,True,,
+JBL (Harman),Smart Audio,Tier 1a,,curated,none,https://www.jbl.com/,Q1153754,wikidata,403,https://www.harman.com/privacy-notice-en,,manual,strong,False,True,,True
 Oral-B,Personal Care IoT,Tier 1a,pg.com,curated,none,https://www.pg.com,,official_domain,unreachable,https://privacypolicy.pg.com/en-US/,https://privacypolicy.pg.com/en-US/#statePrivacyNotice,website_common_path,strong,False,,,True
 Philips Sonicare,Personal Care IoT,Tier 1a,,curated,none,https://www.philipssonicare.com,,guessed,unreachable,https://www.usa.philips.com/a-w/mobile-privacy-notice/philips-sonicare-app.html,,search,strong,True,True,75,
 Quip,Personal Care IoT,Tier 1a,getquip.com,curated,none,https://www.getquip.com/,,official_domain,200,https://www.getquip.com/policies/privacy-policy,https://www.getquip.com/california-notice,website,strong,False,,,
@@ -163,17 +163,17 @@ SwitchBot,Smart Home,Tier 1b,,curated,none,https://us.switch-bot.com/,Q120664214
 Aqara,Smart Home,Tier 1b,,curated,none,https://www.aqara.com/en/,,guessed,200,https://www.aqara.com/en/privacy-policy/,,website,strong,True,,,
 Happiest Baby (Snoo),Baby Tech,Tier 1b,,curated,none,https://www.happiestbaby.com/,,guessed,200,https://legal.happiestbaby.com/privacy-policy,,website,strong,True,,,
 Miku,Baby Tech,Tier 1b,mikucare.com,curated,none,https://mikucare.com/,,official_domain,200,https://mikucare.com/pages/privacy-policy-1,,website,strong,False,,,
-Elvie,Baby Tech,Tier 1b,,curated,none,https://elvie.com/,,guessed,200,https://elvie.com/pages/privacy-policy,,website,strong,True,,,
+Elvie,Baby Tech,Tier 1b,,curated,none,https://elvie.com/,,guessed,200,https://elvie.com/policies/privacy-policy,,manual,strong,False,,,True
 Willow,Baby Tech,Tier 1b,onewillow.com,curated,none,https://onewillow.com/,,official_domain,200,https://onewillow.com/pages/privacy-notice,https://onewillow.com/pages/privacy-notice#california,website_common_path,strong,False,,,
 Bird Buddy,Smart Home,Tier 1b,,curated,none,https://www.mybirdbuddy.com/,,guessed,200,https://www.mybirdbuddy.com/privacy-policy/,,website,strong,True,,,
 Polar,Wearables,Tier 1b,polar.com,curated,none,https://www.polar.com/welcome/,Q1500857,wikidata,200,https://www.polar.com/en/legal/privacy-notice,,website,strong,False,,,
 Coros,Wearables,Tier 1b,coros.com,curated,none,https://www.coros.com/,,official_domain,200,https://www.coros.com/privacy,,website,strong,False,,,
 Amazfit,Wearables,Tier 1b,,curated,none,https://www.amazfit.com/,,guessed,200,https://us.amazfit.com/pages/privacy-policy,,manual,strong,False,,,True
 Netgear,Home Networking,Tier 1b,,curated,none,https://www.netgear.com/,Q979690,wikidata,200,https://www.netgear.com/about/privacy-policy/,,website,strong,False,,,
-Linksys,Home Networking,Tier 1b,,curated,none,https://www.linksys.com/,Q3241626,wikidata,200,https://www.linksys.com/us/privacy-policy/,,manual,strong,False,,,True
+Linksys,Home Networking,Tier 1b,,curated,none,https://www.linksys.com/,Q3241626,wikidata,200,https://support.linksys.com/kb/article/6951-en/,,manual,strong,False,,,True
 HP,Printers,Tier 1b,,curated,none,https://www.hp.com/us-en/home.html,Q80978,wikidata,200,https://www.hp.com/us-en/privacy/privacy.html,,manual,strong,False,,,True
 Epson,Printers,Tier 1b,,curated,none,https://epson.com/,Q124981803,wikidata_low_notability,200,https://epson.com/privacy-policy,,manual,strong,False,,,True
-Canon USA,Printers,Tier 1b,,curated,none,https://www.canonusa.com,,guessed,unreachable,https://www.usa.canon.com/privacy-statement,,manual,strong,False,True,75,True
+Canon USA,Printers,Tier 1b,,curated,none,https://www.canonusa.com,,guessed,unreachable,https://myid.canon/canonid/#/policy,,manual,none,False,True,75,True
 Polestar,Automotive,Tier 1b,,curated,none,https://www.polestar.com/us/,Q4047174,wikidata,200,https://www.polestar.com/us/legal/privacy/privacy-policy/,,manual,strong,False,,,True
 Porsche Cars North America,Automotive,Tier 1b,,curated,none,https://www.porschecarsnorthamerica.com/,,guessed,200,https://www.porsche.com/usa/legal/privacy-policy/,https://www.porsche.com/usa/legal/california-privacy-policy/,search,strong,True,True,80,
 Walmart,Big-Box Retail,Tier 2,,curated,none,https://www.walmart.com/,,guessed,200,https://corporate.walmart.com/privacy-security/walmart-privacy-notice,https://corporate.walmart.com/privacy-security/california-privacy-rights#what-are-the-categories-of-personal-information-collected,website,strong,True,,,
@@ -195,7 +195,7 @@ Hy-Vee,Grocery,Tier 2,,curated,none,https://www.hy-vee.com/,Q1639719,wikidata,20
 Dollar General,Discount Retail,Tier 2,,curated,none,https://www.dollargeneral.com/,Q145168,wikidata,200,https://www.dollargeneral.com/privacy-policy,https://www.dollargeneral.com/privacy-policy.html#notice-at-collection,website,strong,False,,,True
 Dollar Tree,Discount Retail,Tier 2,,curated,none,https://www.dollartree.com/,Q5289230,wikidata,200,https://www.dollartree.com/privacy-policy,,website_rendered,strong,False,True,,True
 CVS Pharmacy,Pharmacy,Tier 2,,curated,partial,https://www.cvs.com/,Q2078880,wikidata,200,https://www.cvs.com/retail/help/privacy_policy,https://www.cvs.com/retail/help/ca_notice_collection,website,strong,False,,,
-Walgreens,Pharmacy,Tier 2,,curated,partial,https://www.walgreens.com/,Q1591889,wikidata,200,https://www.walgreens.com/privacycenter/privacy-policy,https://www.walgreens.com/privacycenter/state-privacy-rights,manual,strong,False,,,True
+Walgreens,Pharmacy,Tier 2,,curated,partial,https://www.walgreens.com/,Q1591889,wikidata,200,https://www.walgreens.com/topic/help/generalhelp/privacyandsecurity.jsp,,manual,strong,False,,,True
 Macy's,Department Stores,Tier 2,,curated,none,https://www.macys.com/,Q629269,wikidata,403,https://www.macys.com/customer-service/articles/macys-and-macyscom-notice-of-privacy-practices-2,https://www.macys.com/customer-service/articles/macys-and-macyscom-notice-of-privacy-practices-2#california-residents,manual,strong,False,True,65,True
 Kohl's,Department Stores,Tier 2,,curated,none,http://www.kohls.com/,Q967265,wikidata,200,https://www.kohls.com/feature/privacy-policy.jsp,https://www.kohls.com/feature/privacy-policy.jsp#calirights,website_common_path,strong,False,,,
 Nordstrom,Department Stores,Tier 2,,curated,none,https://www.nordstrom.com/,Q174310,wikidata,200,https://www.nordstrom.com/browse/customer-service/policy/privacy,,search,strong,False,True,80,
@@ -203,7 +203,7 @@ TJ Maxx (TJX),Off-Price Retail,Tier 2,,curated,none,https://tjmaxx.tjx.com/store
 Ross Stores,Off-Price Retail,Tier 2,,curated,none,https://www.rossstores.com/,Q3442791,wikidata,200,https://www.rossstores.com/privacy-policy/,,website,strong,False,,,
 Gap,Apparel Retail,Tier 2,gap.com,curated,none,https://www.gap.com/,,official_domain,200,https://www.gapinc.com/en-us/consumer-privacy-policy,,website_common_path,none,True,,,
 Nike,Apparel & Footwear,Tier 2,,curated,none,https://www.nike.com/,Q483915,wikidata,200,https://agreementservice.svs.nike.com/rest/agreement?agreementType=privacyPolicy&uxId=com.nike.commerce.nikedotcom.web&country=US&language=en&requestType=redirect,https://agreementservice.svs.nike.com/rest/agreement?agreementType=privacyPolicy&uxId=com.nike.commerce.nikedotcom.web&country=US&language=en&requestType=redirect#ADDITIONALSTATE-SPECIFICINFORMATION,website,strong,False,,,
-Adidas,Apparel & Footwear,Tier 2,adidas.com,curated,none,https://www.adidas.com,,official_domain,403,https://adidas.com/us/what-is-the-privacy-policy.html,https://adidas.com/us/privacy-notice-for-california-residents.html,search,strong,False,True,85,
+Adidas,Apparel & Footwear,Tier 2,adidas.com,curated,none,https://www.adidas.com,,official_domain,403,https://adidas.com/us/what-is-the-privacy-policy.html,https://www.adidas.com/us/help/us-company-information/what-is-the-privacy-policy,search,strong,False,True,85,True
 Lululemon,Apparel Retail,Tier 2,,curated,none,https://www.lululemon.com,,guessed,403,http://www.lululemon.com/privacy,,wayback,strong,True,True,,
 Ulta Beauty,Beauty Retail,Tier 2,,curated,none,https://www.ulta.com/,Q7880076,wikidata,200,https://www.ulta.com/company/privacy,https://www.ulta.com/company/privacy#california-policy,website,strong,False,,,
 Sephora,Beauty Retail,Tier 2,,curated,none,https://www.sephora.com/,Q2408041,wikidata,200,https://www.sephora.com/beauty/privacy-policy,,search,strong,False,True,80,
@@ -213,7 +213,7 @@ AutoZone,Auto Parts Retail,Tier 2,,curated,none,https://www.autozone.com/,Q48260
 O'Reilly Auto Parts,Auto Parts Retail,Tier 2,,curated,none,https://www.oreillyauto.com/,Q7071951,wikidata_weak_match,200,https://www.oreillyauto.com/privacy,,manual,strong,False,True,80,True
 PetSmart,Pet Retail,Tier 2,,curated,none,https://www.petsmart.com/,Q3307147,wikidata,200,https://www.petsmart.com/help/privacy-policy-H0011.html,,website,strong,False,,,True
 Petco,Pet Retail,Tier 2,,curated,none,https://www.petco.com/,Q7171798,wikidata,403,https://www.petco.com/privacy-policy,https://www.petco.com/privacy-policy#ccpaCpraStatistics,wayback,strong,False,True,,
-Chewy,Pet Retail,Tier 2,,curated,none,https://www.chewy.com,Q28130158,wikidata,429,https://cms.chewy.com/cms/help/customer/privacy.html,,search,strong,False,True,65,True
+Chewy,Pet Retail,Tier 2,,curated,none,https://www.chewy.com,Q28130158,wikidata,429,https://www.chewy.com/app/content/privacy,,manual,strong,False,True,65,True
 IKEA,Home Furnishing Retail,Tier 2,,curated,none,https://www.ikea.com/,Q54078,wikidata,200,https://www.ikea.com/global/en/legal/privacy-cookie-statement/,,website,strong,False,,,
 Wayfair,Home Furnishing Retail,Tier 2,,curated,none,https://www.wayfair.com/,Q3540193,wikidata,200,https://www.wayfair.com/terms?section=privacy-policy,,search,strong,False,True,45,True
 Williams-Sonoma,Home Furnishing Retail,Tier 2,,curated,none,http://www.williams-sonomainc.com/,Q2581220,wikidata,200,http://www.williams-sonomainc.com/privacy/,,website,strong,False,,,
@@ -230,7 +230,7 @@ Verizon,Telecom,Tier 2,,curated,none,https://www.verizon.com/,Q467752,wikidata,2
 AT&T,Telecom,Tier 2,,curated,none,https://www.att.com/,Q35476,wikidata,200,https://about.att.com/privacy/privacy-notice.html,https://about.att.com/privacy/state-law-approach.html#california,manual,strong,False,,,True
 T-Mobile,Telecom,Tier 2,,curated,none,https://www.t-mobile.com/,Q3511885,wikidata,200,https://www.t-mobile.com/privacy-center/our-practices/privacy-policy?INTNAV=fNav%3APrivacyPolicy,,website,strong,False,,,
 Comcast Xfinity,Telecom & ISP,Tier 2,,curated,none,https://www.comcastxfinity.com,,guessed,unreachable,https://assets.comcast.com/assets/dotcom/privacy-center/PP_04232026.pdf,https://www.xfinity.com/privacy/policy/staterights,search,strong,True,True,55,
-Charter Spectrum,Telecom & ISP,Tier 2,,curated,none,https://www.spectrum.net/,Q7805197,wikidata_weak_match,200,https://www.spectrum.com/policies/your-privacy-rights,https://www.spectrum.com/policies/california,website_common_path,weak,True,,,
+Charter Spectrum,Telecom & ISP,Tier 2,,curated,none,https://www.spectrum.net/,Q7805197,wikidata_weak_match,200,https://www.spectrum.com/policies/privacy-policy,https://www.spectrum.com/policies/california/privacy-policy,manual,weak,False,,,True
 Cox Communications,Telecom & ISP,Tier 2,cox.com,curated,none,https://www.cox.com/residential/home.html,Q5179879,wikidata,200,https://www.spectrum.com/policies/privacy-policy,https://www.spectrum.com/policies/privacy-policy#user-content-california,website_common_path,none,True,,,
 Optimum,Telecom & ISP,Tier 2,,curated,none,https://www.optimum.com/,Q85791087,wikidata_low_notability,200,https://www.optimum.com/terms-of-service/privacy/Customer-Privacy/optimum-customer-privacy-policy,https://www.optimum.com/terms-of-service/privacy/Customer-Privacy/optimum-customer-privacy-notice#state_privacy,website,strong,True,,,
 Delta Air Lines,Airlines,Tier 2,,curated,none,https://www.delta.com/,Q188920,wikidata,200,https://www.delta.com/us/en/legal/privacy-and-security,,website_common_path,strong,False,,,
@@ -272,7 +272,7 @@ Advance Auto Parts,Auto Parts Retail,Tier 2,,curated,none,https://shop.advanceau
 Discount Tire,Auto Services,Tier 2,,curated,none,https://www.discounttire.com/,Q5281735,wikidata_low_notability,200,https://www.discounttire.com/customer-service/privacy-policy,https://www.discounttire.com/customer-service/ccpa-privacy-notice,search,strong,True,True,80,
 CarMax,Auto Retail,Tier 2,,curated,none,https://www.carmax.com/,Q5037190,wikidata,200,https://www.carmax.com/privacy-policy,,website_common_path,strong,False,,,True
 Food Lion,Grocery,Tier 2,,curated,none,https://foodlion.com/,Q1435950,wikidata,403,https://foodlion.com/privacy-statement,,search,strong,False,True,70,
-Stop & Shop,Grocery,Tier 2,,curated,none,http://stopandshop.com,Q3658429,wikidata_weak_match,403,https://stopandshop.com/privacy-policy,https://stopandshop.com/privacy-statement,search,strong,True,True,80,
+Stop & Shop,Grocery,Tier 2,,curated,none,http://stopandshop.com,Q3658429,wikidata_weak_match,403,https://stopandshop.com/privacy-statement,,manual,strong,False,True,80,True
 Giant Eagle,Grocery,Tier 2,,curated,none,https://www.gianteagle.com/,Q1522721,wikidata,200,https://gianteagle.com/about-us/privacy-policy,,manual,strong,False,True,80,True
 ShopRite,Grocery,Tier 2,,curated,none,http://www.shoprite.com,Q7501097,wikidata,403,https://www.shoprite.com/privacy-policy,,website_common_path,strong,False,,,
 WinCo Foods,Grocery,Tier 2,,curated,none,https://www.wincofoods.com/,Q8023592,wikidata,403,https://wincofoods.com/privacy-policy,,search,strong,False,True,80,
@@ -291,7 +291,7 @@ DirecTV,Telecom & ISP,Tier 2,,curated,none,https://www.directv.com/,Q1056839,wik
 Spirit Airlines,Airlines,Tier 2,,curated,none,https://www.spirit.com/,Q1190598,wikidata,unreachable,https://content.spirit.com/Shared/en-us/Documents/Privacy_Policy.pdf,,manual,strong,False,True,85,True
 Frontier Airlines,Airlines,Tier 2,,curated,none,https://www.flyfrontier.com/,Q1139541,wikidata_weak_match,200,https://www.flyfrontier.com/legal/privacy-policy/,https://www.flyfrontier.com/legal/california-privacy-policy/,website,strong,True,,,
 Amtrak,Rail & Bus,Tier 2,,curated,none,https://www.amtrak.com/home,,guessed,200,https://www.amtrak.com/planning-booking/policies/privacy-policy,https://www.amtrak.com/planning-booking/policies/privacy-policy#section-13,website,strong,False,,,True
-Greyhound,Rail & Bus,Tier 2,,curated,none,https://arcade.now/lp1/play,Q50404285,wikidata,200,https://www.greyhound.com/legal,https://www.greyhound.com/california-personnel-privacy-notice,manual,strong,False,,,True
+Greyhound,Rail & Bus,Tier 2,,curated,none,https://arcade.now/lp1/play,Q50404285,wikidata,200,https://www.greyhound.com/privacy-policy,https://www.greyhound.com/california-personnel-privacy-notice,manual,strong,False,,,True
 Avis,Car Rental,Tier 2,,curated,none,https://www.avis.com/en/home,,guessed,200,https://www.avis.com/en/legal-documents/privacy-notice,https://www.avis.com/en/legal-documents/privacy-notice#pyourcaliforniaprivacyrightsp,website,strong,False,,,True
 Best Western,Hotels,Tier 2,,curated,none,https://www.bestwestern.com/en-us,Q830334,wikidata,200,https://www.bestwestern.com/en-us/policy/privacy,,website,strong,False,,,
 Motel 6,Hotels,Tier 2,,curated,none,https://www.motel6.com/,Q2188884,wikidata,200,https://www.motel6.com/pages/policies/privacy-policy/,https://www.motel6.com/pages/policies/privacy-policy/#_Toc138158290,search,strong,False,True,80,True
@@ -329,7 +329,7 @@ Grocery Outlet,Grocery,Tier 2,,curated,none,https://www.groceryoutlet.com/,Q5609
 The Fresh Market,Grocery,Tier 2,,curated,none,https://www.thefreshmarket.com/,Q7735265,wikidata_weak_match,200,https://www.thefreshmarket.com/about-us/privacy-policy,,website,strong,False,,,True
 Winn-Dixie,Grocery,Tier 2,,curated,none,https://www.winndixie.com/,Q1264366,wikidata,200,https://www.winndixie.com/about/privacypolicy,,website,strong,False,,,
 Smart & Final,Grocery,Tier 2,,curated,none,https://www.smartandfinal.com/,Q7543916,wikidata_weak_match,200,https://www.smartandfinal.com/sm/pickup/rsid/522/privacy-policy,,website,strong,True,,,
-Stater Bros,Grocery,Tier 2,,curated,none,https://www.staterbros.com,,guessed,403,https://www.staterbros.com/privacy-policy/,https://www.staterbros.com/privacy-policy-statement/,search,strong,True,True,80,
+Stater Bros,Grocery,Tier 2,,curated,none,https://www.staterbros.com,,guessed,403,https://www.staterbros.com/page/privacy-policy,,manual,strong,False,True,80,True
 Raley's,Grocery,Tier 2,,curated,none,https://www.raleys.com/,Q7286970,wikidata,200,https://www.raleys.com/privacy-policy/,,website_rendered,strong,False,True,,True
 Schnucks,Grocery,Tier 2,,curated,none,https://schnucks.com/,Q7431920,wikidata_low_notability,200,https://schnucks.com/privacy-policy,,website,strong,True,,,
 Weis Markets,Grocery,Tier 2,,curated,none,https://www.weismarkets.com/,Q7980370,wikidata,403,https://www.weismarkets.com/website-privacy-statement,,search,strong,False,True,70,True
@@ -370,7 +370,7 @@ Snapchat,Social Media,Tier 3,,curated,none,https://www.snapchat.com/,Q333618,wik
 Reddit,Social Media,Tier 3,,curated,none,https://www.reddit.com/,Q1136,wikidata,robots_disallowed,https://www.reddit.com/policies/privacy-policy,,search,strong,False,True,80,
 Discord,Messaging,Tier 3,discord.com,curated,none,https://discord.com/,Q22907849,wikidata,200,https://discord.com/privacy,,manual,strong,False,,,True
 Pinterest,Social Media,Tier 3,,curated,none,http://www.pinterest.com,Q41691947,wikidata_low_notability,robots_disallowed,https://policy.pinterest.com/en/privacy-policy,https://policy.pinterest.com/en/privacy-policy#section-state-privacy-law-disclosure-notice-at-collection,search,strong,False,True,80,True
-X (Twitter),Social Media,Tier 3,x.com,curated,none,https://x.com,Q918,wikidata,robots_disallowed,https://x.com/privacy,,wayback,strong,False,True,,
+X (Twitter),Social Media,Tier 3,x.com,curated,none,https://x.com,Q918,wikidata,robots_disallowed,https://x.com/en/privacy,,manual,strong,False,True,,True
 LinkedIn,Social Media,Tier 3,,curated,none,https://www.linkedin.com,Q213660,wikidata,robots_disallowed,https://www.linkedin.com/legal/privacy-policy,https://www.linkedin.com/legal/california-privacy-disclosure,wayback,strong,False,True,,
 Bluesky,Social Media,Tier 3,,curated,none,https://www.bluesky.com/,,guessed,200,https://www.bluesky.com/pages/privacy-policy,https://www.bluesky.com/pages/privacy-policy-ccpa,website,strong,True,,,
 Nextdoor,Social Media,Tier 3,,curated,none,https://nextdoor.com/,Q7021239,wikidata,robots_disallowed,https://nextdoor.com/privacy_policy,,wayback,strong,False,True,,
@@ -383,11 +383,11 @@ Hinge,Dating,Tier 3,hinge.co,curated,none,https://hinge.co/,Q115680335,wikidata,
 Bumble,Dating,Tier 3,,curated,none,https://bumble.com/,Q21233433,wikidata,200,https://bumble.com/privacy-policy/en,https://bumble.com/notice-at-collection,website,strong,False,,,
 Grindr,Dating,Tier 3,,curated,none,https://www.grindr.com/,Q2302402,wikidata,200,https://trust.grindr.com/en-US/privacy,https://trust.grindr.com/en-US/privacy/grindr-privacy-and-cookie-policy/your-u.s.-state-privacy-rights,website,strong,False,,,
 Match.com,Dating,Tier 3,,curated,none,https://www.matchcom.com,,guessed,unreachable,https://www.matchcom.com/registration/privacystatement.aspx?lid=4,,wayback,strong,True,True,,
-OkCupid,Dating,Tier 3,,curated,none,https://www.okcupid.com/,Q1138914,wikidata,200,https://www.okcupid.com/legal/privacy,https://www.okcupid.com/legal/ccpa,search,strong,False,True,80,
+OkCupid,Dating,Tier 3,,curated,none,https://www.okcupid.com/,Q1138914,wikidata,200,https://okcupid-app.zendesk.com/hc/en-us/articles/22780694078491-Privacy-Policy,https://okcupid-app.zendesk.com/hc/en-us/articles/22780793065371-CCPA-Privacy-Notice-Addendum,manual,none,False,True,80,True
 Netflix,Streaming,Tier 3,,curated,none,https://www.netflix.com/,Q907311,wikidata,robots_disallowed,https://help.netflix.com/legal/privacy,https://help.netflix.com/legal/privacy#us,wayback,strong,False,True,,
-Disney+,Streaming,Tier 3,,curated,none,https://www.disneyplus.com/,Q54958752,wikidata,robots_disallowed,https://www.disneyplus.com/legal/privacy-policy,https://www.disneyplus.com/legal/us-state-privacy-rights-notice,search,strong,False,True,80,
-Hulu,Streaming,Tier 3,,curated,none,https://www.hulu.com/,Q1630304,wikidata,robots_disallowed,https://www.hulu.com/privacy,https://www.hulu.com/your-us-state-privacy-rights,search,strong,False,True,70,
-Max,Streaming,Tier 3,max.com,curated,none,https://www.hbomax.com/,,official_domain,200,https://www.hbomax.com/privacy,,website,strong,False,,,
+Disney+,Streaming,Tier 3,,curated,none,https://www.disneyplus.com/,Q54958752,wikidata,robots_disallowed,https://www.disneyplus.com/legal/privacy-policy,,search,strong,False,True,80,True
+Hulu,Streaming,Tier 3,,curated,none,https://www.hulu.com/,Q1630304,wikidata,robots_disallowed,https://privacy.thewaltdisneycompany.com/en/current-privacy-policy/,https://www.hulu.com/your-us-state-privacy-rights,manual,none,False,True,70,True
+Max,Streaming,Tier 3,max.com,curated,none,https://www.hbomax.com/,,official_domain,200,https://www.wbdprivacy.com/policycenter/b2c/,,manual,none,False,,,True
 Paramount+,Streaming,Tier 3,,curated,none,https://www.paramountplus.com/,Q27903045,wikidata,200,https://privacy.paramount.com/policy,https://privacy.paramount.com/en/policy#additional-information-us-states,website,strong,False,,,
 Peacock,Streaming,Tier 3,peacocktv.com,curated,none,https://www.peacocktv.com/,,official_domain,200,https://www.nbcuniversal.com/privacy?brandA=Peacock&intake=Peacock,https://www.nbcuniversalprivacy.com/privacy/california-consumer-privacy-act,website,none,False,,,True
 Spotify,Streaming,Tier 3,,curated,none,https://open.spotify.com/,Q689141,wikidata,200,https://www.spotify.com/us/legal/privacy-policy/,https://www.spotify.com/us/legal/notice-at-collection/,website_rendered,strong,False,True,,
@@ -449,7 +449,7 @@ Fetch Rewards,Shopping Rewards,Tier 3,,curated,none,https://fetch.com/,,guessed,
 Ibotta,Shopping Rewards,Tier 3,,curated,none,https://ibotta.com/,Q28133993,wikidata_low_notability,200,https://legal.ibotta.com/policies?name=ibotta-privacy-policy,,manual,strong,False,,,True
 Rakuten,Shopping Rewards,Tier 3,,curated,none,https://www.rakuten.com/,,guessed,200,https://www.rakuten.com/help/article/rakuten-privacy-policy-360002101688,,website,strong,True,,,
 Groupon,Shopping Rewards,Tier 3,,curated,none,http://www.groupon.com/,Q852787,wikidata,403,https://privacy.groupon.com/,,website_common_path,strong,False,,,
-The Weather Channel,Utility App,Tier 3,,curated,none,https://weather.com/,Q2043935,wikidata,200,https://weather.com/en-US/privacy/privacy-policy,https://trust.weather.com/privacy/privacy-policy#2-california-consumer-privacy-act-ccpa-notice,manual,strong,False,,,True
+The Weather Channel,Utility App,Tier 3,,curated,none,https://weather.com/,Q2043935,wikidata,200,https://trust.weather.com/en-US/privacy/privacy-policy,https://trust.weather.com/privacy/privacy-policy#2-california-consumer-privacy-act-ccpa-notice,manual,strong,False,,,True
 AccuWeather,Utility App,Tier 3,,curated,none,https://www.accuweather.com/,Q2822885,wikidata,200,https://www.accuweather.com/en/privacy,https://legal.accuweather.com/privacy-policy/#privacy-ca,website,strong,False,,,True
 Zillow,Real Estate App,Tier 3,,curated,none,https://www.zillow.com/,Q8071921,wikidata,200,https://www.zillow.com/corporate/zg-privacy-notice/,https://www.zillow.com/corporate/zg-privacy-notice/#us-state-privacy-disclosures,website,strong,False,,,True
 Redfin,Real Estate App,Tier 3,,curated,none,https://www.redfin.com/,Q7305846,wikidata,200,https://www.redfin.com/about/privacy-policy,https://www.redfin.com/about/privacy-policy#8-additional-information-for-california-residents,website,strong,False,,,True
@@ -502,7 +502,7 @@ The Washington Post,News,Tier 3,,curated,none,https://www.washingtonpost.com/,Q1
 Hopper,Travel,Tier 3,hopper.com,curated,none,https://www.hopper.com/,Q16995859,wikidata_low_notability,200,https://hopper.com/legal/privacy-policy,,website,strong,False,,,True
 Kayak,Travel,Tier 3,,curated,none,https://www.kayak.com/,Q6380402,wikidata,200,https://www.kayak.com/privacy,https://www.kayak.com/privacy#ccpa,website,strong,False,,,True
 Tripadvisor,Travel,Tier 3,,curated,none,https://www.tripadvisor.com/,Q1770710,wikidata,403,https://tripadvisor.mediaroom.com/us-privacy-policy,https://tripadvisor.mediaroom.com/us-privacy-policy#,wayback,none,True,True,,
-Zocdoc,Telehealth,Tier 3,,curated,partial,https://www.zocdoc.com/,Q8073202,wikidata_low_notability,403,https://www.zocdoc.com/privacypolicy,,manual,strong,False,True,,True
+Zocdoc,Telehealth,Tier 3,,curated,partial,https://www.zocdoc.com/,Q8073202,wikidata_low_notability,403,https://www.zocdoc.com/about/privacypolicy/,,manual,strong,False,True,,True
 Talkspace,Telehealth,Tier 3,,curated,partial,https://www.talkspace.com/,Q21978988,wikidata_low_notability,200,https://www.talkspace.com/public/privacy-policy,https://www.talkspace.com/public/notice-of-us-state-privacy-rights,website,strong,True,,,
 Cerebral,Telehealth,Tier 3,cerebral.com,curated,partial,https://cerebral.com/,,official_domain,200,https://cerebral.com/privacy-policy,https://cerebral.com/privacy-policy#section11,website_common_path,strong,False,,,
 Plenty of Fish,Dating,Tier 3,,curated,none,https://www.pof.com/,,guessed,200,https://policies.pof.com/privacypolicy/,https://policies.pof.com/californiaprivacystatement,website_common_path,strong,True,,,

@@ -1,0 +1,5 @@
+company,doc_type,reason,checked_on
+Discount Tire,policy,"Blocks automated browsers; operates online as America's Tire and no consumer privacy policy could be found by hand.",2026-12-01
+Discount Tire,state_notice,"Blocks automated browsers; no state notice could be found by hand.",2026-12-01
+Sun Country Airlines,policy,"Blocks automated browsers and the page would not load in a normal browser either.",2026-12-01
+Sun Country Airlines,state_notice,"Blocks automated browsers and the page would not load in a normal browser either.",2026-12-01

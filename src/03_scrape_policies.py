@@ -52,6 +52,9 @@ RAW_DIR = ROOT / "data" / "raw"
 TEXT_DIR = ROOT / "data" / "policies"
 MANUAL_DIR = ROOT / "data" / "manual_pages"
 MANUAL_EXTS = (".html", ".htm", ".pdf")
+# Documents given up on after trying by hand, with the reason: logged as method "unavailable",
+# never fetched again, and left off --list-manual.
+UNAVAILABLE_CSV = ROOT / "data" / "unavailable_documents.csv"
 
 CONCURRENCY = 4
 CHECKPOINT_EVERY = 25    # pages between manifest saves
@@ -540,16 +543,28 @@ def load_manual(path: Path, url: str) -> dict:
 def list_manual(docs: pd.DataFrame, manifest: pd.DataFrame | None) -> pd.DataFrame:
     """Documents with no text yet or whose text is flagged (quality 'short'/'off_topic'), and the
     file name to save each one as."""
-    failed = set()
+    failed, flags = set(), {}
     if manifest is not None and not manifest.empty:
         quality = manifest["quality"] if "quality" in manifest else ""
-        bad = manifest[(manifest["method"] == "failed") | ((manifest["method"] != "manual") & (quality != "ok") & (quality != ""))]
+        bad = manifest[(manifest["method"] == "failed") | ((quality != "ok") & (quality != ""))]
         failed = set(zip(bad["company"], bad["doc_type"]))
-    todo = docs[[(c, t) in failed for c, t in zip(docs["company"], docs["doc_type"])]].copy()
+        flags = dict(zip(zip(bad["company"], bad["doc_type"]), bad["quality"] if "quality" in bad else ""))
+    gone = unavailable()
+    todo = docs[[(c, t) in failed and (c, t) not in gone for c, t in zip(docs["company"], docs["doc_type"])]].copy()
     todo["save_as"] = [f"data/manual_pages/{manual_name(c, t)}.html (or .pdf)"
                        for c, t in zip(todo["company"], todo["doc_type"])]
     todo["already_saved"] = [bool(manual_file(c, t)) for c, t in zip(todo["company"], todo["doc_type"])]
-    return todo[["company", "doc_type", "url", "save_as", "already_saved"]]
+    # A saved file that's still flagged (e.g. "short": collapsed sections weren't opened) needs saving again.
+    todo["problem"] = [flags.get((c, t)) or "not fetched" for c, t in zip(todo["company"], todo["doc_type"])] if failed else []
+    return todo[["company", "doc_type", "problem", "url", "save_as", "already_saved"]]
+
+
+def unavailable() -> dict[tuple[str, str], str]:
+    """(company, doc_type) -> reason, from data/unavailable_documents.csv."""
+    if not UNAVAILABLE_CSV.exists():
+        return {}
+    df = pd.read_csv(UNAVAILABLE_CSV, keep_default_na=False)
+    return {(r["company"], r["doc_type"]): r["reason"] for r in df.to_dict("records")}
 
 
 def documents(urls_csv: Path) -> pd.DataFrame:
@@ -676,8 +691,15 @@ def build_manifest(docs: pd.DataFrame, pages: dict[str, dict], previous: pd.Data
     if previous is not None and not previous.empty:
         prev = {(r["company"], r["doc_type"], r["url"]): r for r in previous.to_dict("records")}
     rows = []
+    gone = unavailable()
     for d in docs.to_dict("records"):
         key = page_key(d["url"])
+        if (d["company"], d["doc_type"]) in gone:
+            rows.append({**d, "page_key": key, "method": "unavailable", "http_status": "", "final_url": "",
+                         "fetched_at_utc": "", "wayback_snapshot": "", "sha256_raw": "", "raw_path": "",
+                         "text_path": "", "section_found": "", "words": 0, "quality": "",
+                         "error": gone[(d["company"], d["doc_type"])]})
+            continue
         if key not in pages:
             old = prev.get((d["company"], d["doc_type"], d["url"]))
             if old:
@@ -748,6 +770,9 @@ def main(refresh: bool = False, limit: list[str] | None = None, reextract: bool 
         ok = previous[(previous["method"] != "failed") & previous["text_path"].map(lambda p: bool(p) and (ROOT / p).exists())]
         done_keys = set(ok["page_key"])
 
+    gone = unavailable()
+    done_keys |= {page_key(u) for c, t, u in zip(docs["company"], docs["doc_type"], docs["url"]) if (c, t) in gone}
+
     # A hand-saved file wins over anything fetched, unless that exact file is already loaded.
     manual = manual_files(docs)
     if manual:
@@ -776,10 +801,10 @@ def main(refresh: bool = False, limit: list[str] | None = None, reextract: bool 
     pages.update(asyncio.run(scrape_all(docs, done_keys, on_checkpoint=checkpoint, manual=manual)))
     manifest = write_manifest(docs, pages, previous, limit)
 
-    ok = manifest[manifest["method"] != "failed"]
+    ok = manifest[~manifest["method"].isin(["failed", "unavailable"])]
     print(f"\nSaved {len(manifest)} documents to {MANIFEST_CSV.relative_to(ROOT)}")
     print(f"Scraped: {len(ok)}/{len(manifest)}  by method: {ok['method'].value_counts().to_dict()}")
-    print(f"Failed:  {(manifest['method'] == 'failed').sum()}")
+    print(f"Failed:  {(manifest['method'] == 'failed').sum()}  Unavailable: {(manifest['method'] == 'unavailable').sum()}")
     states = manifest[manifest["doc_type"] == "state_notice"]
     sect = states[states["url"].str.contains("#")]
     if len(sect):

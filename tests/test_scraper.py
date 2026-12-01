@@ -416,3 +416,24 @@ def test_manual_page_uses_saved_frame_when_page_is_a_shell(tmp_path, monkeypatch
     loaded = scraper.load_manual(page, "https://cava.com/privacy")
     assert loaded["method"] == "manual" and "Biometric" in loaded["text"]
     assert loaded["manual_file"].endswith("notice-embed.html")
+
+
+def test_unavailable_documents_are_logged_not_fetched_or_listed(tmp_path, monkeypatch):
+    import pandas as pd
+    _fake_env(tmp_path, monkeypatch, ["Acme", "Globex"])
+    _manual_dir(tmp_path, monkeypatch)
+    monkeypatch.setattr(scraper, "UNAVAILABLE_CSV", tmp_path / "unavailable.csv")
+    pd.DataFrame([{"company": "Globex", "doc_type": "policy", "reason": "page won't load", "checked_on": "2026-12-01"}]
+                 ).to_csv(tmp_path / "unavailable.csv", index=False)
+    fetched = []
+    original = scraper.scrape_page
+
+    async def spy(context, url):
+        fetched.append(url)
+        return await original(context, url)
+    monkeypatch.setattr(scraper, "scrape_page", spy)
+    scraper.main()
+    m = pd.read_csv(tmp_path / "manifest.csv", keep_default_na=False).set_index("company")
+    assert fetched == ["https://acme.com/privacy"]
+    assert m.loc["Globex", "method"] == "unavailable" and m.loc["Globex", "error"] == "page won't load"
+    assert "Globex" not in set(scraper.list_manual(scraper.documents(tmp_path / "urls.csv"), m.reset_index())["company"])
