@@ -142,3 +142,7 @@ Hand labels (built by `src/make_label_sheet.py`, filled in by hand). Sheets: **G
 ## `extracted_rules_categories.csv` / `extracted_rules_companies.csv` (not in git)
 
 Output of `src/04_extract_rules.py`. Categories: one row per company × category with the four states and three purpose buckets as Y / N, each with an `*_evidence` line from the policy. Companies: `words`, `reading_minutes`, `fk_grade`, the seven practice flags and their evidence. Regenerate with `python src/04_extract_rules.py`.
+
+## `extracted_llm_*.csv` and `llm_raw/` (not in git)
+
+Output of `src/04_extract_llm.py`, same columns as the rule-based extractor's (so `src/evaluate_extraction.py --prefix extracted_llm` scores it), plus on the companies table: `policy_scope`, `purpose_linkage`, `quotes_checked`, `quotes_not_found`, `model`, `effort`, `prompt_hash`, `input_tokens`, `output_tokens`. Evidence quotes that weren't found in the policy text start with `[QUOTE NOT FOUND IN TEXT]`. `extracted_llm_unmapped_purposes.csv` lists purpose phrases `purpose_map.csv` doesn't cover, for review. `llm_raw/<company>.json` holds each raw response with its provenance.
