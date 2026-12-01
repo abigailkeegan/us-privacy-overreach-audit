@@ -120,3 +120,17 @@ def test_quote_found_tolerates_whitespace_and_ellipsis():
     text = llm._norm("We may share your  precise\nlocation with partners for targeted advertising.")
     assert llm.quote_found("share your precise location ... for targeted advertising", text)
     assert not llm.quote_found("we sell your precise location", text)
+
+
+def test_models_keep_separate_outputs_and_haiku_has_no_fallback(tmp_path, monkeypatch):
+    _env(tmp_path, monkeypatch)
+    monkeypatch.setattr(llm, "CATEGORIES_CSV", tmp_path / "extracted_llm_categories.csv")
+    monkeypatch.setattr(llm, "COMPANIES_CSV", tmp_path / "extracted_llm_companies.csv")
+    monkeypatch.setattr(llm, "UNMAPPED_CSV", tmp_path / "extracted_llm_unmapped_purposes.csv")
+    client = FakeClient()
+    llm.run(["Acme"], "claude-opus-5-5", "high", refresh=False, client=client)
+    llm.run(["Acme"], "claude-haiku-5-5", "high", refresh=False, client=client)
+    assert "fallbacks" in client.calls[0] and "fallbacks" not in client.calls[1] and "betas" not in client.calls[1]
+    assert (tmp_path / "extracted_llm_categories.csv").exists() and (tmp_path / "extracted_llm_haiku_categories.csv").exists()
+    assert (tmp_path / "raw" / "claude-opus-5-5" / "acme.json").exists()
+    assert (tmp_path / "raw" / "claude-haiku-5-5" / "acme.json").exists()

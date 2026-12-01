@@ -44,6 +44,8 @@ RAW_DIR = ROOT / "data" / "llm_raw"
 CATEGORIES_CSV = ROOT / "data" / "extracted_llm_categories.csv"
 COMPANIES_CSV = ROOT / "data" / "extracted_llm_companies.csv"
 UNMAPPED_CSV = ROOT / "data" / "extracted_llm_unmapped_purposes.csv"
+# Models that accept the server-side refusal fallback (Haiku has none).
+FALLBACK_MODELS = {"claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-fable-5-1", "claude-fable-5-2"}
 
 MODEL = "claude-opus-5-5"
 EFFORT = "high"
@@ -167,8 +169,16 @@ def company_documents(manifest: pd.DataFrame, companies: list[str] | None = None
     return docs
 
 
-def raw_path(company: str) -> Path:
-    return RAW_DIR / (re.sub(r"[^a-z0-9]+", "-", company.lower()).strip("-") + ".json")
+def output_paths(model: str) -> tuple[Path, Path, Path, Path]:
+    """Each model keeps its own cache and tables, so runs never overwrite each other. The default
+    model writes extracted_llm_*.csv; others add their family, e.g. extracted_llm_haiku_*.csv."""
+    tag = "" if model == MODEL else "_" + model.removeprefix("claude-").split("-")[0]
+    renamed = lambda p: p.with_name(p.name.replace("extracted_llm", "extracted_llm" + tag, 1))  # noqa: E731
+    return RAW_DIR / model, renamed(CATEGORIES_CSV), renamed(COMPANIES_CSV), renamed(UNMAPPED_CSV)
+
+
+def raw_path(company: str, raw_dir: Path) -> Path:
+    return raw_dir / (re.sub(r"[^a-z0-9]+", "-", company.lower()).strip("-") + ".json")
 
 
 def call_model(client, company: str, policy: str, state: str, model: str, effort: str) -> dict:
@@ -181,11 +191,9 @@ def call_model(client, company: str, policy: str, state: str, model: str, effort
         messages=[{"role": "user", "content": user_message(company, policy, state)}],
         output_config={"effort": effort, "format": {"type": "json_schema", "schema": output_schema()}},
     )
-    with client.beta.messages.stream(
-        betas=["server-side-fallback-2026-07-01"],
-        fallbacks="default",                  # if a safety classifier declines, retry on a fallback model
-        **request,
-    ) as stream:
+    if model in FALLBACK_MODELS:              # if a safety classifier declines, retry on a fallback model
+        request.update(betas=["server-side-fallback-2026-07-01"], fallbacks="default")
+    with client.beta.messages.stream(**request) as stream:
         response = stream.get_final_message()
     if response.stop_reason == "refusal":
         raise RuntimeError(f"{company}: refused ({getattr(response.stop_details, 'category', None)})")
@@ -272,10 +280,11 @@ def run(companies: list[str] | None, model: str, effort: str, refresh: bool, cli
     manifest = pd.read_csv(MANIFEST_CSV, keep_default_na=False)
     tiers = dict(zip(manifest["company"], manifest["utility_tier"]))
     docs = company_documents(manifest, companies)
-    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    raw_dir, categories_csv, companies_csv, unmapped_csv = output_paths(model)
+    raw_dir.mkdir(parents=True, exist_ok=True)
 
     def cached(company):
-        p = raw_path(company)
+        p = raw_path(company, raw_dir)
         if refresh or not p.exists():
             return None
         rec = json.loads(p.read_text())
@@ -296,7 +305,7 @@ def run(companies: list[str] | None, model: str, effort: str, refresh: bool, cli
             except Exception as e:                           # one failure shouldn't lose the others
                 print(f"  ! {company}: {type(e).__name__}: {e}")
                 return
-            raw_path(company).write_text(json.dumps(rec, indent=1))
+            raw_path(company, raw_dir).write_text(json.dumps(rec, indent=1))
             u = rec["usage"]
             print(f"  {company}: {u['input_tokens']:,} in / {u['output_tokens']:,} out")
 
@@ -305,7 +314,7 @@ def run(companies: list[str] | None, model: str, effort: str, refresh: bool, cli
 
     cat_rows, comp_rows, unmapped = [], [], []
     for company, (policy, state) in docs.items():
-        rec = cached(company) if not refresh else (json.loads(raw_path(company).read_text()) if raw_path(company).exists() else None)
+        rec = cached(company) if not refresh else (json.loads(raw_path(company, raw_dir).read_text()) if raw_path(company, raw_dir).exists() else None)
         if rec is None:
             continue
         c, k, u = to_rows(rec, policy + "\n" + state, tiers.get(company, ""))
@@ -316,31 +325,31 @@ def run(companies: list[str] | None, model: str, effort: str, refresh: bool, cli
     if not cat_rows:
         print("No extracted companies to write.")
         return comps
-    if companies is None or not CATEGORIES_CSV.exists() or CATEGORIES_CSV.stat().st_size < 10:
-        pd.DataFrame(cat_rows).to_csv(CATEGORIES_CSV, index=False)
-        comps.to_csv(COMPANIES_CSV, index=False)
-        pd.DataFrame(unmapped, columns=["company", "category", "phrase"]).to_csv(UNMAPPED_CSV, index=False)
+    if companies is None or not categories_csv.exists() or categories_csv.stat().st_size < 10:
+        pd.DataFrame(cat_rows).to_csv(categories_csv, index=False)
+        comps.to_csv(companies_csv, index=False)
+        pd.DataFrame(unmapped, columns=["company", "category", "phrase"]).to_csv(unmapped_csv, index=False)
     else:  # a partial run updates only its companies' rows
         def keep(path):
             if not path.exists() or path.stat().st_size < 10:
                 return pd.DataFrame()
             df = pd.read_csv(path, keep_default_na=False)
             return df[~df["company"].isin(companies)]
-        pd.concat([keep(CATEGORIES_CSV), pd.DataFrame(cat_rows)]).to_csv(CATEGORIES_CSV, index=False)
-        pd.concat([keep(COMPANIES_CSV), comps]).to_csv(COMPANIES_CSV, index=False)
-        old = keep(UNMAPPED_CSV)
+        pd.concat([keep(categories_csv), pd.DataFrame(cat_rows)]).to_csv(categories_csv, index=False)
+        pd.concat([keep(companies_csv), comps]).to_csv(companies_csv, index=False)
+        old = keep(unmapped_csv)
         old = old if len(old.columns) else pd.DataFrame(columns=["company", "category", "phrase"])
-        pd.concat([old, pd.DataFrame(unmapped, columns=["company", "category", "phrase"])]).to_csv(UNMAPPED_CSV, index=False)
+        pd.concat([old, pd.DataFrame(unmapped, columns=["company", "category", "phrase"])]).to_csv(unmapped_csv, index=False)
 
     if len(comps):
         p_in, p_out = PRICE.get(model, (0, 0))
         cost = (comps["input_tokens"].sum() * p_in + comps["output_tokens"].sum() * p_out) / 1e6
-        print(f"\n{len(comps)} companies -> {CATEGORIES_CSV.relative_to(ROOT)}")
+        print(f"\n{len(comps)} companies -> {categories_csv.relative_to(ROOT)}")
         print(f"Evidence quotes checked: {comps['quotes_checked'].sum()}, not found in text: {comps['quotes_not_found'].sum()}")
         bad = comps[comps["schema_problems"] != ""]
         for _, r in bad.iterrows():
             print(f"  ! {r['company']}: {r['schema_problems']}")
-        print(f"Purpose phrases not in purpose_map.csv: {len(unmapped)} (see {UNMAPPED_CSV.relative_to(ROOT)})")
+        print(f"Purpose phrases not in purpose_map.csv: {len(unmapped)} (see {unmapped_csv.relative_to(ROOT)})")
         print(f"Tokens: {comps['input_tokens'].sum():,} in / {comps['output_tokens'].sum():,} out; "
               f"~${cost:.2f} at list price for these companies")
     return comps
