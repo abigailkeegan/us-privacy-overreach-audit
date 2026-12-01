@@ -39,7 +39,7 @@ from tqdm import tqdm
 
 from common import domain_match, load_dotenv, locale_penalty, name_variants  # noqa: F401  (re-exported for tests)
 from website_discovery import (Renderer, choose_homepage, discover_from_website, registered_domain, retry_missing,
-                               wikidata_websites)
+                               state_from_policy, wikidata_websites)
 
 ROOT = Path(__file__).resolve().parent.parent
 INPUT_CSV = ROOT / "data" / "companies_seed_500.csv"
@@ -414,31 +414,51 @@ def search_pass(df: pd.DataFrame, results: dict, output_csv: Path) -> None:
             save(results, order, output_csv)
 
 
-def apply_review(results: dict, review_csv: Path) -> int:
+def apply_review(results: dict, review_csv: Path) -> list[str]:
     """Apply manual review decisions from data/url_review.csv.
 
     For rows marked reviewed = "yes": a filled-in corrected URL replaces the
     discovered one (discovery_method becomes "manual"); with no correction, the
     current URL is confirmed. Either way the row is no longer flagged for review.
-    Applied on every run, so manual work survives reruns. Returns rows applied.
+    Applied on every run, so manual work survives reruns. Returns the companies applied.
     """
     if not review_csv.exists():
-        return 0
+        return []
     review = pd.read_csv(review_csv, keep_default_na=False)
-    applied = 0
+    applied = []
     for r in review.to_dict("records"):
         if str(r.get("reviewed", "")).strip().lower() != "yes" or r["company"] not in results:
             continue
         row = results[r["company"]]
-        if r.get("corrected_privacy_policy_url", "").strip():
-            row["privacy_policy_url"] = r["corrected_privacy_policy_url"].strip()
+        corrected = r.get("corrected_privacy_policy_url", "").strip()
+        if corrected and corrected != row.get("privacy_policy_url"):
+            row["privacy_policy_url"] = corrected
             row["discovery_method"] = "manual"
+            row["state_notice_url"] = ""  # came from the wrong page; looked up again from the corrected one
+            row["manual_state_checked"] = False
         if r.get("corrected_state_notice_url", "").strip():
             row["state_notice_url"] = r["corrected_state_notice_url"].strip()
+            row["manual_state_checked"] = True
         row["main_domain_match"] = policy_domain_match(row)
         row["needs_manual_review"] = False
-        applied += 1
+        applied.append(r["company"])
     return applied
+
+
+def find_manual_state_notices(results: dict, companies: list[str]) -> int:
+    """Follow each manually corrected policy one hop to find its state notice (once per correction)."""
+    todo = [c for c in companies if results[c].get("discovery_method") == "manual"
+            and not results[c].get("state_notice_url") and str(results[c].get("manual_state_checked")) != "True"]
+    if not todo:
+        return 0
+    found = 0
+    with Renderer() as render:
+        for c in tqdm(todo, desc="State notices from corrected policies"):
+            row = results[c]
+            row["state_notice_url"] = state_from_policy(row["privacy_policy_url"], row.get("homepage_url", ""), render)
+            row["manual_state_checked"] = True
+            found += bool(row["state_notice_url"])
+    return found
 
 
 def discover_all_urls(input_csv: Path = INPUT_CSV, output_csv: Path = OUTPUT_CSV, use_search: bool = True,
@@ -458,9 +478,12 @@ def discover_all_urls(input_csv: Path = INPUT_CSV, output_csv: Path = OUTPUT_CSV
     retry_pass(df, results, output_csv)
     if use_search:
         search_pass(df, results, output_csv)
-    n_reviewed = apply_review(results, review_csv)
-    if n_reviewed:
-        print(f"Applied {n_reviewed} manual review decisions from {review_csv.relative_to(ROOT)}.")
+    reviewed = apply_review(results, review_csv)
+    if reviewed:
+        print(f"Applied {len(reviewed)} manual review decisions from {review_csv.relative_to(ROOT)}.")
+        n_state = find_manual_state_notices(results, reviewed)
+        if n_state:
+            print(f"Found {n_state} state notices linked from corrected policies.")
 
     df_out = save(results, list(df["company"]), output_csv)
     found = (df_out["privacy_policy_url"] != "").sum()

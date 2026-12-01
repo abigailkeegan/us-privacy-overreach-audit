@@ -360,10 +360,30 @@ def test_apply_review(tmp_path):
          "corrected_state_notice_url": "", "reviewed": "no"},  # not reviewed yet: ignored
     ]).to_csv(review, index=False)
 
-    assert discover.apply_review(results, review) == 2
+    assert discover.apply_review(results, review) == ["Quora", "Zara"]
     assert results["Quora"]["privacy_policy_url"] == "https://www.quora.com/about/privacy"
     assert results["Quora"]["discovery_method"] == "manual"
     assert results["Quora"]["needs_manual_review"] is False
     assert results["Zara"]["privacy_policy_url"] == "https://www.zara.com/us/privacy.html"  # confirmed as-is
     assert results["Zara"]["needs_manual_review"] is False
     assert results["Yelp"]["discovery_method"] == "search"  # untouched
+
+
+def test_manual_state_notice_lookup(monkeypatch):
+    class NoBrowser:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+    monkeypatch.setattr(discover, "Renderer", NoBrowser)
+    monkeypatch.setattr(discover, "state_from_policy",
+                        lambda url, home, render: url + "#california" if "chime" in url else "")
+    results = {
+        "Chime": {"discovery_method": "manual", "privacy_policy_url": "https://www.chime.com/policies/privacy-policy/",
+                  "state_notice_url": "", "homepage_url": "https://www.chime.com/"},
+        "Zara": {"discovery_method": "search", "privacy_policy_url": "https://www.zara.com/us/privacy.html",
+                 "state_notice_url": "", "homepage_url": ""},
+    }
+    assert discover.find_manual_state_notices(results, ["Chime", "Zara"]) == 1
+    assert results["Chime"]["state_notice_url"].endswith("#california")
+    assert results["Chime"]["manual_state_checked"] is True
+    assert "manual_state_checked" not in results["Zara"]  # only manual corrections are looked up
+    assert discover.find_manual_state_notices(results, ["Chime"]) == 0  # not repeated

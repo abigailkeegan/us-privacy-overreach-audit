@@ -195,3 +195,12 @@ def test_own_site_bonus_never_turns_ordinary_links_into_policies():
             '<a href="/legal/terms">Terms of Use</a><a href="/en-us/locator">Locator</a>')
     main, _ = links_from_page("Afterpay", html, "https://www.afterpay.com/en-US")
     assert main == ""
+
+
+@pytest.mark.parametrize("url, text", [
+    ("https://www.indeed.com/legal/ccpa-dns?hl=en&cc=US", "California Privacy Rights"),
+    ("https://www.fedex.com/content/dam/fedex-com/legal/ccpa-metrics.pdf", "CCPA Metrics"),
+    ("https://privacypolicy.pg.com/CHD-en/", "Consumer Health Data Privacy Notice"),
+])
+def test_state_pages_that_are_not_notices(url, text):
+    assert score_state_link(url, text) <= 0

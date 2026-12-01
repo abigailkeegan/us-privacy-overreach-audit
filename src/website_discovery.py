@@ -38,7 +38,7 @@ COMMON_PRIVACY_PATHS = ["/privacy", "/privacy-policy", "/privacy-notice", "/lega
 
 STATE_TEXT = re.compile(
     r"california|ccpa|cpra|\bu\.?s\.? state|state privacy|state-specific|your state|notice at collection"
-    r"|consumer health data|washington|colorado|virginia|connecticut|texas"
+    r"|washington|colorado|virginia|connecticut|texas"
 )
 STATE_HREF = re.compile(r"california|ccpa|cpra|us-state|state-privacy|state-rights|notice-at-collection|ca-privacy|us-privacy")
 OPT_OUT_TEXT = re.compile(r"do not sell|don't sell|your privacy choices|opt[- ]?out|limit the use|cookie (settings|preferences)")
@@ -48,6 +48,10 @@ NON_CONSUMER = re.compile(r"applicant|employee|candidate|career|recruit|\bjobs?\
 # Promotional pop-ups and modals, which sometimes mention privacy in passing.
 LOCALE_PREFIX = re.compile(r"^[a-z]{2}([-_][a-z]{2})?$", re.IGNORECASE)
 PROMO_PATH = re.compile(r"/modals?/|popup|pop-up|/promo")
+# State-law pages that aren't the notice of what's collected: opt-out forms ("ccpa-dns"),
+# yearly request-statistics reports ("ccpa-metrics"), and consumer-health-data notices
+# (Washington's My Health My Data Act, a different law from the CCPA).
+NOT_A_STATE_NOTICE = re.compile(r"[-_/]dns\b|do-not-sell|opt-?out|metrics|request-report|consumer-health|/chd-|health-data")
 # Narrower policies that sit next to the main one ("Financial Products Privacy Policy").
 # Sites whose privacy policy gets linked from other companies' pages (bot-block pages,
 # reCAPTCHA notices, "powered by" badges, search engines). Never the company's own policy.
@@ -255,6 +259,8 @@ def score_state_link(url: str, text: str) -> int:
         score += 10
     if OPT_OUT_TEXT.search(t) and "notice" not in t:
         score -= 40  # "Do Not Sell or Share" opt-out forms aren't disclosures
+    if NOT_A_STATE_NOTICE.search(h):
+        return -100  # opt-out forms, request-statistics reports, health-data notices
     return score
 
 
