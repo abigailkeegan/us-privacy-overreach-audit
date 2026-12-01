@@ -56,6 +56,7 @@ Tier 3 is the comparison group: data use is expected there. The question is how 
 | 2. Discover privacy policy + state notice URLs (company website via Wikidata, search fallback) | [`src/02_discover_urls.py`](src/02_discover_urls.py) | ✅ Implemented |
 | 3. Scrape policies (Playwright, accordion expansion, Wayback fallback) | [`src/03_scrape_policies.py`](src/03_scrape_policies.py) | ✅ Implemented |
 | 4. Extract features: rule-based baseline (readability, CCPA tables, flags) | [`src/04_extract_rules.py`](src/04_extract_rules.py) | 🧪 Pilot |
+| 4. Extract features: classic NLP + small local models (no LLM) | [`src/04_extract_nlp.py`](src/04_extract_nlp.py) | 🧪 Pilot |
 | 4. Extract features: LLM structured extraction (Claude) | [`src/04_extract_llm.py`](src/04_extract_llm.py) | 🧪 Pilot |
 | 4b. Validate extraction against hand labels | [`src/evaluate_extraction.py`](src/evaluate_extraction.py) | 🧪 Labeling |
 | 5. Analysis & figures | `notebooks/` | 🔜 Planned |
@@ -112,6 +113,7 @@ cd us-privacy-overreach-audit
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 playwright install chromium         # headless browser for JavaScript-built pages
+python -m spacy download en_core_web_sm  # English parser for the non-LLM extractor
 cp .env.example .env                # optional: add a BRAVE_API_KEY for the search fallback
 
 python src/01_build_companies.py   # -> data/companies_seed_500.csv

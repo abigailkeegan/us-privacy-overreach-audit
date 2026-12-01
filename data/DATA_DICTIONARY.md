@@ -150,3 +150,7 @@ Output of `src/04_extract_llm.py`, same columns as the rule-based extractor's (s
 ## `purpose_map_proposals.csv`
 
 Candidate rows for `purpose_map.csv`, awaiting a decision. Same columns as the map (`pattern`, `bucket`, `example`, `basis`, `note`) plus `phrases_matched` (how many unmapped pilot phrases the pattern covers) and `accept` (fill Y or N by hand; `python src/apply_purpose_proposals.py` applies them).
+
+## `extracted_nlp_*.csv` (not in git)
+
+Output of `src/04_extract_nlp.py` (no LLM): same columns as the rule-based extractor's, plus `embed_model` and `nli_model` (name@revision) on the companies table. Score with `python src/evaluate_extraction.py --prefix extracted_nlp`.
