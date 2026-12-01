@@ -12,3 +12,6 @@ data/raw/
 
 # Office lock files
 .~lock.*#
+
+# Extracted policy text: the companies' copyrighted text; rebuild with src/03_scrape_policies.py
+data/policies/

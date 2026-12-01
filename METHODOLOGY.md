@@ -141,13 +141,27 @@ Two ways to fix a flagged row:
 
 Both passes are covered by offline tests built from wrong matches seen in live runs: [`tests/test_website_discovery.py`](tests/test_website_discovery.py) (Walmart's Canadian site, the UK *Express*, store-location pages, a link to the statute) and [`tests/test_scoring.py`](tests/test_scoring.py) (Domino's matching the Australian company, Ford's Spanish subdomain, a job-applicant notice, a Reddit thread).
 
-## 3. Scraping (planned)
+## 3. Scraping
 
-* **Playwright**, run from a U.S. IP address, so the scraper sees the U.S. version of each policy.
-* **Accordion expansion:** many policies (Keurig's included) hide sections in collapsed accordions, so a JavaScript snippet expands `[aria-expanded="false"]`, `<details>`, and `.accordion-collapse` elements before the text is extracted.
-* **Clean text:** `trafilatura` / BeautifulSoup to strip navigation and footers, keeping `<h2>`/`<h3>` headers as Markdown so section context is preserved.
-* **Fallback:** Wayback Machine CDX API for sites behind aggressive bot protection.
-* **Provenance:** for every document, log the UTC timestamp, resolved URL, and SHA-256 of the raw HTML.
+[`src/03_scrape_policies.py`](src/03_scrape_policies.py) turns every privacy policy and state notice URL into clean text. Each unique page is fetched once, even when several brands share it (Oral-B and Procter & Gamble).
+
+**Fetching**, by the first method that returns real text (at least 150 words, not a bot-protection page):
+
+1. **Rendered in headless Chromium** (Playwright), for every HTML page. Before the page is read, collapsed sections are opened: `<details>` elements, accordion toggles (`aria-expanded="false"`), and hidden panels. This matters: California notices are often tucked into accordions that a plain request would miss or that only load when clicked. Links that would navigate away are never clicked.
+2. **Plain request**, if rendering fails.
+3. **Wayback Machine**, the latest archived copy, fetched as the original bytes (so archived PDFs work).
+
+PDFs are downloaded and converted to text (`pypdf`). Scanned, image-only PDFs yield almost no text and are left for manual handling. Requests use the same honest user agent and `robots.txt` check as discovery.
+
+**Extracting text.** Main content is extracted as Markdown with headings and tables kept (`trafilatura`), dropping navigation, footers and cookie banners. On accordion-style pages the extractor sometimes keeps only one section (Keurig: about 1,400 of 6,400 words), so when the page body holds far more text than the extractor kept, the body is used instead.
+
+**State notices that are a section of a page** (`.../privacy-policy#california-residents`) are cut down to that section: from the element with that id to the next heading of the same level. Accordions are handled too: when the id is on a toggle button, the section is the panel the button controls. When a page repeats the same id (P&G puts `id="statePrivacyNotice"` on every country's button), the match whose label best fits the id's words is used, so the U.S. section is chosen over Brazil's or Malaysia's.
+
+**Provenance.** [`data/scrape_manifest.csv`](data/scrape_manifest.csv) has one row per document: source URL, final URL after redirects, method, HTTP status, UTC fetch time, Wayback snapshot (if used), SHA-256 of the raw bytes, word count, and whether a `#section` was found. Anyone can re-scrape and compare hashes.
+
+**What stays out of git.** Raw pages (`data/raw/`) and extracted text (`data/policies/`) are the companies' own copyrighted text, so they're rebuilt by running the script rather than committed. Only the manifest is committed.
+
+**Known gaps.** A few sites refuse headless browsers outright (Subway: an HTTP/2 protocol error) and serve only an empty JavaScript shell to plain requests. These, and image-only PDFs, are listed as `failed` in the manifest for manual handling.
 
 ## 4. Feature Extraction (planned)
 

@@ -7,3 +7,5 @@ tldextract
 tqdm
 pytest
 playwright
+trafilatura
+pypdf

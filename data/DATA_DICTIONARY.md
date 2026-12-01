@@ -54,6 +54,29 @@ Manual decisions on doubtful policy URLs, applied by stage 2 on every run.
 | `corrected_state_notice_url` | `str` | Fill in to replace the state notice URL. |
 | `reviewed` | `str` | `yes` once decided; anything else is ignored. |
 
+## `scrape_manifest.csv` (stage 3)
+
+One row per document (a company's policy or state notice).
+
+| Column | Type | Description |
+| :--- | :--- | :--- |
+| `company` | `str` | Brand name. |
+| `utility_tier` | `str` | Product tier. |
+| `doc_type` | `str` | `policy` or `state_notice`. |
+| `url` | `str` | URL scraped (from `companies_urls_500.csv`), possibly with a `#section`. |
+| `page_key` | `str` | Short hash of the URL without its `#section`; documents on the same page share it. |
+| `method` | `str` | `rendered` (headless browser), `direct` (plain request), `pdf`, `wayback`, or `failed`. |
+| `http_status` | `str` | HTTP status of the successful fetch. |
+| `final_url` | `str` | URL after redirects (or the Wayback snapshot). |
+| `fetched_at_utc` | `str` | When the page was fetched. |
+| `wayback_snapshot` | `str` | Archive snapshot URL, if the text came from the Wayback Machine. |
+| `sha256_raw` | `str` | SHA-256 of the raw page or PDF bytes. |
+| `raw_path` | `str` | Local raw file (`data/raw/`, not committed). |
+| `text_path` | `str` | Local extracted Markdown (`data/policies/`, not committed). |
+| `section_found` | `bool` | For a `#section` state notice, whether the section was isolated (otherwise the whole page is used). |
+| `words` | `int` | Words in the extracted text. |
+| `error` | `str` | For failed documents, what each method returned. |
+
 ## Final dataset (planned)
 
 Two tables: one row per company, and one row per company × data category. Every boolean is backed by an `evidence_quote` in the extraction output.

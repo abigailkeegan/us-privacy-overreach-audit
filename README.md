@@ -54,7 +54,7 @@ Tier 3 is the comparison group: data use is expected there. The question is how 
 | :--- | :--- | :--- |
 | 1. Build stratified company list | [`src/01_build_companies.py`](src/01_build_companies.py) | ✅ Implemented |
 | 2. Discover privacy policy + state notice URLs (company website via Wikidata, search fallback) | [`src/02_discover_urls.py`](src/02_discover_urls.py) | ✅ Implemented |
-| 3. Scrape policies (Playwright, accordion expansion, Wayback fallback) | `src/03_scrape_policies.py` | 🔜 Planned |
+| 3. Scrape policies (Playwright, accordion expansion, Wayback fallback) | [`src/03_scrape_policies.py`](src/03_scrape_policies.py) | ✅ Implemented |
 | 4. Extract features (readability, regex flags, LLM extraction) | `src/04_extract_features.py` | 🔜 Planned |
 | 5. Analysis & figures | `notebooks/` | 🔜 Planned |
 
@@ -115,7 +115,9 @@ cp .env.example .env                # optional: add a BRAVE_API_KEY for the sear
 python src/01_build_companies.py   # -> data/companies_seed_500.csv
 python src/02_discover_urls.py     # -> data/companies_urls_500.csv (resumable; --no-search skips the search fallback)
 
-pytest tests                       # offline tests for URL scoring
+python src/03_scrape_policies.py   # -> data/scrape_manifest.csv + data/policies/*.md (~45 min, resumable)
+
+pytest tests                       # offline tests
 ```
 
 After stage 2, filter `data/companies_urls_500.csv` for `needs_manual_review == True`. For each flagged brand, add its `official_domain` to `data/curated_brands.csv`, then rerun stages 1 and 2 for those rows.
@@ -131,7 +133,7 @@ After stage 2, filter `data/companies_urls_500.csv` for `needs_manual_review == 
 - [x] Privacy policy URL for all 517 companies (website, browser, archive, Brave Search)
 - [ ] Manually review 15 doubtful URLs in `data/url_review.csv`
 - [ ] Group brands that share one privacy policy after URL discovery
-- [ ] Async Playwright scraper with accordion expansion and Wayback Machine fallback
+- [x] Async Playwright scraper with accordion expansion and Wayback Machine fallback
 - [ ] Readability metrics and regex keyword flags
 - [ ] Pydantic schema + LLM extraction with evidence quotes
 - [ ] Hand-labeled validation set (20–25 policies) with precision / recall
@@ -160,11 +162,13 @@ After stage 2, filter `data/companies_urls_500.csv` for `needs_manual_review == 
 │   ├── website_discovery.py # Finds policies from company websites (Wikidata + footer links)
 │   ├── purpose_map.py      # Applies purpose_map.csv to purpose phrases
 │   ├── 01_build_companies.py
-│   └── 02_discover_urls.py
+│   ├── 02_discover_urls.py
+│   └── 03_scrape_policies.py
 ├── tests/
 │   ├── test_scoring.py     # Offline tests for search-result scoring
 │   ├── test_website_discovery.py # Offline tests for website discovery
-│   └── test_purpose_map.py # Tests for purpose classification
+│   ├── test_purpose_map.py # Tests for purpose classification
+│   └── test_scraper.py     # Tests for text and section extraction
 ├── notebooks/              # Analysis (planned)
 └── figures/                # Charts embedded in this README (planned)
 ```

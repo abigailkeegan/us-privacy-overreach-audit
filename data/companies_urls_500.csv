@@ -365,7 +365,7 @@ Banfield Pet Hospital,Pet Services,Tier 2,,curated,none,https://www.banfield.com
 KinderCare,Child Care,Tier 2,,curated,none,https://www.kindercare.com/,Q6410551,wikidata,200,https://www.kindercare.com/kindercare-legal/legal-information,,website,strong,False,,,
 Meta (Facebook/Instagram),Social Media,Tier 3,facebook.com,curated,none,https://www.facebook.com,Q355,wikidata,robots_disallowed,https://www.facebook.com/privacy/policy/?entry_point=facebook_page_footer,,wayback,strong,False,True,,
 WhatsApp,Messaging,Tier 3,,curated,none,https://www.whatsapp.com/,,guessed,200,https://www.whatsapp.com/legal/,,website,strong,True,,,
-TikTok,Social Media,Tier 3,,curated,none,https://www.tiktok.com/,Q48938223,wikidata,200,https://www.tiktok.com/privacy/overview/en,,website_common_path,strong,False,,,
+TikTok,Social Media,Tier 3,,curated,none,https://www.tiktok.com/,Q48938223,wikidata,200,https://www.tiktok.com/legal/page/us/privacy-policy/en,https://www.tiktok.com/transparency/en-us/california-privacy-rights-2024,manual,strong,False,,,True
 Snapchat,Social Media,Tier 3,,curated,none,https://www.snapchat.com/,Q333618,wikidata,200,https://snap.com/en-US/privacy/privacy-policy/,https://www.snapchat.com/local/united-states/california/los-angeles,website,strong,False,,,
 Reddit,Social Media,Tier 3,,curated,none,https://www.reddit.com/,Q1136,wikidata,robots_disallowed,https://www.reddit.com/policies/privacy-policy,,search,strong,False,True,80,
 Discord,Messaging,Tier 3,discord.com,curated,none,https://discord.com/,Q22907849,wikidata,200,https://discord.com/safety-privacy,,website,strong,False,,,

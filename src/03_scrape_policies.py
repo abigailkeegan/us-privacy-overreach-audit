@@ -1,0 +1,515 @@
+"""Stage 3: scrape each company's privacy policy and state notice into clean text.
+
+For every unique page in data/companies_urls_500.csv:
+
+1. Render it in headless Chromium (Playwright) and open collapsed sections
+   (accordions, <details>, "Read more" toggles) before reading the page, since
+   California notices are often hidden in them (see the Keurig example).
+2. If rendering fails, is blocked, or returns too little text, try a plain
+   request, then the Wayback Machine's latest copy.
+3. PDFs are downloaded and converted to text.
+4. Main text is extracted as Markdown, keeping headings and tables
+   (trafilatura); navigation, footers and cookie banners are dropped.
+5. A state notice that is a section of a page (#california-rights) is cut down
+   to just that section.
+
+Every document is logged in data/scrape_manifest.csv with its source URL, the
+final URL after redirects, UTC fetch time, SHA-256 of the raw bytes, method,
+and word count, so the dataset can be audited and re-scraped.
+
+Raw pages (data/raw/) and extracted text (data/policies/) stay out of git:
+they're the companies' own copyrighted text. Re-run this script to rebuild them.
+
+Pages already scraped successfully are skipped on reruns (--refresh to redo).
+"""
+
+import argparse
+import asyncio
+import hashlib
+import io
+import re
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlparse
+
+import pandas as pd
+import requests
+import trafilatura
+from bs4 import BeautifulSoup, NavigableString, Tag
+from tqdm import tqdm
+
+from website_discovery import HEADERS, USER_AGENT, allowed, is_block_page
+
+ROOT = Path(__file__).resolve().parent.parent
+URLS_CSV = ROOT / "data" / "companies_urls_500.csv"
+MANIFEST_CSV = ROOT / "data" / "scrape_manifest.csv"
+RAW_DIR = ROOT / "data" / "raw"
+TEXT_DIR = ROOT / "data" / "policies"
+
+CONCURRENCY = 4
+MIN_WORDS = 150            # less than this is a stub, an error page, or a cookie wall
+RENDER_TIMEOUT_MS = 45000
+TIMEOUT = 30
+
+# Open everything collapsible without following links away from the page.
+EXPAND_JS = """
+() => {
+  document.querySelectorAll('details').forEach(d => d.open = true);
+  let clicks = 0;
+  document.querySelectorAll('[aria-expanded="false"], summary, .accordion-button.collapsed').forEach(el => {
+    if (clicks >= 400) return;
+    const href = el.getAttribute && el.getAttribute('href');
+    if (el.tagName === 'A' && href && !href.startsWith('#')) return;   // never navigate away
+    if (el.closest('nav, header')) return;                              // skip menus
+    try { el.click(); clicks++; } catch (e) {}
+  });
+  document.querySelectorAll('.collapse, .accordion-collapse, .accordion-content, [hidden]').forEach(el => {
+    el.classList.add('show'); el.removeAttribute('hidden'); el.style.display = 'block';
+  });
+  return clicks;
+}
+"""
+
+
+# --- small helpers ------------------------------------------------------------------
+
+def page_key(url: str) -> str:
+    """Stable file name for a page: short hash of the URL without its #fragment."""
+    return hashlib.sha256(url.split("#")[0].encode()).hexdigest()[:16]
+
+
+def fragment(url: str) -> str:
+    return urlparse(url).fragment
+
+
+def word_count(text: str) -> int:
+    return len(re.findall(r"\b\w+\b", text))
+
+
+def is_pdf_url(url: str) -> bool:
+    return urlparse(url.lower()).path.endswith(".pdf")
+
+
+def now_utc() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+# --- text extraction ----------------------------------------------------------------
+
+def extract_markdown(html: str, url: str) -> str:
+    """Main text of a page as Markdown (headings, lists, tables), boilerplate removed."""
+    text = trafilatura.extract(html, url=url, output_format="markdown", include_tables=True,
+                               include_links=False, include_comments=False, include_formatting=True,
+                               favor_recall=True) or ""
+    # trafilatura picks one "main" block, which on accordion-style policies can be a single
+    # section (Keurig: 1,400 of ~10,000 words). If the page body holds far more text, use it.
+    soup = BeautifulSoup(html, "lxml")
+    for tag in soup(["script", "style", "noscript", "nav", "header", "footer", "svg", "form", "button"]):
+        tag.decompose()
+    body = html_to_markdown(soup.body or soup)
+    if word_count(body) > max(MIN_WORDS, 1.5 * word_count(text)):
+        text = body
+    return text.strip()
+
+
+def html_to_markdown(node) -> str:
+    """Simple HTML -> Markdown for sections: headings, paragraphs, lists, tables."""
+    out: list[str] = []
+
+    def walk(el):
+        if isinstance(el, NavigableString):
+            s = " ".join(str(el).split())
+            if s:
+                out.append(s + " ")
+            return
+        if not isinstance(el, Tag) or el.name in ("script", "style", "noscript", "svg"):
+            return
+        name = el.name
+        if re.fullmatch(r"h[1-6]", name):
+            out.append("\n\n" + "#" * int(name[1]) + " " + el.get_text(" ", strip=True) + "\n\n")
+        elif name == "table":
+            out.append("\n\n" + table_to_markdown(el) + "\n\n")
+        elif name == "li":
+            out.append("\n- ")
+            for child in el.children:
+                walk(child)
+        elif name in ("p", "div", "section", "article", "ul", "ol", "br", "tr", "dd", "dt"):
+            out.append("\n\n")
+            for child in el.children:
+                walk(child)
+            out.append("\n\n")
+        else:
+            for child in el.children:
+                walk(child)
+
+    walk(node)
+    text = "".join(out)
+    text = re.sub(r"[ \t]+\n", "\n", text)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+def table_to_markdown(table: Tag) -> str:
+    rows = []
+    for tr in table.find_all("tr"):
+        cells = [" ".join(c.get_text(" ", strip=True).split()).replace("|", "/") for c in tr.find_all(["th", "td"])]
+        if cells:
+            rows.append(cells)
+    if not rows:
+        return ""
+    width = max(len(r) for r in rows)
+    rows = [r + [""] * (width - len(r)) for r in rows]
+    lines = ["| " + " | ".join(rows[0]) + " |", "|" + " --- |" * width]
+    lines += ["| " + " | ".join(r) + " |" for r in rows[1:]]
+    return "\n".join(lines)
+
+
+def extract_section(html: str, frag: str) -> str:
+    """Text of the section a #fragment points to: the element with that id (or name),
+    or, if it is a heading, everything after it up to the next heading of the same or
+    higher level. Returns "" if the fragment can't be found."""
+    if not frag:
+        return ""
+    soup = BeautifulSoup(html, "lxml")
+    matches = soup.find_all(id=frag) or soup.find_all(attrs={"name": frag})
+    if not matches:
+        # Some sites put a variant of the id on a wrapper ("section-california").
+        matches = soup.find_all(id=re.compile(re.escape(frag), re.IGNORECASE))
+    # Pages sometimes repeat an id (empty tab labels, mobile/desktop copies, or P&G's one id on
+    # every country's button). Keep the most specific match: the smallest section with real
+    # text, so neither an empty label nor a whole-page container wins.
+    # Rank by how well each match's own label matches the fragment's words
+    # ("statePrivacyNotice" -> state, privacy, notice), then prefer the smallest real section.
+    frag_words = set(re.findall(r"[a-z]+", re.sub(r"([a-z])([A-Z])", r"\1 \2", frag).lower())) - {"us", "the"}
+
+    def label_overlap(el):
+        label = (el.get_text(" ", strip=True) + " " + str(el.get("arial-label") or el.get("aria-label") or "")).lower()
+        return len(frag_words & set(re.findall(r"[a-z]+", label)))
+
+    sections = [(label_overlap(el), _section_from(el)) for el in matches]
+    real = [(ov, sec) for ov, sec in sections if word_count(sec) >= 15]
+    if not real:
+        return max((sec for _, sec in sections), key=word_count, default="")
+    return min(real, key=lambda t: (-t[0], word_count(t[1])))[1]
+
+
+def _section_from(el: Tag) -> str:
+    # Accordion toggle: the id is on the button, the text is in the panel it controls.
+    controls = el.get("aria-controls")
+    if el.name == "button" or el.get("role") == "button" or controls:
+        soup = el.find_parent("html") or el
+        panel = soup.find(id=controls) if controls else None
+        if panel is None or word_count(panel.get_text(" ")) < 15:
+            # No usable aria-controls (P&G misspells it): the panel shares a container with
+            # the button, so climb to the first ancestor that holds real text.
+            panel = next((a for a in list(el.parents)[:5] if word_count(a.get_text(" ")) >= 100), el.parent)
+        return (el.get_text(" ", strip=True) + "\n\n" + html_to_markdown(panel)).strip()
+    heading = el if re.fullmatch(r"h[1-6]", el.name or "") else None
+    if heading is None and not el.get_text(strip=True):
+        # Empty anchor (<a id="x"></a>) right before the heading.
+        heading = el.find_next(re.compile(r"h[1-6]"))
+    if heading is None:
+        return html_to_markdown(el)
+    level = int(heading.name[1])
+    parts = [heading]
+    for sib in heading.find_all_next():
+        if re.fullmatch(r"h[1-6]", sib.name or "") and int(sib.name[1]) <= level:
+            break
+        if sib.parent in parts or any(p in sib.parents for p in parts if isinstance(p, Tag)):
+            continue
+        parts.append(sib)
+    section = BeautifulSoup("".join(str(p) for p in parts), "lxml")
+    return html_to_markdown(section.body or section)
+
+
+def pdf_to_text(data: bytes) -> str:
+    from pypdf import PdfReader
+    reader = PdfReader(io.BytesIO(data))
+    return "\n\n".join((page.extract_text() or "").strip() for page in reader.pages).strip()
+
+
+# --- fetching -----------------------------------------------------------------------
+
+def fetch_direct(url: str) -> dict:
+    """Plain HTTP GET. Returns {"final_url", "status", "content", "is_pdf"} (content is bytes)."""
+    if not allowed(url):
+        return {"final_url": url, "status": "robots_disallowed", "content": b"", "is_pdf": False}
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=TIMEOUT, allow_redirects=True)
+    except requests.RequestException as e:
+        return {"final_url": url, "status": f"error: {type(e).__name__}", "content": b"", "is_pdf": False}
+    is_pdf = "pdf" in resp.headers.get("Content-Type", "").lower() or resp.content[:5] == b"%PDF-"
+    return {"final_url": resp.url, "status": str(resp.status_code), "content": resp.content if resp.ok else b"",
+            "is_pdf": is_pdf}
+
+
+WAYBACK_TS = re.compile(r"(/web/\d+)(/)")
+
+
+def fetch_wayback(url: str) -> dict:
+    """Latest Wayback Machine copy, as the original bytes (the "id_" form, without the
+    archive's toolbar or rewritten links). Same shape as fetch_direct()."""
+    try:
+        avail = requests.get("https://archive.org/wayback/available", params={"url": url},
+                             headers=HEADERS, timeout=TIMEOUT).json()
+        snap = avail.get("archived_snapshots", {}).get("closest", {})
+    except (requests.RequestException, ValueError):
+        return {"final_url": url, "status": "unavailable", "content": b"", "is_pdf": False}
+    if not snap.get("available") or not str(snap.get("status", "")).startswith("2"):
+        return {"final_url": url, "status": "no_snapshot", "content": b"", "is_pdf": False}
+    raw_url = WAYBACK_TS.sub(r"\1id_\2", snap["url"], count=1)
+    res = fetch_direct_unchecked(raw_url)
+    res["final_url"] = snap["url"]
+    return res
+
+
+def fetch_direct_unchecked(url: str) -> dict:
+    """GET without the robots.txt check (for archive.org copies, which have their own rules)."""
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=60, allow_redirects=True)
+    except requests.RequestException as e:
+        return {"final_url": url, "status": f"error: {type(e).__name__}", "content": b"", "is_pdf": False}
+    is_pdf = "pdf" in resp.headers.get("Content-Type", "").lower() or resp.content[:5] == b"%PDF-"
+    return {"final_url": resp.url, "status": str(resp.status_code), "content": resp.content if resp.ok else b"",
+            "is_pdf": is_pdf}
+
+
+async def fetch_rendered(context, url: str) -> dict:
+    """Render in headless Chromium with collapsible sections opened."""
+    if not await asyncio.to_thread(allowed, url):
+        return {"final_url": url, "status": "robots_disallowed", "content": b"", "is_pdf": False}
+    page = await context.new_page()
+    try:
+        resp = await page.goto(url.split("#")[0], wait_until="domcontentloaded", timeout=RENDER_TIMEOUT_MS)
+        status = str(resp.status) if resp else "no_response"
+        if resp and "pdf" in (resp.headers.get("content-type") or "").lower():
+            return {"final_url": page.url, "status": "pdf", "content": b"", "is_pdf": True}
+        try:
+            await page.wait_for_load_state("networkidle", timeout=15000)
+        except Exception:
+            pass
+        await page.mouse.wheel(0, 30000)
+        await page.evaluate(EXPAND_JS)
+        await page.wait_for_timeout(1500)
+        html = await page.content()
+        ok = resp is not None and resp.ok
+        return {"final_url": page.url, "status": status, "content": html.encode() if ok else b"", "is_pdf": False}
+    except Exception as e:
+        return {"final_url": url, "status": f"error: {type(e).__name__}", "content": b"", "is_pdf": False}
+    finally:
+        await page.close()
+
+
+def usable_html(result: dict, url: str) -> str:
+    """HTML from a fetch result if it's a real page with enough text, else ""."""
+    if not result["content"] or result["is_pdf"]:
+        return ""
+    html = result["content"].decode("utf-8", errors="replace")
+    if is_block_page(html) or word_count(extract_markdown(html, url)) < MIN_WORDS:
+        return ""
+    return html
+
+
+async def scrape_page(context, url: str) -> dict:
+    """Fetch one page by the first method that yields real text.
+
+    Returns {"method", "status", "final_url", "raw" (bytes), "raw_ext", "html" (str, "" for PDFs),
+             "text", "fetched_at", "wayback_snapshot", "error"}.
+    """
+    base = url.split("#")[0]
+    attempts = []
+
+    def done(method, res, html="", text="", snapshot=""):
+        raw = res["content"] if res["is_pdf"] else (html.encode() if html else b"")
+        return {"method": method, "status": res["status"], "final_url": res["final_url"], "raw": raw,
+                "raw_ext": "pdf" if res["is_pdf"] else "html", "html": html, "text": text,
+                "fetched_at": now_utc(), "wayback_snapshot": snapshot, "error": ""}
+
+    # PDFs: download directly.
+    if is_pdf_url(base):
+        res = await asyncio.to_thread(fetch_direct, base)
+        attempts.append(f"pdf:{res['status']}")
+        if res["content"] and res["is_pdf"]:
+            text = await asyncio.to_thread(pdf_to_text, res["content"])
+            if word_count(text) >= MIN_WORDS:
+                return done("pdf", res, text=text)
+
+    # 1. Rendered, with collapsed sections opened.
+    res = await fetch_rendered(context, base)
+    attempts.append(f"rendered:{res['status']}")
+    if res["is_pdf"]:
+        res = await asyncio.to_thread(fetch_direct, base)
+        if res["content"] and res["is_pdf"]:
+            text = await asyncio.to_thread(pdf_to_text, res["content"])
+            if word_count(text) >= MIN_WORDS:
+                return done("pdf", res, text=text)
+    html = usable_html(res, base)
+    if html:
+        return done("rendered", res, html=html, text=extract_markdown(html, base))
+
+    # 2. Plain request.
+    res = await asyncio.to_thread(fetch_direct, base)
+    attempts.append(f"direct:{res['status']}")
+    if res["is_pdf"] and res["content"]:
+        text = await asyncio.to_thread(pdf_to_text, res["content"])
+        if word_count(text) >= MIN_WORDS:
+            return done("pdf", res, text=text)
+    html = usable_html(res, base)
+    if html:
+        return done("direct", res, html=html, text=extract_markdown(html, base))
+
+    # 3. Wayback Machine's latest copy (original bytes, so archived PDFs work too).
+    res = await asyncio.to_thread(fetch_wayback, base)
+    attempts.append(f"wayback:{res['status']}")
+    if res["content"] and res["is_pdf"]:
+        text = await asyncio.to_thread(pdf_to_text, res["content"])
+        if word_count(text) >= MIN_WORDS:
+            return done("wayback", res, text=text, snapshot=res["final_url"])
+    html = usable_html(res, base)
+    if html:
+        return done("wayback", res, html=html, text=extract_markdown(html, base), snapshot=res["final_url"])
+
+    return {"method": "failed", "status": "", "final_url": base, "raw": b"", "raw_ext": "", "html": "", "text": "",
+            "fetched_at": now_utc(), "wayback_snapshot": "", "error": "; ".join(attempts)}
+
+
+# --- documents and manifest ------------------------------------------------------------
+
+def documents(urls_csv: Path) -> pd.DataFrame:
+    """One row per (company, doc_type) with a URL to scrape."""
+    df = pd.read_csv(urls_csv, keep_default_na=False)
+    rows = []
+    for r in df.to_dict("records"):
+        for doc_type, col in (("policy", "privacy_policy_url"), ("state_notice", "state_notice_url")):
+            if r.get(col):
+                rows.append({"company": r["company"], "utility_tier": r["utility_tier"], "doc_type": doc_type,
+                             "url": r[col]})
+    return pd.DataFrame(rows)
+
+
+def save_page(key: str, page: dict) -> tuple[str, str]:
+    """Write raw bytes and full-page text; return (raw_path, text_path) relative to ROOT."""
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    TEXT_DIR.mkdir(parents=True, exist_ok=True)
+    raw_path = RAW_DIR / f"{key}.{page['raw_ext']}"
+    raw_path.write_bytes(page["raw"])
+    text_path = TEXT_DIR / f"{key}.md"
+    text_path.write_text(page["text"])
+    return str(raw_path.relative_to(ROOT)), str(text_path.relative_to(ROOT))
+
+
+def document_text(doc_url: str, doc_type: str, key: str, page: dict) -> tuple[str, bool]:
+    """Text for one document: the whole page, or for a state notice with a #fragment,
+    just that section (saved separately). Returns (text_path, section_found)."""
+    frag = fragment(doc_url)
+    if doc_type == "state_notice" and frag and page["html"]:
+        section = extract_section(page["html"], frag)
+        if word_count(section) >= 15:  # more than a bare heading
+            slug = re.sub(r"[^a-z0-9]+", "-", frag.lower()).strip("-")[:60] or "section"
+            path = TEXT_DIR / f"{key}__{slug}.md"
+            path.write_text(section)
+            return str(path.relative_to(ROOT)), True
+        return str((TEXT_DIR / f"{key}.md").relative_to(ROOT)), False
+    return str((TEXT_DIR / f"{key}.md").relative_to(ROOT)), True
+
+
+async def scrape_all(docs: pd.DataFrame, done_keys: set[str]) -> dict[str, dict]:
+    from playwright.async_api import async_playwright
+
+    urls = {}
+    for u in docs["url"]:
+        urls.setdefault(page_key(u), u.split("#")[0])
+    todo = {k: u for k, u in urls.items() if k not in done_keys}
+    pages: dict[str, dict] = {}
+    if not todo:
+        return pages
+
+    sem = asyncio.Semaphore(CONCURRENCY)
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch()
+        context = await browser.new_context(user_agent=USER_AGENT, locale="en-US",
+                                            viewport={"width": 1366, "height": 900})
+        bar = tqdm(total=len(todo), desc="Scraping pages")
+
+        async def one(key, url):
+            async with sem:
+                page = await scrape_page(context, url)
+            if page["method"] != "failed":
+                page["raw_path"], page["text_path"] = save_page(key, page)
+                page["sha256"] = hashlib.sha256(page["raw"]).hexdigest()
+            pages[key] = page
+            bar.update(1)
+
+        await asyncio.gather(*(one(k, u) for k, u in todo.items()))
+        bar.close()
+        await browser.close()
+    return pages
+
+
+def build_manifest(docs: pd.DataFrame, pages: dict[str, dict], previous: pd.DataFrame | None) -> pd.DataFrame:
+    """One manifest row per document. Pages not scraped this run keep their previous rows."""
+    prev = {}
+    if previous is not None and not previous.empty:
+        prev = {(r["company"], r["doc_type"], r["url"]): r for r in previous.to_dict("records")}
+    rows = []
+    for d in docs.to_dict("records"):
+        key = page_key(d["url"])
+        if key not in pages:
+            old = prev.get((d["company"], d["doc_type"], d["url"]))
+            if old:
+                rows.append(old)
+                continue
+        page = pages.get(key)
+        if page is None:
+            continue
+        row = {**d, "page_key": key, "method": page["method"], "http_status": page["status"],
+               "final_url": page["final_url"], "fetched_at_utc": page["fetched_at"],
+               "wayback_snapshot": page["wayback_snapshot"], "sha256_raw": page.get("sha256", ""),
+               "raw_path": page.get("raw_path", ""), "text_path": "", "section_found": "",
+               "words": 0, "error": page["error"]}
+        if page["method"] != "failed":
+            text_path, section_found = document_text(d["url"], d["doc_type"], key, page)
+            row["text_path"], row["section_found"] = text_path, section_found
+            row["words"] = word_count((ROOT / text_path).read_text())
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def main(refresh: bool = False, limit: list[str] | None = None) -> pd.DataFrame:
+    docs = documents(URLS_CSV)
+    if limit:
+        docs = docs[docs["company"].isin(limit)]
+    previous = pd.read_csv(MANIFEST_CSV, keep_default_na=False) if MANIFEST_CSV.exists() and not refresh else None
+    done_keys = set()
+    if previous is not None and not previous.empty:
+        ok = previous[(previous["method"] != "failed") & previous["text_path"].map(lambda p: bool(p) and (ROOT / p).exists())]
+        done_keys = set(ok["page_key"])
+    pages = asyncio.run(scrape_all(docs, done_keys))
+
+    manifest = build_manifest(docs, pages, previous)
+    if previous is not None and limit:
+        others = previous[~previous["company"].isin(limit)]
+        manifest = pd.concat([others, manifest], ignore_index=True)
+    manifest.to_csv(MANIFEST_CSV, index=False)
+
+    ok = manifest[manifest["method"] != "failed"]
+    print(f"\nSaved {len(manifest)} documents to {MANIFEST_CSV.relative_to(ROOT)}")
+    print(f"Scraped: {len(ok)}/{len(manifest)}  by method: {ok['method'].value_counts().to_dict()}")
+    print(f"Failed:  {(manifest['method'] == 'failed').sum()}")
+    states = manifest[manifest["doc_type"] == "state_notice"]
+    sect = states[states["url"].str.contains("#")]
+    if len(sect):
+        print(f"State notices that are a #section: {len(sect)}, section found: "
+              f"{(sect['section_found'].astype(str) == 'True').sum()}")
+    if len(ok):
+        print(f"Median words: policy {int(ok[ok.doc_type == 'policy'].words.median() or 0)}, "
+              f"state notice {int(ok[ok.doc_type == 'state_notice'].words.median() or 0)}")
+    return manifest
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--refresh", action="store_true", help="re-scrape pages already in the manifest")
+    parser.add_argument("--companies", nargs="+", help="only scrape these companies (for testing)")
+    args = parser.parse_args()
+    sys.exit(0 if main(refresh=args.refresh, limit=args.companies) is not None else 1)
