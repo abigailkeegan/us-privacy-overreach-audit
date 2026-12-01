@@ -3,7 +3,7 @@ Keurig Dr Pepper,Smart Kitchen,Tier 1a,,curated,none,https://www.keurigdrpepper.
 Nespresso,Smart Kitchen,Tier 1a,,curated,none,https://www.nespresso.com/us/en,Q301301,wikidata,200,https://www.nespresso.com/us/privacy-policy,https://www.nespresso.com/us/en/notice-at-collection,website_common_path,strong,False,,,
 Instant Brands,Smart Kitchen,Tier 1a,,curated,none,https://corporate.corellebrands.com/,Q85846170,wikidata_low_notability,200,https://www.instanthome.com/privacy-policy,,website,weak,True,,,
 Ninja / SharkNinja,Smart Kitchen,Tier 1a,sharkninja.com,curated,none,https://www.sharkninja.com/,,official_domain,200,https://www.sharkninja.com/privacy-policy.html,https://www.sharkninja.com/privacy-policy.html#california-rights,website,strong,False,,,
-Weber,Smart Kitchen,Tier 1a,,curated,none,https://amer.weber.com/en-us,Q2740047,wikidata,200,https://amer.weber.com/en-us/pages/privacy-commitment,https://amer.weber.com/en-us/pages/privacy-notice-for-california-residents,website,strong,False,,,
+Weber,Smart Kitchen,Tier 1a,,curated,none,https://amer.weber.com/en-us,Q2740047,wikidata,200,https://www.weber.com/US/en/privacy-policy/28460.html,,manual,strong,False,,,True
 Breville,Smart Kitchen,Tier 1a,,curated,none,https://www.breville.com/en-us,Q4962569,wikidata_low_notability,200,https://www.breville.com/us/en/legal/privacy-policy.html,,website,strong,True,,,
 Cuisinart,Smart Kitchen,Tier 1a,,curated,none,https://www.cuisinart.com/,,guessed,200,https://legal.conair.com/content/page/privacy-notice?referrer=www.cuisinart.com,https://legal.conair.com/privacy-notice.html?referrer=www.cuisinart.com#pp-ccpa,website,none,True,,,
 KitchenAid,Smart Kitchen,Tier 1a,,curated,none,http://www.kitchenaid.com/,Q1743850,wikidata,200,https://www.whirlpoolcorp.com/privacy-policy.html,,website,none,True,,,
@@ -173,7 +173,7 @@ Netgear,Home Networking,Tier 1b,,curated,none,https://www.netgear.com/,Q979690,w
 Linksys,Home Networking,Tier 1b,,curated,none,https://www.linksys.com/,Q3241626,wikidata,200,https://www.linksys.com/us/privacy-policy/,,manual,strong,False,,,True
 HP,Printers,Tier 1b,,curated,none,https://www.hp.com/us-en/home.html,Q80978,wikidata,200,https://www.hp.com/us-en/privacy/privacy.html,,manual,strong,False,,,True
 Epson,Printers,Tier 1b,,curated,none,https://epson.com/,Q124981803,wikidata_low_notability,200,https://epson.com/privacy-policy,,manual,strong,False,,,True
-Canon USA,Printers,Tier 1b,,curated,none,https://www.canonusa.com,,guessed,unreachable,https://usa.canon.com/internet/portal/us/home/about/legal/privacy-statement/?searchid=,,search,strong,False,True,75,True
+Canon USA,Printers,Tier 1b,,curated,none,https://www.canonusa.com,,guessed,unreachable,https://www.usa.canon.com/privacy-statement,,manual,strong,False,True,75,True
 Polestar,Automotive,Tier 1b,,curated,none,https://www.polestar.com/us/,Q4047174,wikidata,200,https://www.polestar.com/us/legal/privacy/privacy-policy/,,manual,strong,False,,,True
 Porsche Cars North America,Automotive,Tier 1b,,curated,none,https://www.porschecarsnorthamerica.com/,,guessed,200,https://www.porsche.com/usa/legal/privacy-policy/,https://www.porsche.com/usa/legal/california-privacy-policy/,search,strong,True,True,80,
 Walmart,Big-Box Retail,Tier 2,,curated,none,https://www.walmart.com/,,guessed,200,https://corporate.walmart.com/privacy-security/walmart-privacy-notice,https://corporate.walmart.com/privacy-security/california-privacy-rights#what-are-the-categories-of-personal-information-collected,website,strong,True,,,
@@ -291,7 +291,7 @@ DirecTV,Telecom & ISP,Tier 2,,curated,none,https://www.directv.com/,Q1056839,wik
 Spirit Airlines,Airlines,Tier 2,,curated,none,https://www.spirit.com/,Q1190598,wikidata,unreachable,https://content.spirit.com/Shared/en-us/Documents/Privacy_Policy.pdf,,manual,strong,False,True,85,True
 Frontier Airlines,Airlines,Tier 2,,curated,none,https://www.flyfrontier.com/,Q1139541,wikidata_weak_match,200,https://www.flyfrontier.com/legal/privacy-policy/,https://www.flyfrontier.com/legal/california-privacy-policy/,website,strong,True,,,
 Amtrak,Rail & Bus,Tier 2,,curated,none,https://www.amtrak.com/home,,guessed,200,https://www.amtrak.com/planning-booking/policies/privacy-policy,https://www.amtrak.com/planning-booking/policies/privacy-policy#section-13,website,strong,False,,,True
-Greyhound,Rail & Bus,Tier 2,,curated,none,https://arcade.now/lp1/play,Q50404285,wikidata,200,https://arcade.now/privacy,,website_common_path,strong,False,,,
+Greyhound,Rail & Bus,Tier 2,,curated,none,https://arcade.now/lp1/play,Q50404285,wikidata,200,https://www.greyhound.com/legal,https://www.greyhound.com/california-personnel-privacy-notice,manual,strong,False,,,True
 Avis,Car Rental,Tier 2,,curated,none,https://www.avis.com/en/home,,guessed,200,https://www.avis.com/en/legal-documents/privacy-notice,https://www.avis.com/en/legal-documents/privacy-notice#pyourcaliforniaprivacyrightsp,website,strong,False,,,True
 Best Western,Hotels,Tier 2,,curated,none,https://www.bestwestern.com/en-us,Q830334,wikidata,200,https://www.bestwestern.com/en-us/policy/privacy,,website,strong,False,,,
 Motel 6,Hotels,Tier 2,,curated,none,https://www.motel6.com/,Q2188884,wikidata,200,https://www.motel6.com/pages/policies/privacy-policy/,https://www.motel6.com/pages/policies/privacy-policy/#_Toc138158290,search,strong,False,True,80,True
@@ -319,7 +319,7 @@ Carter's,Apparel Retail,Tier 2,,curated,none,https://www.carters.com/,Q5047083,w
 The Children's Place,Apparel Retail,Tier 2,,curated,none,https://www.childrensplace.com/us/home,Q3520257,wikidata,200,https://www.childrensplace.com/us/help-center/policies/privacypolicy,,website,strong,False,,,True
 Skechers,Apparel & Footwear,Tier 2,,curated,none,https://www.skechers.com/,Q2945643,wikidata,200,https://customercare.skechers.com/HelpCenter/s/article/Privacy-Policy,https://customercare.skechers.com/HelpCenter/s/article/State-Privacy-Notice,website,strong,False,,,
 New Balance,Apparel & Footwear,Tier 2,,curated,none,https://www.newbalance.com/,Q742988,wikidata,200,https://www.newbalance.com/privacy-policy.html,,website,strong,False,,,
-Under Armour,Apparel & Footwear,Tier 2,,curated,none,https://www.underarmour.com/,Q2031485,wikidata,418,https://about.underarmour.com/en/privacy-policy.html,https://privacy.underarmour.com/s/article/Residents-of-the-United-States?language=en_US,search,strong,False,True,80,
+Under Armour,Apparel & Footwear,Tier 2,,curated,none,https://www.underarmour.com/,Q2031485,wikidata,418,https://privacy.underarmour.com/s/topic/0TO4V00000110aRWAQ/privacy-policy?language=en_US,,manual,strong,False,True,80,True
 Patagonia,Apparel Retail,Tier 2,,curated,none,https://www.patagonia.com/home/,Q1660552,wikidata,200,https://www.patagonia.com/privacy-notice.html,,manual,strong,False,,,True
 Levi's,Apparel Retail,Tier 2,,curated,none,https://www.levi.com/US/en_US/,Q127962,wikidata,200,https://www.levi.com/US/en_US/legal/privacy-policy,,search,strong,False,True,85,True
 Kay Jewelers,Specialty Retail,Tier 2,,curated,none,https://www.kay.com/,Q62029290,wikidata_low_notability,200,https://www.kay.com/privacy-policy,,website_common_path,strong,True,,,
@@ -357,7 +357,7 @@ Life Time,Gyms,Tier 2,lifetime.life,curated,none,https://www.lifetime.life/,Q654
 Gold's Gym,Gyms,Tier 2,,curated,none,https://www.goldsgym.com/,Q1536234,wikidata,200,https://www.goldsgym.com/privacy-notice/,https://www.goldsgym.com/us-state-privacy-notice/,website,strong,False,,,
 Club Pilates,Gyms,Tier 2,,curated,none,https://www.clubpilates.com/,Q109328844,wikidata_low_notability,200,https://www.clubpilates.com/privacy-policy,https://www.clubpilates.com/privacy-policy#california-notice,website,strong,True,,,
 Jackson Hewitt,Tax Services,Tier 2,,curated,partial,https://www.jacksonhewitt.com/,Q6117132,wikidata_low_notability,200,https://www.jacksonhewitt.com/legal/privacy-policy/,,website,strong,True,,,
-Terminix,Home Services,Tier 2,,curated,none,https://www.terminix.com/,Q7702831,wikidata,200,https://www.rentokil-initial.com/site-services/cookie-and-privacy-policy/privacy-policy.aspx,https://www.rentokil-initial.com/site-services/cookie-and-privacy-policy/privacy-policy/us_state_privacy_rights.aspx,website,none,True,,,
+Terminix,Home Services,Tier 2,,curated,none,https://www.terminix.com/,Q7702831,wikidata,200,https://www.terminix.com/privacy/,https://www.rentokil-initial.com/site-services/cookie-and-privacy-policy/privacy-policy/us_state_privacy_rights.aspx,manual,strong,False,,,True
 Orkin,Home Services,Tier 2,,curated,none,https://www.orkin.com/,Q7102943,wikidata,200,https://www.orkin.com/privacy-policy,https://www.orkin.com/privacy-policy#california-notice-at-collection,website,strong,False,,,
 PODS,Moving & Storage,Tier 2,,curated,none,https://www.pods.com/,Q7119908,wikidata_low_notability,200,https://www.pods.com/privacy-policy,,website,strong,True,,,
 Extra Space Storage,Moving & Storage,Tier 2,,curated,none,https://www.extraspace.com/,Q5422162,wikidata_weak_match,200,https://www.extraspace.com/help/privacy/,,website,strong,False,,,True
@@ -421,7 +421,7 @@ Coinbase,Crypto & Fintech,Tier 3,,curated,partial,https://www.coinbase.com,Q1697
 Chime,Fintech,Tier 3,chime.com,curated,partial,http://chime.com/,Q85752013,wikidata,403,https://www.chime.com/policies/chime/privacy-policy/,,manual,strong,False,True,65,True
 SoFi,Fintech,Tier 3,,curated,partial,https://www.sofi.com/,Q17020720,wikidata,200,https://www.sofi.com/online-privacy-policy/,https://www.sofi.com/online-privacy-policy/#ca21,website,strong,False,,,
 Credit Karma,Fintech,Tier 3,,curated,partial,https://www.creditkarma.com/,Q5183722,wikidata,200,https://www.creditkarma.com/about/privacy,,website,strong,False,,,True
-TurboTax (Intuit),Fintech,Tier 3,,curated,partial,https://turbotax.intuit.com/,Q14477864,wikidata,200,https://www.intuit.com/privacy/,,website,strong,False,,,
+TurboTax (Intuit),Fintech,Tier 3,,curated,partial,https://turbotax.intuit.com/,Q14477864,wikidata,200,https://www.intuit.com/privacy/statement/,https://digitalasset.intuit.com/render/content/dam/intuit/ic/en_us/content/update-to-intuit-ccpa-right-to-know-disclosures-sept-2024.pdf,manual,strong,False,,,True
 Klarna,Buy Now Pay Later,Tier 3,,curated,partial,https://www.klarna.com/us/?grs=%2F&grr=empty,Q1165072,wikidata,200,https://www.klarna.com/us/privacy/,https://www.klarna.com/us/your-california-privacy-choices/,website_common_path,strong,False,,,
 Afterpay,Buy Now Pay Later,Tier 3,,curated,partial,https://www.afterpay.com/en-US,,guessed,200,https://www.afterpay.com/en-US/privacy-policy,,website_common_path,strong,False,,,True
 Affirm,Buy Now Pay Later,Tier 3,,curated,partial,https://www.affirm.com/,Q65085822,wikidata,200,https://www.affirm.com/privacy,,website,strong,False,,,
