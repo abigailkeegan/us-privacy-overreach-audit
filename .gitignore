@@ -9,3 +9,6 @@ venv/
 # Raw scraped HTML can be large; regenerate with the pipeline
 data/raw/
 .pytest_cache/
+
+# Office lock files
+.~lock.*#
