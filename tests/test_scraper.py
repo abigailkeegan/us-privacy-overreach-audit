@@ -218,3 +218,27 @@ def test_limited_refresh_keeps_other_companies(tmp_path, monkeypatch):
     scraper.main()
     scraper.main(refresh=True, limit=["Globex"])   # regression: used to wipe Acme and Initech
     assert sorted(pd.read_csv(tmp_path / "manifest.csv").company) == ["Acme", "Globex", "Initech"]
+
+
+def test_render_that_never_finishes_times_out(monkeypatch):
+    # Regression: a page script spinning at 100% CPU froze the full run for hours.
+    import asyncio
+
+    class HungPage:
+        closed = False
+
+        async def goto(self, *a, **k):
+            await asyncio.sleep(3600)
+
+        async def close(self):
+            HungPage.closed = True
+
+    class Ctx:
+        async def new_page(self):
+            return HungPage()
+
+    monkeypatch.setattr(scraper, "allowed", lambda url: True)
+    monkeypatch.setattr(scraper, "RENDER_HARD_LIMIT_S", 0.1)
+    res = asyncio.run(scraper.fetch_rendered(Ctx(), "https://slow.example.com/privacy"))
+    assert res["status"] == "error: render_hard_timeout" and res["content"] == b""
+    assert HungPage.closed

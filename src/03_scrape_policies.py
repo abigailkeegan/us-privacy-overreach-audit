@@ -51,6 +51,8 @@ CONCURRENCY = 4
 CHECKPOINT_EVERY = 25    # pages between manifest saves
 MIN_WORDS = 150            # less than this is a stub, an error page, or a cookie wall
 RENDER_TIMEOUT_MS = 45000
+RENDER_HARD_LIMIT_S = 120  # whole render, incl. page scripts that never finish (a hung tab froze a full run)
+PAGE_HARD_LIMIT_S = 600    # every method for one page together
 TIMEOUT = 30
 
 # Open everything collapsible without following links away from the page.
@@ -276,10 +278,22 @@ def fetch_direct_unchecked(url: str) -> dict:
 
 
 async def fetch_rendered(context, url: str) -> dict:
-    """Render in headless Chromium with collapsible sections opened."""
+    """Render in headless Chromium with collapsible sections opened, never longer than RENDER_HARD_LIMIT_S."""
     if not await asyncio.to_thread(allowed, url):
         return {"final_url": url, "status": "robots_disallowed", "content": b"", "is_pdf": False}
     page = await context.new_page()
+    try:
+        return await asyncio.wait_for(_render(page, url), RENDER_HARD_LIMIT_S)
+    except asyncio.TimeoutError:
+        return {"final_url": url, "status": "error: render_hard_timeout", "content": b"", "is_pdf": False}
+    finally:
+        try:
+            await asyncio.wait_for(page.close(), 15)
+        except Exception:
+            pass
+
+
+async def _render(page, url: str) -> dict:
     try:
         resp = await page.goto(url.split("#")[0], wait_until="domcontentloaded", timeout=RENDER_TIMEOUT_MS)
         status = str(resp.status) if resp else "no_response"
@@ -297,8 +311,6 @@ async def fetch_rendered(context, url: str) -> dict:
         return {"final_url": page.url, "status": status, "content": html.encode() if ok else b"", "is_pdf": False}
     except Exception as e:
         return {"final_url": url, "status": f"error: {type(e).__name__}", "content": b"", "is_pdf": False}
-    finally:
-        await page.close()
 
 
 def usable_html(result: dict, url: str) -> str:
@@ -434,7 +446,12 @@ async def scrape_all(docs: pd.DataFrame, done_keys: set[str], on_checkpoint=None
 
         async def one(key, url):
             async with sem:
-                page = await scrape_page(context, url)
+                try:
+                    page = await asyncio.wait_for(scrape_page(context, url), PAGE_HARD_LIMIT_S)
+                except asyncio.TimeoutError:
+                    page = {"method": "failed", "status": "", "final_url": url, "raw": b"", "raw_ext": "",
+                            "html": "", "text": "", "fetched_at": now_utc(), "wayback_snapshot": "",
+                            "error": "page_hard_timeout"}
             if page["method"] != "failed":
                 page["raw_path"], page["text_path"] = save_page(key, page)
                 page["sha256"] = hashlib.sha256(page["raw"]).hexdigest()
