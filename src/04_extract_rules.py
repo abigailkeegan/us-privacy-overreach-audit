@@ -64,6 +64,8 @@ CATEGORY_PATTERNS = {
     "Neural data": r"neural data",
 }
 CATEGORIES = list(CATEGORY_PATTERNS)
+# sold_or_shared: Y when either is Y, or a combined "Sold or Shared" table column lists the category.
+STATES = ("collected", "disclosed_business_purpose", "shared", "sold", "sold_or_shared")
 SENSITIVE = set(CATEGORIES[11:])
 _CAT_RE = {c: re.compile(p, re.IGNORECASE) for c, p in CATEGORY_PATTERNS.items()}
 
@@ -75,7 +77,11 @@ SELL_AFFIRM = re.compile(r"\bwe\b[^.;]{0,40}?\b(sell|sold)\b|\b(is|are|was|were|
 # Rights and opt-out language mentions sales and sharing without stating them; so do questions and
 # pointers to other sections.
 RIGHTS_TALK = re.compile(r"opt[- ]?out|right to (opt|limit|request|know|delete)|do not sell (or share )?my|your (privacy )?choices"
-                         r"|\bplease (see|view|refer)|\b(see|view) (appendix|section|the table)", re.I)
+                         r"|\bplease (see|view|refer)|\b(see|view) (appendix|section|the table)"
+                         # Right-to-know enumerations and conditionals describe what a request returns, not a
+                         # practice: "the purposes for which we collected or sold...", "If we have sold ... we will explain".
+                         r"|\bfor which (we|the business)\b[^.;]{0,30}\b(sold|shared)\b|\b(if|whether) (we|the business)\b[^.;]{0,40}\b(sold|sell|shared|share)\b"
+                         r"|\bcategories of\b[^.;]{0,60}\b(that|to whom|which)\b[^.;]{0,20}\b(we|the business)\b[^.;]{0,20}\b(sold|shared)\b", re.I)
 SHARE_ADS = re.compile(r"\bshar(e|ed|es|ing)\b.{0,80}\b(cross[- ]context|behavio(u)?ral|targeted|interest[- ]based) advertising"
                        r"|\b(cross[- ]context|targeted|behavio(u)?ral) advertising\b.{0,80}\bshar(e|ed|es|ing)\b", re.I)
 SERVICE_PROVIDERS = re.compile(r"\b(service providers?|contractors?|processors?|vendors?)\b", re.I)
@@ -148,10 +154,20 @@ def column_kind(header: str) -> set[str]:
 
 # --- extraction -----------------------------------------------------------------------------
 
+def finish_sold_or_shared(cats: dict) -> None:
+    """sold_or_shared is Y whenever sold or shared is Y (a combined column sets it directly)."""
+    for c in cats.values():
+        if c["sold_or_shared"][0] != "Y":
+            for state in ("sold", "shared"):
+                if c[state][0] == "Y":
+                    c["sold_or_shared"] = c[state]
+                    break
+
+
 def extract_company(text: str) -> tuple[dict, dict]:
     """Returns (categories, flags): categories[cat][field] = (value, evidence),
     flags[flag] = (value, evidence)."""
-    states = ("collected", "disclosed_business_purpose", "shared", "sold")
+    states = STATES
     cats = {c: {s: ("N", "") for s in states} | {"purposes": set(), "purpose_evidence": ""} for c in CATEGORIES}
     blanket = {s: "" for s in ("sold", "shared", "disclosed_business_purpose")}
     header: list[str] = []
@@ -159,6 +175,10 @@ def extract_company(text: str) -> tuple[dict, dict]:
     def mark(cat, state, evidence):
         if cats[cat][state][0] != "Y":
             cats[cat][state] = ("Y", evidence[:300])
+
+    def mark_unclear(cat, state, evidence):
+        if cats[cat][state][0] == "N":
+            cats[cat][state] = ("unclear", evidence[:300])
 
     for line in lines(text):
         in_cats = [c for c in CATEGORIES if _CAT_RE[c].search(line)]
@@ -174,7 +194,16 @@ def extract_company(text: str) -> tuple[dict, dict]:
                     mark(cat, "collected", line)                 # listed in a disclosure table
                 for i, cell in enumerate(cells):
                     if i < len(header) and cell and not NO_VALUE.match(cell):
-                        for state in column_kind(header[i]) - {"collected"}:
+                        kinds = column_kind(header[i]) - {"collected"}
+                        if {"sold", "shared"} <= kinds:
+                            # A combined "Sold or Shared" column proves one of the two, not which:
+                            # sold and shared each stay unclear unless another column or sentence says.
+                            kinds -= {"sold", "shared"}
+                            for cat in in_cats:
+                                mark(cat, "sold_or_shared", line)
+                                mark_unclear(cat, "sold", line)
+                                mark_unclear(cat, "shared", line)
+                        for state in kinds:
                             for cat in in_cats:
                                 mark(cat, state, line)
             continue
@@ -216,7 +245,7 @@ def extract_company(text: str) -> tuple[dict, dict]:
     # Data that's sold, shared or disclosed was necessarily collected.
     for cat in CATEGORIES:
         if cats[cat]["collected"][0] != "Y":
-            for state in ("sold", "shared", "disclosed_business_purpose"):
+            for state in ("sold", "shared", "sold_or_shared", "disclosed_business_purpose"):
                 if cats[cat][state][0] == "Y":
                     mark(cat, "collected", cats[cat][state][1])
                     break
@@ -227,6 +256,7 @@ def extract_company(text: str) -> tuple[dict, dict]:
                 if cats[cat]["collected"][0] == "Y":
                     mark(cat, state, "[blanket] " + evidence)
 
+    finish_sold_or_shared(cats)
     flags = {}
     for flag, pattern in _FLAG_RE.items():
         hit = next((l for l in lines(text) if pattern.search(l) and not negated(l, pattern)), "")
@@ -262,7 +292,7 @@ def run(manifest: pd.DataFrame, companies: list[str] | None = None) -> tuple[pd.
         for cat in CATEGORIES:
             c = cats[cat]
             row = {"company": company, "kind": "sensitive" if cat in SENSITIVE else "personal", "category": cat}
-            for state in ("collected", "disclosed_business_purpose", "shared", "sold"):
+            for state in STATES:
                 row[state], row[f"{state}_evidence"] = c[state]
             for b in ("deliver", "improve", "monetize"):
                 row[f"purpose_{b}"] = "Y" if b in c["purposes"] else "N"

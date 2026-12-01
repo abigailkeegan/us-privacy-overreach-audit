@@ -22,7 +22,9 @@ TABLE = """
 def test_disclosure_table_read_by_column():
     cats, _ = rules.extract_company(TABLE)
     assert cats["Identifiers"]["collected"][0] == "Y"
-    assert cats["Identifiers"]["sold"][0] == "Y" and cats["Identifiers"]["shared"][0] == "Y"
+    # A combined "Sold or Shared" column proves one of the two, not which.
+    assert cats["Identifiers"]["sold_or_shared"][0] == "Y"
+    assert cats["Identifiers"]["sold"][0] == "unclear" and cats["Identifiers"]["shared"][0] == "unclear"
     assert cats["Biometric information"]["disclosed_business_purpose"][0] == "Y"
     assert cats["Biometric information"]["sold"][0] == "N"
     assert cats["Precise geolocation"]["collected"][0] == "Y"
@@ -106,3 +108,35 @@ def test_headings_and_assets_sold_are_not_sales():
             "If a brand or some or all of its business assets are sold to another company, your personal data will transfer.")
     cats, _ = rules.extract_company(text)
     assert cats["Identifiers"]["sold"][0] == "N"
+
+
+def test_separate_sold_and_shared_columns_stay_specific():
+    table = ("| Category | Sold to | Shared for targeted advertising with |\n|---|---|---|\n"
+             "| Identifiers | Data brokers | None |\n| Geolocation | No | Ad networks |")
+    cats, _ = rules.extract_company(table)
+    assert cats["Identifiers"]["sold"][0] == "Y" and cats["Identifiers"]["shared"][0] == "N"
+    assert cats["Geolocation"]["shared"][0] == "Y" and cats["Geolocation"]["sold"][0] == "N"
+    assert cats["Identifiers"]["sold_or_shared"][0] == "Y" and cats["Geolocation"]["sold_or_shared"][0] == "Y"
+
+
+def test_combined_column_resolved_by_explicit_sentence():
+    text = ("| Category | Sold or Shared |\n|---|---|\n| Identifiers | Advertising partners |\n"
+            "We sell identifiers such as your email address to data brokers.")
+    cats, _ = rules.extract_company(text)
+    assert cats["Identifiers"]["sold"][0] == "Y" and cats["Identifiers"]["shared"][0] == "unclear"
+
+
+def test_right_to_know_lists_and_conditionals_are_not_sales():
+    text = ("We collect your email address and browsing history.\n"
+            "- the business or commercial purposes for which we collected or sold the personal information;\n"
+            "If we have sold or shared your Personal Information, we will explain the categories of recipients.\n"
+            "- The categories of your Personal Information that we have sold or shared\n"
+            "- the categories of third parties to whom we sold or shared the personal information\n")
+    cats, _ = rules.extract_company(text)
+    assert cats["Identifiers"]["sold"][0] == "N" and cats["Identifiers"]["shared"][0] == "N"
+
+
+def test_may_be_considered_a_sale_still_counts():
+    cats, _ = rules.extract_company("We collect your email address. "
+                                    "As such, some data shared with dealers may be considered a Sale of Personal Data under some state laws.")
+    assert cats["Identifiers"]["sold"][0] == "Y"

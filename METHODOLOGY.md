@@ -209,6 +209,7 @@ The guiding rule: **extract what the company wrote; don't judge what it needs.**
 | `disclosed_business_purpose` | Disclosed to service providers or contractors. |
 | `shared` | "Shared" in the CCPA sense: for cross-context behavioral advertising. |
 | `sold` | "Sold" in the CCPA sense: for money or other valuable consideration. |
+| `sold_or_shared` | Either of the two. Many California tables use one combined "Sold or Shared" column, which proves one of the two but not which: there `sold` and `shared` are each recorded as `unclear` and `sold_or_shared` as Y, unless another column or an explicit sentence settles it. Headlines about "sold or shared" use this field. |
 | `purposes` | The list of purposes the policy gives for this category, as written, then classified (below). |
 
 These replace the earlier 0–3 scale. The states are kept separate instead of being added together, so "sold your email" never cancels out "collected your biometrics".

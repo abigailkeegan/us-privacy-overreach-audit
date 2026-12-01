@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LABELS_XLSX = ROOT / "data" / "validation_labels.xlsx"
 DISAGREEMENTS_CSV = ROOT / "data" / "validation_disagreements.csv"
 
-STATES = ["collected", "disclosed_business_purpose", "shared", "sold"]
+STATES = ["collected", "disclosed_business_purpose", "shared", "sold", "sold_or_shared"]
 BUCKETS = ["purpose_deliver", "purpose_improve", "purpose_monetize"]
 FLAGS = ["session_replay", "data_broker_enrichment", "ai_training", "device_sensors", "rights_all_us", "honors_gpc", "arbitration"]
 
@@ -39,8 +39,12 @@ def load_labels(path: Path | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     categories = pd.read_excel(path, sheet_name="Categories")
     done = companies[companies["done"].map(yn) == "Y"]
     categories = categories[categories["company"].isin(done["company"])].copy()
-    for col in STATES + BUCKETS:
+    for col in [c for c in STATES + BUCKETS if c in categories]:
         categories[col] = categories[col].map(yn)
+    # Labelers answer sold and shared; sold_or_shared follows from them.
+    categories["sold_or_shared"] = [
+        "Y" if "Y" in (a, b) else "N" if (a, b) == ("N", "N") else ""
+        for a, b in zip(categories["sold"], categories["shared"])]
     # Blanket purposes apply to every category the labeler marked collected.
     blanket = done[done["purpose_linkage"].astype(str).str.strip() == "blanket"].set_index("company")
     for bucket in BUCKETS:
@@ -54,14 +58,19 @@ def load_labels(path: Path | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def prf(pairs: pd.DataFrame, truth: str, pred: str) -> dict:
+    """Precision/recall/F1 on labeled cells. An extractor's "unclear" counts as not found (so a
+    labeled Y it marked unclear is a miss) and is reported separately in `extracted_unclear`."""
+    if pred not in pairs:
+        return {"n": 0, "labeled_yes": 0, "extracted_unclear": 0, "precision": float("nan"), "recall": float("nan"), "f1": float("nan")}
     p = pairs[(pairs[truth] != "") & (pairs[pred] != "")]
     tp = ((p[truth] == "Y") & (p[pred] == "Y")).sum()
     fp = ((p[truth] == "N") & (p[pred] == "Y")).sum()
-    fn = ((p[truth] == "Y") & (p[pred] == "N")).sum()
+    fn = ((p[truth] == "Y") & (p[pred] != "Y")).sum()
     precision = tp / (tp + fp) if tp + fp else float("nan")
     recall = tp / (tp + fn) if tp + fn else float("nan")
     f1 = 2 * precision * recall / (precision + recall) if precision + recall else float("nan")
-    return {"n": len(p), "labeled_yes": int((p[truth] == "Y").sum()), "precision": precision, "recall": recall, "f1": f1}
+    return {"n": len(p), "labeled_yes": int((p[truth] == "Y").sum()), "extracted_unclear": int((p[pred] == "unclear").sum()),
+            "precision": precision, "recall": recall, "f1": f1}
 
 
 def evaluate(label_companies: pd.DataFrame, label_categories: pd.DataFrame,
@@ -69,7 +78,11 @@ def evaluate(label_companies: pd.DataFrame, label_categories: pd.DataFrame,
     cats = label_categories.merge(pred_categories, on=["company", "category"], suffixes=("_true", "_pred"))
     rows, disagreements = [], []
     for field in STATES + BUCKETS:
+        if f"{field}_true" not in cats or f"{field}_pred" not in cats:
+            continue                     # an older extractor output without this field
         rows.append({"field": field, **prf(cats, f"{field}_true", f"{field}_pred")})
+        if f"{field}_pred" not in cats:
+            continue
         evidence = f"{field}_evidence" if f"{field}_evidence" in cats else "purpose_evidence"
         bad = cats[(cats[f"{field}_true"] != "") & (cats[f"{field}_true"] != cats[f"{field}_pred"])]
         for r in bad.to_dict("records"):
@@ -93,7 +106,8 @@ def headline_counts(label_categories: pd.DataFrame, pred_categories: pd.DataFram
         g = df.groupby("company")
         return pd.DataFrame({
             "collected": g["collected"].apply(lambda x: (x == "Y").sum()),
-            "sold_or_shared": g.apply(lambda d: ((d["sold"] == "Y") | (d["shared"] == "Y")).sum(), include_groups=False),
+            "sold_or_shared": g.apply(lambda d: ((d["sold_or_shared"] == "Y") if "sold_or_shared" in d
+                                                  else (d["sold"] == "Y") | (d["shared"] == "Y")).sum(), include_groups=False),
             "monetized": g["purpose_monetize"].apply(lambda x: (x == "Y").sum()),
         })
     t = counts(label_categories)

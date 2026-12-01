@@ -134,3 +134,11 @@ def test_models_keep_separate_outputs_and_haiku_has_no_fallback(tmp_path, monkey
     assert (tmp_path / "extracted_llm_categories.csv").exists() and (tmp_path / "extracted_llm_haiku_categories.csv").exists()
     assert (tmp_path / "raw" / "claude-opus-5-5" / "acme.json").exists()
     assert (tmp_path / "raw" / "claude-haiku-5-5" / "acme.json").exists()
+
+
+def test_sold_or_shared_derived(tmp_path, monkeypatch):
+    _env(tmp_path, monkeypatch)
+    llm.run(["Acme"], "claude-opus-5-5", "high", refresh=False, client=FakeClient())
+    cats = pd.read_csv(tmp_path / "cats.csv", keep_default_na=False).set_index("category")
+    assert cats.loc["Internet / network activity", "sold_or_shared"] == "Y"     # shared = Y
+    assert cats.loc["Identifiers", "sold_or_shared"] == "N"

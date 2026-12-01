@@ -83,7 +83,7 @@ def test_tables_and_purposes_and_flags():
             "We collect your precise location to provide our services and to show you advertising. "
             "We honor Global Privacy Control signals from your browser.")
     cats, flags = run(text)
-    assert cats["Identifiers"]["sold"][0] == "Y"
+    assert cats["Identifiers"]["sold_or_shared"][0] == "Y" and cats["Identifiers"]["sold"][0] == "unclear"
     assert cats["Precise geolocation"]["purposes"] >= {"deliver", "monetize"}
     assert flags["honors_gpc"][0] == "Y" and flags["session_replay"][0] == "N"
 
@@ -113,3 +113,13 @@ def test_blanket_purposes_from_use_section_and_sentence():
     assert cats["Identifiers"]["purposes"] >= {"deliver", "monetize"}
     found, _ = nlpx.blanket_purposes("We use your personal information to analyze trends and improve our services.", NLP)
     assert "improve" in found
+
+
+def test_combined_column_is_unclear_until_a_sentence_says():
+    text = ("| Category | Sold or Shared |\n|---|---|\n| Identifiers | Advertising partners |\n"
+            "| Geolocation | Advertising partners |\n"
+            "We sell email addresses to data brokers for marketing.")
+    cats, _ = run(text)
+    assert cats["Identifiers"]["sold"][0] == "Y"                        # the sentence resolves it
+    assert cats["Geolocation"]["sold"][0] == "unclear" and cats["Geolocation"]["shared"][0] == "unclear"
+    assert cats["Geolocation"]["sold_or_shared"][0] == "Y"

@@ -226,7 +226,7 @@ def categories_in(sentence: str) -> list[str]:
 
 def extract_company(text: str, models: Models) -> tuple[dict, dict]:
     """Returns (cats, flags) in the same shape as rules.extract_company."""
-    states = ("collected", "disclosed_business_purpose", "shared", "sold")
+    states = rules.STATES
     cats = {c: {s: ("N", "") for s in states} | {"purposes": set(), "purpose_evidence": ""} for c in CATEGORIES}
 
     def mark(cat, state, evidence):
@@ -239,8 +239,8 @@ def extract_company(text: str, models: Models) -> tuple[dict, dict]:
         tcats, _ = rules.extract_company(table_text)
         for cat in CATEGORIES:
             for s in states:
-                if tcats[cat][s][0] == "Y":
-                    mark(cat, s, tcats[cat][s][1])
+                if tcats[cat][s][0] in ("Y", "unclear"):   # unclear: a combined "Sold or Shared" column
+                    cats[cat][s] = tcats[cat][s]
 
     prose = [l for l in rules.lines(text) if not l.startswith("|") and 5 <= len(l.split()) <= 120]
     if not prose:
@@ -298,10 +298,11 @@ def extract_company(text: str, models: Models) -> tuple[dict, dict]:
     # Sold, shared or disclosed data was collected.
     for cat in CATEGORIES:
         if cats[cat]["collected"][0] != "Y":
-            for s in ("sold", "shared", "disclosed_business_purpose"):
+            for s in ("sold", "shared", "sold_or_shared", "disclosed_business_purpose"):
                 if cats[cat][s][0] == "Y":
                     mark(cat, "collected", cats[cat][s][1])
                     break
+    rules.finish_sold_or_shared(cats)
 
     # 8. Flags: keyword candidates, confirmed by the inference model.
     flags = {}
@@ -330,7 +331,7 @@ def run(companies: list[str] | None, models: Models | None = None) -> tuple[pd.D
         for cat in CATEGORIES:
             c = cats[cat]
             row = {"company": company, "kind": "sensitive" if cat in SENSITIVE else "personal", "category": cat}
-            for s in ("collected", "disclosed_business_purpose", "shared", "sold"):
+            for s in rules.STATES:
                 row[s], row[f"{s}_evidence"] = c[s]
             for b in ("deliver", "improve", "monetize"):
                 row[f"purpose_{b}"] = "Y" if b in c["purposes"] and row["collected"] == "Y" else "N"

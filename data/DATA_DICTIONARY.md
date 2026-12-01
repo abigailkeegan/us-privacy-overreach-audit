@@ -154,3 +154,5 @@ Candidate rows for `purpose_map.csv`, awaiting a decision. Same columns as the m
 ## `extracted_nlp_*.csv` (not in git)
 
 Output of `src/04_extract_nlp.py` (no LLM): same columns as the rule-based extractor's, plus `embed_model` and `nli_model` (name@revision) on the companies table. Score with `python src/evaluate_extraction.py --prefix extracted_nlp`.
+
+**`sold_or_shared`** (all extractors' category tables): Y when `sold` or `shared` is Y, or when a combined "Sold or Shared" table column lists the category; in that last case `sold` and `shared` are `unclear`. The scorer counts an extractor's `unclear` as not found and reports how many it gave (`extracted_unclear`).

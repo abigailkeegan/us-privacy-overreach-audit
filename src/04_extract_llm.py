@@ -254,6 +254,11 @@ def to_rows(record: dict, text: str, tier: str) -> tuple[list[dict], dict, list[
                     row[f"{s}_evidence"] = "[QUOTE NOT FOUND IN TEXT] " + c[f"evidence_{s}"]
         if c["collected"] == "Y" or any(c[s] == "Y" for s in STATES[1:]):
             row["collected"] = "Y"                         # sold/shared/disclosed data was collected
+        # sold_or_shared (same field as the other extractors): Y if either is Y; unclear if neither
+        # is Y but one is unclear (e.g. a combined "Sold or Shared" table column); else N.
+        either = (c["sold"], c["shared"])
+        row["sold_or_shared"] = "Y" if "Y" in either else "unclear" if "unclear" in either else "N"
+        row["sold_or_shared_evidence"] = c["evidence_sold"] or c["evidence_shared"]
         found, um = buckets(c["purposes"])
         if out["purpose_linkage"] == "blanket" and row["collected"] == "Y":
             found |= blanket
