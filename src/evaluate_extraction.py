@@ -41,10 +41,12 @@ def load_labels(path: Path | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     categories = categories[categories["company"].isin(done["company"])].copy()
     for col in [c for c in STATES + BUCKETS if c in categories]:
         categories[col] = categories[col].map(yn)
-    # Labelers answer sold and shared; sold_or_shared follows from them.
+    # sold_or_shared: the labeler's own answer when given (combined "Sold or Shared" columns),
+    # otherwise it follows from sold and shared.
+    given = categories["sold_or_shared"].map(yn) if "sold_or_shared" in categories else [""] * len(categories)
     categories["sold_or_shared"] = [
-        "Y" if "Y" in (a, b) else "N" if (a, b) == ("N", "N") else ""
-        for a, b in zip(categories["sold"], categories["shared"])]
+        g or ("Y" if "Y" in (a, b) else "N" if (a, b) == ("N", "N") else "")
+        for g, a, b in zip(given, categories["sold"], categories["shared"])]
     # Blanket purposes apply to every category the labeler marked collected.
     blanket = done[done["purpose_linkage"].astype(str).str.strip() == "blanket"].set_index("company")
     for bucket in BUCKETS:

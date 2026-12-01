@@ -80,6 +80,9 @@ GUIDE = [
                "Includes ad cookies and pixels described as sharing. 'We do not share for targeted advertising' = N."),
     ("sold", "Y if the policy says the category is sold, or 'sold' in the CCPA sense (including to ad partners for value). "
              "'We do not sell' = N. Silence = N."),
+    ("sold_or_shared", "Y if the category is sold or shared (either). Use it when a table has one combined \"Sold or Shared\" "
+                       "column: then mark sold and shared 'unclear' (unless the policy says which elsewhere) and sold_or_shared Y. "
+                       "You can leave it blank when sold or shared is already Y or both are N; it's filled in from them."),
     ("Blanket statements", "If a statement covers all personal information ('we may sell or share your personal information'), apply it to "
                            "every category marked collected, and note 'blanket' in the notes."),
     ("Purpose buckets", "deliver: needed to provide what the customer asked for (orders, accounts, support, security, legal). "
@@ -145,23 +148,23 @@ def build(sample: pd.DataFrame, out: Path) -> None:
 
     cat = wb.create_sheet("Categories")
     cat_cols = ["label_order", "company", "kind", "category", "collected", "disclosed_business_purpose", "shared", "sold",
-                "purpose_deliver", "purpose_improve", "purpose_monetize", "evidence_quote", "notes"]
+                "sold_or_shared", "purpose_deliver", "purpose_improve", "purpose_monetize", "evidence_quote", "notes"]
     cat.append(cat_cols)
     for r in sample.to_dict("records"):
         for kind, name, _ in CATEGORIES:
-            cat.append([r["label_order"], r["company"], "sensitive" if kind == "SPI" else "personal", name] + [""] * 9)
+            cat.append([r["label_order"], r["company"], "sensitive" if kind == "SPI" else "personal", name] + [""] * 10)
     m = len(sample) * len(CATEGORIES) + 1
     dv = DataValidation(type="list", formula1=YN, allow_blank=True)
     cat.add_data_validation(dv)
-    for col in "EFGH":
+    for col in "EFGHI":
         dv.add(f"{col}2:{col}{m}")
     dv2 = DataValidation(type="list", formula1=YN_BLANK, allow_blank=True)
     cat.add_data_validation(dv2)
-    for col in "IJK":
+    for col in "JKL":
         dv2.add(f"{col}2:{col}{m}")
 
     for ws, widths in ((comp, {"C": 26, "E": 40, "F": 34, "G": 34, "T": 40}),
-                       (cat, {"B": 26, "D": 30, "F": 14, "L": 60, "M": 30})):
+                       (cat, {"B": 26, "D": 30, "F": 14, "M": 60, "N": 30})):
         for cell in ws[1]:
             cell.font, cell.fill, cell.alignment = bold, head_fill, Alignment(wrap_text=True, vertical="top")
         for col, w in widths.items():

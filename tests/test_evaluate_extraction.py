@@ -79,3 +79,14 @@ def test_unclear_prediction_counts_as_missed_and_sold_or_shared_scored(tmp_path)
     s = scores.set_index("field")
     assert s.loc["shared", "recall"] == 0.0 and s.loc["shared", "extracted_unclear"] == 1   # unclear = missed
     assert s.loc["sold_or_shared", "recall"] == 1.0
+
+
+def test_labeler_sold_or_shared_answer_is_used(tmp_path):
+    companies, cats = _labels()
+    cats.loc[0, ["sold", "shared", "sold_or_shared"]] = ["unclear", "unclear", "Y"]   # combined column
+    path = tmp_path / "labels.xlsx"
+    with pd.ExcelWriter(path) as w:
+        companies.to_excel(w, sheet_name="Companies", index=False)
+        cats.to_excel(w, sheet_name="Categories", index=False)
+    _, lcat = ev.load_labels(path)
+    assert lcat.set_index("category").loc["Identifiers", "sold_or_shared"] == "Y"

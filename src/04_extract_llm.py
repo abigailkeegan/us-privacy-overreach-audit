@@ -64,7 +64,7 @@ TRI = {"type": "string", "enum": ["Y", "N", "unclear"]}
 def system_prompt() -> str:
     rules = "\n".join(f"- {topic}: {rule}" for topic, rule in GUIDE
                       if topic not in ("Purpose", "Which rows", "Where to read", "Time", "evidence_quote", "Purpose buckets",
-                                       "Blanket purposes"))
+                                       "Blanket purposes", "sold_or_shared"))
     cats = "\n".join(f"- {name} ({'sensitive' if kind == 'SPI' else 'personal'}): {desc}" for kind, name, desc in LABEL_CATEGORIES)
     flags = "\n".join(f"- {name}: {desc}" for name, desc in FLAGS)
     return f"""You annotate U.S. consumer privacy policies for a research dataset. You record what the company's own text says. \
