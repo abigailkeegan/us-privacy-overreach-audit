@@ -502,21 +502,38 @@ def manual_files(docs: pd.DataFrame) -> dict[str, Path]:
     return found
 
 
+def saved_frames(path: Path) -> list[Path]:
+    """HTML files a browser saved next to a page ("Webpage, Complete" writes `<name>_files/`):
+    the page's embedded frames, among other assets."""
+    folders = [path.with_name(path.stem + "_files"), path.with_name(path.name.replace(".", "") + "_files")]
+    return sorted({f for d in folders if d.is_dir() for f in d.glob("*.htm*")})
+
+
 def load_manual(path: Path, url: str) -> dict:
     """A page record (same shape as scrape_page's) from a file saved in a browser.
-    fetched_at is the file's modification time: when it was saved."""
+    fetched_at is the file's modification time: when it was saved.
+
+    Some sites embed the policy in a frame from a privacy-notice service (Cava's comes from
+    Securiti). If the page itself holds too little text, the largest saved frame is used."""
+    source = path
     raw = path.read_bytes()
-    saved = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    base = {"method": "manual", "status": "manual", "final_url": url, "raw": raw, "fetched_at": saved,
-            "wayback_snapshot": "", "error": "", "manual_file": str(path.relative_to(ROOT))}
     if raw[:5] == b"%PDF-":
         text, html, ext = pdf_to_text(raw), "", "pdf"
     else:
         html = raw.decode("utf-8", errors="replace")
         text, ext = extract_markdown(html, url), "html"
+        if word_count(text) < MIN_WORDS:
+            for frame in saved_frames(path):
+                frame_html = frame.read_text(errors="replace")
+                frame_text = extract_markdown(frame_html, url)
+                if word_count(frame_text) > max(word_count(text), MIN_WORDS - 1):
+                    source, raw, html, text = frame, frame.read_bytes(), frame_html, frame_text
+    saved = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    base = {"method": "manual", "status": "manual", "final_url": url, "raw": raw, "fetched_at": saved,
+            "wayback_snapshot": "", "error": "", "manual_file": str(source.relative_to(ROOT))}
     if word_count(text) < MIN_WORDS:
         return {**base, "method": "failed", "raw": b"", "raw_ext": "", "html": "", "text": "",
-                "error": f"manual file has under {MIN_WORDS} words: {base['manual_file']}"}
+                "error": f"manual file has under {MIN_WORDS} words: {path.relative_to(ROOT)}"}
     return {**base, "raw_ext": ext, "html": html, "text": text}
 
 

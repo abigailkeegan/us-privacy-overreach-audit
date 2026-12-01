@@ -24,6 +24,12 @@ save it here.
    .venv/bin/python src/03_scrape_policies.py
    ```
 
+"Webpage, Complete" also saves a `<name>_files/` folder of images and scripts next
+to the `.html`. That's expected; leave it there. Only the `.html` is read, except when
+the policy is embedded in a frame from a privacy-notice service (Cava's comes from
+Securiti): then the page itself is nearly empty, and the largest saved frame in the
+folder is used instead.
+
 Files here stay out of git (only this README is tracked), like `data/raw/`.
 A file with under 150 words of policy text (a CAPTCHA page saved by mistake) is
 rejected and the document stays failed. Replacing a file loads the new one on the

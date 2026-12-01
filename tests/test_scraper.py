@@ -402,3 +402,17 @@ def test_list_manual_includes_flagged_text(tmp_path, monkeypatch):
     docs = pd.DataFrame([{"company": "Airbnb", "utility_tier": "Tier 3", "doc_type": "policy", "url": "https://a.com/p"}])
     manifest = pd.DataFrame([{"company": "Airbnb", "doc_type": "policy", "method": "rendered", "quality": "short"}])
     assert list(scraper.list_manual(docs, manifest)["company"]) == ["Airbnb"]
+
+
+def test_manual_page_uses_saved_frame_when_page_is_a_shell(tmp_path, monkeypatch):
+    # Cava: the policy is an embedded frame; "Webpage, Complete" saves it in <name>_files/.
+    d = _manual_dir(tmp_path, monkeypatch)
+    monkeypatch.setattr(scraper, "ROOT", tmp_path)
+    page = d / "cava__policy.html"
+    page.write_text('<html><body><h1>Privacy Policy | CAVA</h1><iframe src="https://notices.example/x"></iframe></body></html>')
+    (d / "cava__policy_files").mkdir()
+    (d / "cava__policy_files" / "tracker.html").write_text("<html><body>pixel</body></html>")
+    (d / "cava__policy_files" / "notice-embed.html").write_text(POLICY)
+    loaded = scraper.load_manual(page, "https://cava.com/privacy")
+    assert loaded["method"] == "manual" and "Biometric" in loaded["text"]
+    assert loaded["manual_file"].endswith("notice-embed.html")
