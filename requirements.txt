@@ -9,3 +9,5 @@ pytest
 playwright
 trafilatura
 pypdf
+openpyxl>=3.1
+textstat>=0.7

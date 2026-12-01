@@ -179,7 +179,7 @@ PDFs are downloaded and converted to text (`pypdf`). Scanned, image-only PDFs yi
 
 **Known gaps.** A few sites refuse headless browsers outright (Subway: an HTTP/2 protocol error) and serve only an empty JavaScript shell to plain requests. These, and image-only PDFs, are listed as `failed` in the manifest for manual handling.
 
-## 4. Feature Extraction (planned)
+## 4. Feature Extraction (in progress)
 
 ### What gets extracted
 
@@ -269,7 +269,8 @@ When `purpose_linkage` is `blanket`, every listed purpose is treated as applying
 
 ### Pipeline
 
-**Stage 1 — local, no API cost**
+**Stage 1 — local, no API cost** ([`src/04_extract_rules.py`](src/04_extract_rules.py), implemented as the baseline). Reads CCPA disclosure tables column by column (using only a header's main phrase, so a note like "sales appear in bold" doesn't turn a disclosure column into a sale column) and prose line by line. In prose, a sale must be stated ("we sell", "is sold"); rights and opt-out language, questions, headings, and merger-and-acquisition boilerplate are not read as sales or sharing, and anything sold, shared or disclosed counts as collected. Its outputs quote policy text as evidence, so they stay out of git and are regenerated on demand.
+
 * Word count, reading time (~200 wpm), Flesch-Kincaid grade (`textstat`).
 * Regex pre-flags for practice keywords: `session replay`, `keystroke`, `biometric`, `data broker`, `Global Privacy Control`, `arbitration`, `Do Not Sell or Share`.
 * Retrieve only the relevant paragraphs (collection, purposes, sharing/selling, tracking technologies, state rights) with a small embedding model such as `BAAI/bge-small-en-v1.5`.
@@ -312,7 +313,13 @@ These are the only subjective choices, each stated openly:
 
 To turn "would people expect this?" into data instead of opinion, run a short survey (friends, or a paid panel such as Prolific) asking, for a sample of product–data pairs: *"Would you expect a coffee maker company to collect your precise location?"* Pairing the expectation rate with what the policy permits gives the project's strongest kind of finding: *"X% of people didn't expect this; the policy allows it."*
 
-## 6. Validation (planned)
+## 6. Validation (in progress)
+
+**Sample.** [`src/validation_sample.py`](src/validation_sample.py) draws 25 companies with a fixed seed, stratified by tier (6 / 6 / 7 / 6), from policies that passed the quality check, into [`data/validation_sample.csv`](data/validation_sample.csv). Rows are ordered round-robin across tiers; the first 10 are the pilot used to choose the extraction method.
+
+**Labels.** [`src/make_label_sheet.py`](src/make_label_sheet.py) builds [`data/validation_labels.xlsx`](data/validation_labels.xlsx): a Guide sheet with a decision rule for every field, a Companies sheet (scope, purpose linkage, practice flags, blanket purposes), and a Categories sheet (21 CCPA categories per company). Labels are made from the policy text alone, before looking at any extractor output.
+
+**Scoring.** [`src/evaluate_extraction.py`](src/evaluate_extraction.py) compares an extractor's output with the labels and writes every disagreement, with evidence, for review.
 
 Hand-label 25 policies, stratified by tier, and report precision / recall / F1 per field. The most important fields to validate are the ones headlines depend on:
 

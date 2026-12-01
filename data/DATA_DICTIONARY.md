@@ -123,3 +123,22 @@ Two tables: one row per company, and one row per company × data category. Every
 | `purpose_improve` | `bool` | At least one stated purpose is *Improve*. |
 | `purpose_monetize` | `bool` | At least one stated purpose is *Monetize*. |
 | `evidence_quote` | `str` | Sentence(s) from the policy supporting the row. |
+
+## `validation_sample.csv`
+
+The 25 companies drawn for hand labeling (`src/validation_sample.py`, fixed seed).
+
+| Column | Type | Description |
+| :--- | :--- | :--- |
+| `label_order` | `int` | Order to label in; round-robin across tiers. |
+| `pilot` | `bool` | True for the first 10 (the pilot). |
+| `company`, `utility_tier`, `url`, `words` | | From the scrape manifest. |
+| `policy_text`, `state_notice_text` | `str` | Paths to the extracted text to read. |
+
+## `validation_labels.xlsx`
+
+Hand labels (built by `src/make_label_sheet.py`, filled in by hand). Sheets: **Guide** (rules for every field), **Companies** (`policy_scope`, `purpose_linkage`, seven practice flags, `blanket_deliver/improve/monetize`, `notes`, `done`), **Categories** (one row per company × CCPA category: `collected`, `disclosed_business_purpose`, `shared`, `sold` as Y / N / unclear; `purpose_deliver/improve/monetize` as Y / N; `evidence_quote`; `notes`). Only companies with `done = Y` are scored.
+
+## `extracted_rules_categories.csv` / `extracted_rules_companies.csv` (not in git)
+
+Output of `src/04_extract_rules.py`. Categories: one row per company × category with the four states and three purpose buckets as Y / N, each with an `*_evidence` line from the policy. Companies: `words`, `reading_minutes`, `fk_grade`, the seven practice flags and their evidence. Regenerate with `python src/04_extract_rules.py`.
