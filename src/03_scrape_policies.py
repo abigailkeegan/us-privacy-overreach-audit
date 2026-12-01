@@ -55,6 +55,8 @@ MANUAL_EXTS = (".html", ".htm", ".pdf")
 
 CONCURRENCY = 4
 CHECKPOINT_EVERY = 25    # pages between manifest saves
+STATE_SECTION_MIN_WORDS = 200
+STATE_TERMS = re.compile(r"californ|ccpa|cpra|\bstates?\b|residents", re.I)
 MIN_WORDS = 150            # less than this is a stub, an error page, or a cookie wall
 RENDER_TIMEOUT_MS = 45000
 RENDER_HARD_LIMIT_S = 120  # whole render, incl. page scripts that never finish (a hung tab froze a full run)
@@ -106,6 +108,51 @@ def now_utc() -> str:
 
 # --- text extraction ----------------------------------------------------------------
 
+# Cookie-consent pop-ups (Cookiebot, OneTrust, TrustArc, Didomi, Usercentrics) hold thousands of
+# words of cookie tables that aren't the policy.
+CONSENT_POPUP = re.compile(r"^(CybotCookiebot|onetrust-consent-sdk|onetrust-banner|truste-consent|didomi-host|usercentrics)", re.I)
+PRIVACY_TERMS = re.compile(r"personal (information|data)|privacy|\bcollect", re.I)
+PANEL = re.compile(r"tab-?pane|tabpanel|\btab\b|\bpanel\b|panel[-:_]?\d", re.I)
+
+
+def _density(el) -> tuple[int, float]:
+    text = el.get_text(" ")
+    words = word_count(text)
+    return words, (len(PRIVACY_TERMS.findall(text)) / words if words else 0.0)
+
+
+def clean_html(html: str) -> str:
+    """Remove what isn't the policy before extraction:
+    - hidden superseded versions (drop_old_versions);
+    - cookie-consent pop-ups;
+    - text nodes of escaped HTML (a page's data blob printed as text: Dollar Tree's policy twice);
+    - sibling tab/language panels that aren't about privacy: the Terms of Use next to the policy
+      (Wayfair, Ecobee), a cruise ticket contract (Carnival), other languages (Chamberlain). A
+      panel is dropped only if its rate of privacy terms is under a third of the best panel's, so
+      pages whose panels are all privacy text (P&G's country sections) keep everything.
+    """
+    html = drop_old_versions(html)
+    soup = BeautifulSoup(html, "lxml")
+    for el in soup.find_all(id=CONSENT_POPUP):
+        el.decompose()
+    for node in soup.find_all(string=lambda t: t.count("<\\/") > 20 or t.count("&lt;/") > 20):
+        node.extract()
+    groups: dict[int, list] = {}
+    for el in soup.find_all(True):
+        if el.get("role") == "tabpanel" or PANEL.search(" ".join([el.get("id") or ""] + (el.get("class") or []))):
+            groups.setdefault(id(el.parent), []).append(el)
+    for panels in groups.values():
+        stats = [(el, *_density(el)) for el in panels]
+        big = [t for t in stats if t[1] >= 300]
+        if len(big) < 2:
+            continue
+        best = max(d for _, _, d in big)
+        for el, words, dens in big:
+            if dens < best / 3:
+                el.decompose()
+    return str(soup)
+
+
 def drop_old_versions(html: str) -> str:
     """Remove superseded versions that some legal-page platforms keep in the page, hidden
     (Angi and Poshmark: every past version of every contract, as hidden .version-container
@@ -121,7 +168,7 @@ def drop_old_versions(html: str) -> str:
 
 def extract_markdown(html: str, url: str) -> str:
     """Main text of a page as Markdown (headings, lists, tables), boilerplate removed."""
-    html = drop_old_versions(html)
+    html = clean_html(html)
     text = trafilatura.extract(html, url=url, output_format="markdown", include_tables=True,
                                include_links=False, include_comments=False, include_formatting=True,
                                favor_recall=True) or ""
@@ -474,10 +521,12 @@ def load_manual(path: Path, url: str) -> dict:
 
 
 def list_manual(docs: pd.DataFrame, manifest: pd.DataFrame | None) -> pd.DataFrame:
-    """Documents with no text yet, and the file name to save each one as."""
+    """Documents with no text yet or whose text is flagged (quality 'short'/'off_topic'), and the
+    file name to save each one as."""
     failed = set()
     if manifest is not None and not manifest.empty:
-        bad = manifest[manifest["method"] == "failed"]
+        quality = manifest["quality"] if "quality" in manifest else ""
+        bad = manifest[(manifest["method"] == "failed") | ((manifest["method"] != "manual") & (quality != "ok") & (quality != ""))]
         failed = set(zip(bad["company"], bad["doc_type"]))
     todo = docs[[(c, t) in failed for c, t in zip(docs["company"], docs["doc_type"])]].copy()
     todo["save_as"] = [f"data/manual_pages/{manual_name(c, t)}.html (or .pdf)"
@@ -518,7 +567,7 @@ def document_text(doc_url: str, doc_type: str, key: str, page: dict) -> tuple[st
     """Text for one document: the whole page, or, when the URL has a #fragment, just that section
     (saved separately). Returns (text_path, section_found).
 
-    State notices accept any real section (15+ words). A policy's fragment marks it on a shared legal
+    State notices accept a section of STATE_SECTION_MIN_WORDS+ that mentions state rights. A policy's fragment marks it on a shared legal
     page (terms + privacy + more), so its section is used only if it's a full policy (MIN_WORDS+);
     otherwise the whole page is kept.
     """
@@ -527,7 +576,14 @@ def document_text(doc_url: str, doc_type: str, key: str, page: dict) -> tuple[st
     if not (frag and page["html"]):
         return whole, True
     section = extract_section(page["html"], frag, largest=doc_type == "policy")
-    if word_count(section) >= (15 if doc_type == "state_notice" else MIN_WORDS):
+    if doc_type == "state_notice":
+        # A real state section is more than a heading and its first paragraph, and it's about state
+        # rights; otherwise (cut short at a subheading, or an anchor on another section such as an EEA
+        # addendum or a teen-users section) the whole policy, which contains the state rights, is used.
+        ok = word_count(section) >= STATE_SECTION_MIN_WORDS and STATE_TERMS.search(section)
+    else:
+        ok = word_count(section) >= MIN_WORDS
+    if ok:
         slug = re.sub(r"[^a-z0-9]+", "-", frag.lower()).strip("-")[:60] or "section"
         path = TEXT_DIR / f"{key}__{slug}.md"
         path.write_text(section)
@@ -582,6 +638,21 @@ async def scrape_all(docs: pd.DataFrame, done_keys: set[str], on_checkpoint=None
     return pages
 
 
+POLICY_MIN_WORDS = 1000   # a full consumer privacy policy is rarely shorter; below this it's usually a hub page
+PRIVACY_WORDS = re.compile(r"privacy|personal|information we collect", re.I)
+
+
+def text_quality(text: str, doc_type: str) -> str:
+    """'ok', 'short' (a policy under POLICY_MIN_WORDS: often a hub or landing page, but some real
+    policies are short), or 'off_topic' (no privacy language at all: an error or maintenance page,
+    or a page that isn't a privacy document). Text is kept either way; filter on this column."""
+    if not PRIVACY_WORDS.search(text):
+        return "off_topic"
+    if doc_type == "policy" and word_count(text) < POLICY_MIN_WORDS:
+        return "short"
+    return "ok"
+
+
 def build_manifest(docs: pd.DataFrame, pages: dict[str, dict], previous: pd.DataFrame | None) -> pd.DataFrame:
     """One manifest row per document. Pages not scraped this run keep their previous rows."""
     prev = {}
@@ -602,11 +673,13 @@ def build_manifest(docs: pd.DataFrame, pages: dict[str, dict], previous: pd.Data
                "final_url": page["final_url"], "fetched_at_utc": page["fetched_at"],
                "wayback_snapshot": page["wayback_snapshot"], "sha256_raw": page.get("sha256", ""),
                "raw_path": page.get("raw_path", ""), "text_path": "", "section_found": "",
-               "words": 0, "error": page["error"]}
+               "words": 0, "quality": "", "error": page["error"]}
         if page["method"] != "failed":
             text_path, section_found = document_text(d["url"], d["doc_type"], key, page)
             row["text_path"], row["section_found"] = text_path, section_found
-            row["words"] = word_count((ROOT / text_path).read_text())
+            text = (ROOT / text_path).read_text()
+            row["words"] = word_count(text)
+            row["quality"] = text_quality(text, d["doc_type"])
         rows.append(row)
     return pd.DataFrame(rows)
 
@@ -676,7 +749,13 @@ def main(refresh: bool = False, limit: list[str] | None = None, reextract: bool 
     if reextract and previous is not None and not previous.empty:
         prev = previous[previous["company"].isin(limit)] if limit else previous
         pages = {k: p for k, p in pages_from_raw(prev).items() if k in done_keys}
-        print(f"Re-extracted text for {len(pages)} pages from saved raw files.")
+        # Cleaner extraction can show a "page" was only a cookie banner or a hub: fetch those again.
+        stubs = {k for k, p in pages.items() if word_count(p["text"]) < MIN_WORDS}
+        for k in stubs:
+            del pages[k]
+        done_keys -= stubs
+        print(f"Re-extracted text for {len(pages)} pages from saved raw files; "
+              f"{len(stubs)} fell under {MIN_WORDS} words and will be fetched again.")
     pages.update(asyncio.run(scrape_all(docs, done_keys, on_checkpoint=checkpoint, manual=manual)))
     manifest = write_manifest(docs, pages, previous, limit)
 

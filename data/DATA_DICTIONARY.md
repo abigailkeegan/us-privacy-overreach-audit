@@ -66,6 +66,7 @@ One row per document (a company's policy or state notice).
 | `url` | `str` | URL scraped (from `companies_urls_500.csv`), possibly with a `#section`. |
 | `page_key` | `str` | Short hash of the URL without its `#section`; documents on the same page share it. |
 | `method` | `str` | `rendered` (headless browser), `direct` (plain request), `pdf`, `wayback`, `manual` (saved by hand in a browser into `data/manual_pages/`; `fetched_at_utc` is the file's save time), or `failed`. |
+| `quality` | `str` | `ok`, `short` (policy under 1,000 words: usually a hub page), or `off_topic` (no privacy language). Analyze `ok` rows; `--list-manual` lists the rest. |
 | `http_status` | `str` | HTTP status of the successful fetch. |
 | `final_url` | `str` | URL after redirects (or the Wayback snapshot). |
 | `fetched_at_utc` | `str` | When the page was fetched. |

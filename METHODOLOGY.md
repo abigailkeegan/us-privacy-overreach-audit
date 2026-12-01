@@ -155,6 +155,16 @@ PDFs are downloaded and converted to text (`pypdf`). Scanned, image-only PDFs yi
 
 **Extracting text.** Main content is extracted as Markdown with headings and tables kept (`trafilatura`), dropping navigation, footers and cookie banners. On accordion-style pages the extractor sometimes keeps only one section (Keurig: about 1,400 of 6,400 words), so when the page body holds far more text than the extractor kept, the body is used instead.
 
+**What isn't the policy is removed before extraction.** An audit of every document found that about 15% of "successfully scraped" pages weren't the privacy text they claimed to be, so the extractor now strips:
+
+- cookie-consent pop-ups (Cookiebot, OneTrust and others), which can hold thousands of words of cookie tables (8,681 on Ninja's page; OkCupid's entire "policy" was its cookie banner);
+- escaped-HTML data blobs printed as text (Dollar Tree's policy appeared twice);
+- sibling tab or language panels that aren't about privacy: the Terms of Use or an EULA next to the policy (Wayfair, Ecobee), a cruise ticket contract (Carnival), the same policy in French, Spanish, German and Dutch (Chamberlain). A panel is dropped only when its rate of privacy terms is under a third of the best panel's, so pages whose panels are all privacy text (P&G's country sections) are kept whole.
+
+**Quality flag.** Each document's text is labeled `ok`, `short` (a policy under 1,000 words, usually a privacy hub or landing page rather than the policy) or `off_topic` (no privacy language: an error or maintenance page). Text is kept either way; the analysis uses `quality = ok`, and `--list-manual` lists the rest for saving by hand.
+
+**State-notice sections must be real.** A `#section` is used only if it's at least 200 words and mentions state privacy rights; otherwise the whole policy is used. This catches sections cut short at their first subheading (Pinterest's was 46 words) and anchors that land on the wrong section (an EEA addendum, a teen-users section).
+
 **Superseded versions.** Some legal-page platforms keep every past version of a policy in the page, hidden (Angi's page held about 640,000 words, mostly old versions of its contracts). Hidden containers marked as versions are dropped before extraction, so only the current version is analyzed.
 
 **Policies on a shared legal page** (AutoZone's terms page, Angi's single page of every contract) are cut to their `#privacy-policy` section, as state-notice sections are (below), but only when that section is a full policy (150+ words); otherwise the whole page is kept, so a stray fragment like `#top` can't shrink a policy to a stub.

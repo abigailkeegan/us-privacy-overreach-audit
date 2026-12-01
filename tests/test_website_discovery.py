@@ -235,3 +235,14 @@ def test_real_state_notices_still_count():
 ])
 def test_more_state_pages_that_are_not_notices(url, text):
     assert score_state_link(url, text) <= 0
+
+
+@pytest.mark.parametrize("url, text", [
+    ("https://www.krispykreme.com/legal/california-supply-chains-act", "California Supply Chains Act"),
+    ("https://www.walgreens.com/topic/information/california_transparency_act.jsp", "California Transparency Act Disclosure"),
+    ("https://www.nissanusa.com/california-lemon-law.html", "California Lemon Law Rights"),
+    ("https://www.intuit.com/privacy/previous-privacy-statements/", "California privacy notice (previous)"),
+    ("https://www.amtrak.com/regions/california", "California residents"),
+])
+def test_non_privacy_california_pages_are_not_notices(url, text):
+    assert score_state_link(url, text) <= 0

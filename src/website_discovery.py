@@ -55,9 +55,11 @@ PROMO_PATH = re.compile(r"/modals?/|popup|pop-up|/promo")
 # yearly request-statistics reports ("ccpa-metrics"), and consumer-health-data notices
 # (Washington's My Health My Data Act, a different law from the CCPA).
 # Opt-out forms, request-statistics reports, Washington health-data notices, cookie/preference
-# settings, and malformed links (a paragraph of text pasted into the href) aren't state notices.
+# settings, malformed links (a paragraph of text pasted into the href), California Supply Chains Act
+# and lemon-law pages, archives of old statements, and travel 'region' pages aren't state notices.
 NOT_A_STATE_NOTICE = re.compile(r"[-_/]dns\b|do-not-sell|opt-?out|metrics|request-report|consumer[-_]health|/chd-"
-                                r"|health[-_]?data|manage-cookies|//preferences\.|privacystats|/transparency/|%20.*%20.*%20")
+                                r"|health[-_]?data|manage-cookies|//preferences\.|privacystats|/transparency/|%20.*%20.*%20"
+                                r"|supply[-_ ]?chain|transparency[-_]act|california[-_]transparency|lemon[-_]law|previous-privacy|/regions?/|trade-in")
 # Narrower policies that sit next to the main one ("Financial Products Privacy Policy").
 # Sites whose privacy policy gets linked from other companies' pages (bot-block pages,
 # reCAPTCHA notices, "powered by" badges, search engines). Never the company's own policy.

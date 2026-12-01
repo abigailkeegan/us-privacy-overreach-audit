@@ -22,6 +22,7 @@ POLICY = f"""
   <p>Identifiers such as name and email. Precise geolocation from your device.</p>
   <h2 id="statePrivacyNotice">U.S. State Privacy Notice</h2>
   <p>This section applies to residents of California and other states.</p>
+  <p>{" ".join(["California residents may opt out of the sale or sharing of personal information."] * 15)}</p>
   <h3>Categories We Collect</h3>
   <table>
     <tr><th>Category</th><th>Sold or Shared</th></tr>
@@ -59,6 +60,17 @@ def test_extract_section_container_id():
     html = '<section id="ca-rights"><h3>California</h3><p>We do not sell personal information.</p></section><p>Unrelated</p>'
     text = scraper.extract_section(html, "ca-rights")
     assert "We do not sell" in text and "Unrelated" not in text
+
+
+def test_short_or_off_topic_state_section_falls_back_to_whole_page(tmp_path, monkeypatch):
+    monkeypatch.setattr(scraper, "ROOT", tmp_path)
+    monkeypatch.setattr(scraper, "TEXT_DIR", tmp_path / "policies")
+    (tmp_path / "policies").mkdir()
+    page = {"html": POLICY}
+    # #contact is a real section but tiny; #info-we-collect isn't about state rights.
+    for frag in ("contact", "info-we-collect"):
+        path, found = scraper.document_text(f"https://x.com/privacy#{frag}", "state_notice", "abc", page)
+        assert path.endswith("abc.md") and not found
 
 
 def test_extract_section_missing_fragment():
@@ -191,8 +203,8 @@ def _fake_env(tmp_path, monkeypatch, companies):
                    "state_notice_url": ""} for c in companies]).to_csv(tmp_path / "urls.csv", index=False)
 
     async def fake_page(context, url):
-        return {"method": "direct", "status": "200", "final_url": url, "raw": b"<html>x</html>", "raw_ext": "html",
-                "html": "<html>x</html>", "text": "word " * 200, "fetched_at": "2026-12-01T00:00:00Z",
+        return {"method": "direct", "status": "200", "final_url": url, "raw": POLICY.encode(), "raw_ext": "html",
+                "html": POLICY, "text": "word " * 200, "fetched_at": "2026-12-01T00:00:00Z",
                 "wayback_snapshot": "", "error": ""}
     monkeypatch.setattr(scraper, "scrape_page", fake_page)
 
@@ -352,3 +364,41 @@ def test_reextract_rebuilds_text_without_fetching(tmp_path, monkeypatch):
     m2 = pd.read_csv(tmp_path / "manifest.csv", keep_default_na=False)
     assert text.read_text() != "stale"
     assert m2.loc[0, "fetched_at_utc"] == m.loc[0, "fetched_at_utc"] and m2.loc[0, "sha256_raw"] == m.loc[0, "sha256_raw"]
+
+
+def test_clean_html_drops_consent_popup_blob_and_offtopic_panel():
+    terms = " ".join(["You agree to arbitrate disputes and waive class actions under these terms."] * 40)
+    francais = " ".join(["Nous recueillons vos donnees pour fournir nos services."] * 40)
+    html = (f'<div id="onetrust-consent-sdk"><p>{"Strictly necessary cookies. " * 100}</p></div>'
+            f'<main><div class="tabs">'
+            f'<div role="tabpanel"><h1>Privacy Policy</h1><p>{FILLER} {FILLER} We collect personal information.</p></div>'
+            f'<div role="tabpanel"><h1>Terms of Use</h1><p>{terms}</p></div>'
+            f'<div role="tabpanel"><h1>Politique</h1><p>{francais}</p></div></div>'
+            f'<div>{"&lt;p&gt;dup&lt;/p&gt;" * 30}</div></main>')
+    text = scraper.extract_markdown(html, "https://x.com/privacy")
+    assert "We collect information" in text
+    assert "cookies" not in text and "arbitrate" not in text and "Nous" not in text and "dup" not in text
+
+
+def test_clean_html_keeps_panels_that_are_all_privacy_text():
+    # P&G: one panel per country, every one a privacy text: nothing is dropped.
+    us = " ".join(["We collect personal information for advertising and share it with partners."] * 30)
+    br = " ".join(["Privacy rights in Brazil: we collect personal data under the LGPD."] * 30)
+    html = f'<div><div class="panel">{us}</div><div class="panel">{br}</div></div>'
+    text = scraper.extract_markdown(html, "https://x.com/privacy")
+    assert "advertising" in text and "LGPD" in text
+
+
+def test_text_quality():
+    assert scraper.text_quality("We're working on it. System maintenance is in progress.", "policy") == "off_topic"
+    assert scraper.text_quality("Your privacy matters. " * 50, "policy") == "short"
+    assert scraper.text_quality("Your privacy matters. " * 50, "state_notice") == "ok"
+    assert scraper.text_quality("We collect personal information. " * 300, "policy") == "ok"
+
+
+def test_list_manual_includes_flagged_text(tmp_path, monkeypatch):
+    import pandas as pd
+    _manual_dir(tmp_path, monkeypatch)
+    docs = pd.DataFrame([{"company": "Airbnb", "utility_tier": "Tier 3", "doc_type": "policy", "url": "https://a.com/p"}])
+    manifest = pd.DataFrame([{"company": "Airbnb", "doc_type": "policy", "method": "rendered", "quality": "short"}])
+    assert list(scraper.list_manual(docs, manifest)["company"]) == ["Airbnb"]
