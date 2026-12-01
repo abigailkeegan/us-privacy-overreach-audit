@@ -48,6 +48,7 @@ RAW_DIR = ROOT / "data" / "raw"
 TEXT_DIR = ROOT / "data" / "policies"
 
 CONCURRENCY = 4
+CHECKPOINT_EVERY = 25    # pages between manifest saves
 MIN_WORDS = 150            # less than this is a stub, an error page, or a cookie wall
 RENDER_TIMEOUT_MS = 45000
 TIMEOUT = 30
@@ -413,7 +414,7 @@ def document_text(doc_url: str, doc_type: str, key: str, page: dict) -> tuple[st
     return str((TEXT_DIR / f"{key}.md").relative_to(ROOT)), True
 
 
-async def scrape_all(docs: pd.DataFrame, done_keys: set[str]) -> dict[str, dict]:
+async def scrape_all(docs: pd.DataFrame, done_keys: set[str], on_checkpoint=None) -> dict[str, dict]:
     from playwright.async_api import async_playwright
 
     urls = {}
@@ -439,6 +440,8 @@ async def scrape_all(docs: pd.DataFrame, done_keys: set[str]) -> dict[str, dict]
                 page["sha256"] = hashlib.sha256(page["raw"]).hexdigest()
             pages[key] = page
             bar.update(1)
+            if on_checkpoint and len(pages) % CHECKPOINT_EVERY == 0:
+                on_checkpoint(pages)
 
         await asyncio.gather(*(one(k, u) for k, u in todo.items()))
         bar.close()
@@ -475,22 +478,34 @@ def build_manifest(docs: pd.DataFrame, pages: dict[str, dict], previous: pd.Data
     return pd.DataFrame(rows)
 
 
+def write_manifest(docs: pd.DataFrame, pages: dict[str, dict], previous: pd.DataFrame | None,
+                   limit: list[str] | None) -> pd.DataFrame:
+    """Merge this run's pages with the previous manifest and save it. Companies outside
+    `limit` keep their previous rows untouched."""
+    manifest = build_manifest(docs, pages, previous)
+    if previous is not None and not previous.empty and limit:
+        others = previous[~previous["company"].isin(limit)]
+        manifest = pd.concat([others, manifest], ignore_index=True)
+    manifest.to_csv(MANIFEST_CSV, index=False)
+    return manifest
+
+
 def main(refresh: bool = False, limit: list[str] | None = None) -> pd.DataFrame:
     docs = documents(URLS_CSV)
     if limit:
         docs = docs[docs["company"].isin(limit)]
-    previous = pd.read_csv(MANIFEST_CSV, keep_default_na=False) if MANIFEST_CSV.exists() and not refresh else None
+    # Always merge with the existing manifest; --refresh only forces pages to be fetched again.
+    previous = pd.read_csv(MANIFEST_CSV, keep_default_na=False) if MANIFEST_CSV.exists() else None
     done_keys = set()
-    if previous is not None and not previous.empty:
+    if previous is not None and not previous.empty and not refresh:
         ok = previous[(previous["method"] != "failed") & previous["text_path"].map(lambda p: bool(p) and (ROOT / p).exists())]
         done_keys = set(ok["page_key"])
-    pages = asyncio.run(scrape_all(docs, done_keys))
 
-    manifest = build_manifest(docs, pages, previous)
-    if previous is not None and limit:
-        others = previous[~previous["company"].isin(limit)]
-        manifest = pd.concat([others, manifest], ignore_index=True)
-    manifest.to_csv(MANIFEST_CSV, index=False)
+    def checkpoint(pages):
+        write_manifest(docs, pages, previous, limit)
+
+    pages = asyncio.run(scrape_all(docs, done_keys, on_checkpoint=checkpoint))
+    manifest = write_manifest(docs, pages, previous, limit)
 
     ok = manifest[manifest["method"] != "failed"]
     print(f"\nSaved {len(manifest)} documents to {MANIFEST_CSV.relative_to(ROOT)}")
@@ -502,8 +517,10 @@ def main(refresh: bool = False, limit: list[str] | None = None) -> pd.DataFrame:
         print(f"State notices that are a #section: {len(sect)}, section found: "
               f"{(sect['section_found'].astype(str) == 'True').sum()}")
     if len(ok):
-        print(f"Median words: policy {int(ok[ok.doc_type == 'policy'].words.median() or 0)}, "
-              f"state notice {int(ok[ok.doc_type == 'state_notice'].words.median() or 0)}")
+        def median_words(doc_type):
+            w = ok.loc[ok.doc_type == doc_type, "words"]
+            return int(w.median()) if len(w) else 0
+        print(f"Median words: policy {median_words('policy')}, state notice {median_words('state_notice')}")
     return manifest
 
 

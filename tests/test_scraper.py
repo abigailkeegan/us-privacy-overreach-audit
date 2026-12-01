@@ -152,3 +152,69 @@ def test_extract_section_same_id_on_every_country_button_picks_matching_label():
             + block("Brasil Privacy", "Texto em portugues sobre privacidade.") + "</div>")
     text = scraper.extract_section(html, "statePrivacyNotice")
     assert "opt out of the sale" in text and "Malaysia" not in text and "portugues" not in text
+
+
+# --- checkpointing and manifest merging (browser and network faked) -----------------
+
+class _FakeBrowser:
+    async def new_context(self, **kw):
+        return object()
+
+    async def close(self):
+        pass
+
+
+class _FakePlaywright:
+    class chromium:
+        @staticmethod
+        async def launch():
+            return _FakeBrowser()
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *a):
+        return False
+
+
+def _fake_env(tmp_path, monkeypatch, companies):
+    import types
+    import pandas as pd
+    monkeypatch.setitem(sys.modules, "playwright.async_api",
+                        types.SimpleNamespace(async_playwright=lambda: _FakePlaywright()))
+    for name, val in (("ROOT", tmp_path), ("TEXT_DIR", tmp_path / "policies"), ("RAW_DIR", tmp_path / "raw"),
+                      ("MANIFEST_CSV", tmp_path / "manifest.csv"), ("URLS_CSV", tmp_path / "urls.csv")):
+        monkeypatch.setattr(scraper, name, val)
+    monkeypatch.setattr(scraper, "CHECKPOINT_EVERY", 2)
+    pd.DataFrame([{"company": c, "utility_tier": "Tier 2", "privacy_policy_url": f"https://{c.lower()}.com/privacy",
+                   "state_notice_url": ""} for c in companies]).to_csv(tmp_path / "urls.csv", index=False)
+
+    async def fake_page(context, url):
+        return {"method": "direct", "status": "200", "final_url": url, "raw": b"<html>x</html>", "raw_ext": "html",
+                "html": "<html>x</html>", "text": "word " * 200, "fetched_at": "2026-12-01T00:00:00Z",
+                "wayback_snapshot": "", "error": ""}
+    monkeypatch.setattr(scraper, "scrape_page", fake_page)
+
+
+def test_manifest_saved_at_checkpoints(tmp_path, monkeypatch):
+    import pandas as pd
+    _fake_env(tmp_path, monkeypatch, ["Acme", "Globex", "Initech", "Umbrella", "Hooli"])
+    sizes = []
+    original = scraper.write_manifest
+
+    def spy(*a, **k):
+        m = original(*a, **k)
+        sizes.append(len(m))
+        return m
+    monkeypatch.setattr(scraper, "write_manifest", spy)
+    scraper.main()
+    assert sizes[:2] == [2, 4]          # saved after every 2 pages, before the run ended
+    assert len(pd.read_csv(tmp_path / "manifest.csv")) == 5
+
+
+def test_limited_refresh_keeps_other_companies(tmp_path, monkeypatch):
+    import pandas as pd
+    _fake_env(tmp_path, monkeypatch, ["Acme", "Globex", "Initech"])
+    scraper.main()
+    scraper.main(refresh=True, limit=["Globex"])   # regression: used to wipe Acme and Initech
+    assert sorted(pd.read_csv(tmp_path / "manifest.csv").company) == ["Acme", "Globex", "Initech"]
