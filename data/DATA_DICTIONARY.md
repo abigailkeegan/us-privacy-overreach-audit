@@ -146,3 +146,7 @@ Output of `src/04_extract_rules.py`. Categories: one row per company × category
 ## `extracted_llm_*.csv` and `llm_raw/` (not in git)
 
 Output of `src/04_extract_llm.py`, same columns as the rule-based extractor's (so `src/evaluate_extraction.py --prefix extracted_llm` scores it), plus on the companies table: `policy_scope`, `purpose_linkage`, `quotes_checked`, `quotes_not_found`, `model`, `effort`, `prompt_hash`, `input_tokens`, `output_tokens`. Evidence quotes that weren't found in the policy text start with `[QUOTE NOT FOUND IN TEXT]`. `extracted_llm_unmapped_purposes.csv` lists purpose phrases `purpose_map.csv` doesn't cover, for review. `llm_raw/<company>.json` holds each raw response with its provenance.
+
+## `purpose_map_proposals.csv`
+
+Candidate rows for `purpose_map.csv`, awaiting a decision. Same columns as the map (`pattern`, `bucket`, `example`, `basis`, `note`) plus `phrases_matched` (how many unmapped pilot phrases the pattern covers) and `accept` (fill Y or N by hand; `python src/apply_purpose_proposals.py` applies them).

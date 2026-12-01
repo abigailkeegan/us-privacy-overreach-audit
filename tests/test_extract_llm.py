@@ -28,9 +28,9 @@ def fake_output():
                                            "evidence_collected": "browsing history to process your orders",
                                            "evidence_shared": "We sell browsing history to the highest bidder",  # not in text
                                            "purposes": ["to wibble the frobnicator"]}                          # not in the map
-    flags = {f: {"value": "N", "evidence": ""} for f, _ in llm.FLAGS}
+    flags = [{"flag": f, "value": "N", "evidence": ""} for f, _ in llm.FLAGS]
     return {"policy_scope": "brand", "purpose_linkage": "per_category", "blanket_purposes": [],
-            "categories": cats, "flags": flags}
+            "categories": [{"category": k, **v} for k, v in cats.items()], "flags": flags}
 
 
 class FakeStream:
@@ -66,12 +66,23 @@ def _env(tmp_path, monkeypatch):
         monkeypatch.setattr(llm, name, val)
 
 
-def test_schema_is_strict_and_complete():
+def test_schema_is_strict_and_compact():
     s = llm.output_schema()
     assert s["additionalProperties"] is False
-    assert set(s["properties"]["categories"]["required"]) == set(llm.CATEGORY_NAMES)
-    cat = s["properties"]["categories"]["properties"]["Identifiers"]
+    cat = s["properties"]["categories"]["items"]
+    assert cat["properties"]["category"]["enum"] == llm.CATEGORY_NAMES
     assert cat["additionalProperties"] is False and set(cat["required"]) == set(cat["properties"])
+    assert len(json.dumps(s)) < 3000      # one category shape, not 21 copies (API grammar-size limit)
+
+
+def test_normalize_reports_missing_and_repeated():
+    out = fake_output()
+    out["categories"] = out["categories"][1:] + [out["categories"][2]]    # drop Identifiers, repeat one
+    out["flags"] = out["flags"][1:]
+    norm, problems = llm.normalize(out)
+    assert norm["categories"]["Identifiers"]["collected"] == "unclear"
+    assert "missing category: Identifiers" in problems and any(p.startswith("repeated") for p in problems)
+    assert any(p.startswith("missing flag") for p in problems)
 
 
 def test_request_shape(tmp_path, monkeypatch):

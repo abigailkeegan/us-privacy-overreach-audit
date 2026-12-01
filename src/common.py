@@ -108,7 +108,8 @@ def is_us_site(url: str) -> bool:
 
 def load_dotenv(path: Path) -> None:
     """Load KEY=value lines from a .env file into os.environ (without overriding
-    variables already set). Keeps API keys out of the code and out of git."""
+    variables already set to a non-empty value; an empty one counts as unset).
+    Keeps API keys out of the code and out of git."""
     if not path.exists():
         return
     for line in path.read_text().splitlines():
@@ -116,4 +117,6 @@ def load_dotenv(path: Path) -> None:
         if not line or line.startswith("#") or "=" not in line:
             continue
         key, value = line.split("=", 1)
-        os.environ.setdefault(key.strip(), value.strip().strip("'\""))
+        key = key.strip()
+        if not os.environ.get(key):          # unset or set-but-empty: use the .env value
+            os.environ[key] = value.strip().strip("'\"")

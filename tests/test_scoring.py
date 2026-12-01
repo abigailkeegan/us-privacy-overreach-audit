@@ -387,3 +387,14 @@ def test_manual_state_notice_lookup(monkeypatch):
     assert results["Chime"]["manual_state_checked"] is True
     assert "manual_state_checked" not in results["Zara"]  # only manual corrections are looked up
     assert discover.find_manual_state_notices(results, ["Chime"]) == 0  # not repeated
+
+
+def test_load_dotenv_fills_empty_variables(tmp_path, monkeypatch):
+    import os
+    from common import load_dotenv
+    env = tmp_path / ".env"
+    env.write_text("EMPTY_ONE=fromfile\nSET_ONE=fromfile\n")
+    monkeypatch.setenv("EMPTY_ONE", "")
+    monkeypatch.setenv("SET_ONE", "already")
+    load_dotenv(env)
+    assert os.environ["EMPTY_ONE"] == "fromfile" and os.environ["SET_ONE"] == "already"

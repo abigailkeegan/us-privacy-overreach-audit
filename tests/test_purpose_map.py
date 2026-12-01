@@ -71,3 +71,28 @@ def test_compound_phrases(phrase, must_include):
 ])
 def test_probe_regressions(phrase, expected):
     assert classify(phrase) == expected
+
+
+def test_verb_forms_providing_and_operating():
+    # Regression: "provide\w*" didn't match "providing"; "operate\w*" didn't match "operating".
+    from purpose_map import classify, load_map
+    load_map.cache_clear()
+    assert classify("providing our services") == {"deliver"}
+    assert classify("operating our website") == {"deliver"}
+    assert "deliver" not in classify("providing you with relevant advertising on our services")
+
+
+def test_apply_proposals(tmp_path):
+    import pandas as pd
+    from apply_purpose_proposals import apply
+    m = tmp_path / "map.csv"
+    pd.DataFrame([{"pattern": r"\bship", "bucket": "deliver", "example": "x", "basis": "b", "note": ""}]).to_csv(m, index=False)
+    p = tmp_path / "prop.csv"
+    pd.DataFrame([
+        {"pattern": r"\bR&D\b", "bucket": "improve", "example": "R&D", "basis": "b", "note": "", "phrases_matched": 3, "accept": "Y"},
+        {"pattern": r"\bfoo\b", "bucket": "monetize", "example": "foo", "basis": "b", "note": "", "phrases_matched": 1, "accept": "n"},
+        {"pattern": r"\bbar\b", "bucket": "review", "example": "bar", "basis": "b", "note": "", "phrases_matched": 1, "accept": ""},
+    ]).to_csv(p, index=False)
+    assert apply(m, p) == (1, 1)
+    assert list(pd.read_csv(m)["pattern"]) == [r"\bship", r"\bR&D\b"]
+    assert list(pd.read_csv(p)["pattern"]) == [r"\bbar\b"]

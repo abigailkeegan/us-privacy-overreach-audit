@@ -1,5 +1,5 @@
 pattern,bucket,example,basis,note
-"\b(provide|deliver|operate|offer|fulfil+)\w*\b(?:(?!advertis|\bads?\b|marketing|offers?\b|promotion).){0,40}\b(products?|services?|website|app|apps|platform|features?|experience you request)",deliver,to provide our products and services,CCPA §1798.140(e)(5) performing services,"Skipped when advertising or marketing words sit between the verb and the object (""provide you with relevant ads on our services"")."
+"\b(provid|deliver|operat|offer|fulfil+)\w*\b(?:(?!advertis|\bads?\b|marketing|offers?\b|promotion).){0,40}\b(products?|services?|website|app|apps|platform|features?|experience you request)",deliver,to provide our products and services,CCPA §1798.140(e)(5) performing services,"Skipped when advertising or marketing words sit between the verb and the object (""provide you with relevant ads on our services"")."
 "\bprocess\w*\b.{0,30}\b(orders?|purchases?|transactions?|payments?|returns?|refunds?|exchanges?)",deliver,to process your orders and payments,CCPA §1798.140(e)(5),
 \b(ship|shipping|deliver(y|ies)|fulfil+ment)\b,deliver,for shipping and delivery,CCPA §1798.140(e)(5),
 \b(billing|invoic\w*|collect payment),deliver,for billing,CCPA §1798.140(e)(5),
