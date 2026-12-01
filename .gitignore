@@ -15,3 +15,6 @@ data/raw/
 
 # Extracted policy text: the companies' copyrighted text; rebuild with src/03_scrape_policies.py
 data/policies/
+# Pages saved by hand are the companies' copyrighted text, like data/raw/.
+data/manual_pages/*
+!data/manual_pages/README.md

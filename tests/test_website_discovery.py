@@ -204,3 +204,34 @@ def test_own_site_bonus_never_turns_ordinary_links_into_policies():
 ])
 def test_state_pages_that_are_not_notices(url, text):
     assert score_state_link(url, text) <= 0
+
+
+# --- regressions from the scrape audit ----------------------------------------------
+
+@pytest.mark.parametrize("url, text", [
+    ("https://www.academy.com/c/fan-shop/mlb/texas-rangers", "Texas Rangers"),
+    ("https://www.zillow.com/colorado-springs-co/", "Colorado Springs"),
+    ("https://www.grubhub.com/delivery/dc-washington", "Washington DC"),
+    ("https://www.wayfair.com/bed-bath/sb0/cal-king-c1877158.html", "California King"),
+    ("https://www.washingtonpost.com/nation/2026/11/30/quake-california-aftershocks/", "California grapples with aftershocks"),
+])
+def test_state_names_without_privacy_context_are_not_notices(url, text):
+    assert score_state_link(url, text) <= 0
+
+
+def test_real_state_notices_still_count():
+    assert score_state_link("https://x.com/legal/california-privacy-notice", "California Notice at Collection") > 0
+    assert score_state_link("https://x.com/privacy#washington", "Washington Residents") > 0
+    assert score_state_link("https://x.com/ccpa", "CCPA") > 0
+
+
+@pytest.mark.parametrize("url, text", [
+    ("https://www.dropbox.com/privacy#manage-cookies", "California residents: manage cookies"),
+    ("https://preferences.myfitnesspal.com", "Your US State Privacy Rights"),
+    ("https://policy.pepsico.com/privacystats.htm", "CCPA Statistics"),
+    ("https://www.tiktok.com/transparency/en-us/california-privacy-rights-2024", "California Privacy Rights"),
+    ("https://www.dyson.com/us/Dyson_Group_Consumer_Health_Data_Privacy_Policy.pdf", "Washington Consumer Health Data"),
+    ("https://us.roborock.com/pages/7.%20Appeal.%20You%20may%20appeal%20our%20refusal", "California Attorney General"),
+])
+def test_more_state_pages_that_are_not_notices(url, text):
+    assert score_state_link(url, text) <= 0

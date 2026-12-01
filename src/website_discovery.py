@@ -41,6 +41,9 @@ STATE_TEXT = re.compile(
     r"|washington|colorado|virginia|connecticut|texas"
 )
 STATE_HREF = re.compile(r"california|ccpa|cpra|us-state|state-privacy|state-rights|notice-at-collection|ca-privacy|us-privacy")
+# A state name alone ("Texas Rangers", "Colorado Springs", "Cal King bed") isn't a privacy page;
+# the link must also be about privacy or legal rights.
+PRIVACY_CONTEXT = re.compile(r"privac|ccpa|cpra|notice|rights|residents|disclos|consumer|personal (data|information)|legal")
 OPT_OUT_TEXT = re.compile(r"do not sell|don't sell|your privacy choices|opt[- ]?out|limit the use|cookie (settings|preferences)")
 # Pages for audiences other than consumers: job seekers, suppliers, investors, merchants.
 NON_CONSUMER = re.compile(r"applicant|employee|candidate|career|recruit|\bjobs?\b|vendor|supplier|investor"
@@ -51,7 +54,10 @@ PROMO_PATH = re.compile(r"/modals?/|popup|pop-up|/promo")
 # State-law pages that aren't the notice of what's collected: opt-out forms ("ccpa-dns"),
 # yearly request-statistics reports ("ccpa-metrics"), and consumer-health-data notices
 # (Washington's My Health My Data Act, a different law from the CCPA).
-NOT_A_STATE_NOTICE = re.compile(r"[-_/]dns\b|do-not-sell|opt-?out|metrics|request-report|consumer-health|/chd-|health-data")
+# Opt-out forms, request-statistics reports, Washington health-data notices, cookie/preference
+# settings, and malformed links (a paragraph of text pasted into the href) aren't state notices.
+NOT_A_STATE_NOTICE = re.compile(r"[-_/]dns\b|do-not-sell|opt-?out|metrics|request-report|consumer[-_]health|/chd-"
+                                r"|health[-_]?data|manage-cookies|//preferences\.|privacystats|/transparency/|%20.*%20.*%20")
 # Narrower policies that sit next to the main one ("Financial Products Privacy Policy").
 # Sites whose privacy policy gets linked from other companies' pages (bot-block pages,
 # reCAPTCHA notices, "powered by" badges, search engines). Never the company's own policy.
@@ -253,6 +259,8 @@ def score_state_link(url: str, text: str) -> int:
         score += 30
     if score == 0:
         return -100  # must say it's a state notice
+    if not PRIVACY_CONTEXT.search(t + " " + h):
+        return -100  # a place, team or product named after a state
     if "notice at collection" in t:
         score += 20
     if "privacy" in t or "privacy" in h:

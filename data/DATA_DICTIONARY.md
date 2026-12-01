@@ -51,7 +51,7 @@ Manual decisions on doubtful policy URLs, applied by stage 2 on every run.
 | `discovery_method` | `str` | How it was found (for reference). |
 | `concern` | `str` | Why the URL looks doubtful. |
 | `corrected_privacy_policy_url` | `str` | Fill in to replace the URL; leave blank to confirm it. |
-| `corrected_state_notice_url` | `str` | Fill in to replace the state notice URL. |
+| `corrected_state_notice_url` | `str` | Fill in to replace the state notice URL, or `none` to remove a wrong one. |
 | `reviewed` | `str` | `yes` once decided; anything else is ignored. |
 
 ## `scrape_manifest.csv` (stage 3)
@@ -65,7 +65,7 @@ One row per document (a company's policy or state notice).
 | `doc_type` | `str` | `policy` or `state_notice`. |
 | `url` | `str` | URL scraped (from `companies_urls_500.csv`), possibly with a `#section`. |
 | `page_key` | `str` | Short hash of the URL without its `#section`; documents on the same page share it. |
-| `method` | `str` | `rendered` (headless browser), `direct` (plain request), `pdf`, `wayback`, or `failed`. |
+| `method` | `str` | `rendered` (headless browser), `direct` (plain request), `pdf`, `wayback`, `manual` (saved by hand in a browser into `data/manual_pages/`; `fetched_at_utc` is the file's save time), or `failed`. |
 | `http_status` | `str` | HTTP status of the successful fetch. |
 | `final_url` | `str` | URL after redirects (or the Wayback snapshot). |
 | `fetched_at_utc` | `str` | When the page was fetched. |

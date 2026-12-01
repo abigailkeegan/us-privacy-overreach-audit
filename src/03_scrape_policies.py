@@ -12,6 +12,10 @@ For every unique page in data/companies_urls_500.csv:
    (trafilatura); navigation, footers and cookie banners are dropped.
 5. A state notice that is a section of a page (#california-rights) is cut down
    to just that section.
+6. Pages a site won't serve to automated browsers (CAPTCHAs, "Access Denied",
+   robots.txt) can be saved by hand from a normal browser into data/manual_pages/
+   and are loaded from there instead (method "manual"). Run with --list-manual
+   to see which pages are missing and the file name to save each one as.
 
 Every document is logged in data/scrape_manifest.csv with its source URL, the
 final URL after redirects, UTC fetch time, SHA-256 of the raw bytes, method,
@@ -39,13 +43,15 @@ import trafilatura
 from bs4 import BeautifulSoup, NavigableString, Tag
 from tqdm import tqdm
 
-from website_discovery import HEADERS, USER_AGENT, allowed, is_block_page
+from website_discovery import HEADERS, NON_CONSUMER, USER_AGENT, allowed, is_block_page
 
 ROOT = Path(__file__).resolve().parent.parent
 URLS_CSV = ROOT / "data" / "companies_urls_500.csv"
 MANIFEST_CSV = ROOT / "data" / "scrape_manifest.csv"
 RAW_DIR = ROOT / "data" / "raw"
 TEXT_DIR = ROOT / "data" / "policies"
+MANUAL_DIR = ROOT / "data" / "manual_pages"
+MANUAL_EXTS = (".html", ".htm", ".pdf")
 
 CONCURRENCY = 4
 CHECKPOINT_EVERY = 25    # pages between manifest saves
@@ -100,8 +106,22 @@ def now_utc() -> str:
 
 # --- text extraction ----------------------------------------------------------------
 
+def drop_old_versions(html: str) -> str:
+    """Remove superseded versions that some legal-page platforms keep in the page, hidden
+    (Angi and Poshmark: every past version of every contract, as hidden .version-container
+    divs). Only hidden containers marked as versions go; hidden accordions are kept."""
+    if "version-container" not in html:
+        return html
+    soup = BeautifulSoup(html, "lxml")
+    for el in soup.select(".version-container"):
+        if re.search(r"display\s*:\s*none", el.get("style") or ""):
+            el.decompose()
+    return str(soup)
+
+
 def extract_markdown(html: str, url: str) -> str:
     """Main text of a page as Markdown (headings, lists, tables), boilerplate removed."""
+    html = drop_old_versions(html)
     text = trafilatura.extract(html, url=url, output_format="markdown", include_tables=True,
                                include_links=False, include_comments=False, include_formatting=True,
                                favor_recall=True) or ""
@@ -167,22 +187,43 @@ def table_to_markdown(table: Tag) -> str:
     return "\n".join(lines)
 
 
-def extract_section(html: str, frag: str) -> str:
+def _letters(text: str) -> str:
+    return re.sub(r"[^a-z]", "", text.lower())
+
+
+def extract_section(html: str, frag: str, largest: bool = False) -> str:
     """Text of the section a #fragment points to: the element with that id (or name),
     or, if it is a heading, everything after it up to the next heading of the same or
-    higher level. Returns "" if the fragment can't be found."""
+    higher level. Returns "" if the fragment can't be found.
+
+    Matches, in order: the exact id or name; the same id ignoring punctuation
+    ("privacypolicy"); an id containing the fragment ("section-california"); a heading
+    whose text contains it ("Indeed's Privacy Policy" for #privacypolicy, when the site
+    resolves fragments in JavaScript); the last two compete in one ranking. Ids and headings for job applicants, employees or
+    vendors never match. `largest` breaks ties toward the biggest section (a whole policy
+    on a shared legal page) instead of the smallest (a state notice inside a policy).
+    """
     if not frag:
         return ""
-    soup = BeautifulSoup(html, "lxml")
+    soup = BeautifulSoup(drop_old_versions(html), "lxml")
+    key = _letters(frag)
+
+    def consumer(text):
+        return not NON_CONSUMER.search(text.lower())
+
     matches = soup.find_all(id=frag) or soup.find_all(attrs={"name": frag})
-    if not matches:
-        # Some sites put a variant of the id on a wrapper ("section-california").
-        matches = soup.find_all(id=re.compile(re.escape(frag), re.IGNORECASE))
+    if not matches and key:
+        matches = [el for el in soup.find_all(id=True) if _letters(el["id"]) == key]
+    if not matches and len(key) >= 5:
+        # Some sites put a variant of the id on a wrapper ("section-california"); others resolve the
+        # fragment in JavaScript, so only a heading carries the words. Both compete in the ranking below.
+        matches = [el for el in soup.find_all(id=True) if key in _letters(el["id"]) and consumer(el["id"])]
+        matches += [h for h in soup.find_all(re.compile(r"^h[1-6]$"))
+                    if key in _letters(h.get_text()) and consumer(h.get_text())]
     # Pages sometimes repeat an id (empty tab labels, mobile/desktop copies, or P&G's one id on
-    # every country's button). Keep the most specific match: the smallest section with real
-    # text, so neither an empty label nor a whole-page container wins.
-    # Rank by how well each match's own label matches the fragment's words
-    # ("statePrivacyNotice" -> state, privacy, notice), then prefer the smallest real section.
+    # every country's button). Rank by how well each match's own label matches the fragment's
+    # words ("statePrivacyNotice" -> state, privacy, notice), then by section size, ignoring
+    # sections too short to be real.
     frag_words = set(re.findall(r"[a-z]+", re.sub(r"([a-z])([A-Z])", r"\1 \2", frag).lower())) - {"us", "the"}
 
     def label_overlap(el):
@@ -193,7 +234,8 @@ def extract_section(html: str, frag: str) -> str:
     real = [(ov, sec) for ov, sec in sections if word_count(sec) >= 15]
     if not real:
         return max((sec for _, sec in sections), key=word_count, default="")
-    return min(real, key=lambda t: (-t[0], word_count(t[1])))[1]
+    size = (lambda sec: -word_count(sec)) if largest else word_count
+    return min(real, key=lambda t: (-t[0], size(t[1])))[1]
 
 
 def _section_from(el: Tag) -> str:
@@ -388,6 +430,62 @@ async def scrape_page(context, url: str) -> dict:
 
 # --- documents and manifest ------------------------------------------------------------
 
+# --- pages saved by hand ----------------------------------------------------------------
+
+def manual_name(company: str, doc_type: str) -> str:
+    """File name (without extension) for a hand-saved page: 'trader-joe-s__policy'."""
+    return re.sub(r"[^a-z0-9]+", "-", company.lower()).strip("-") + "__" + doc_type
+
+
+def manual_file(company: str, doc_type: str) -> Path | None:
+    for ext in MANUAL_EXTS:
+        path = MANUAL_DIR / (manual_name(company, doc_type) + ext)
+        if path.exists():
+            return path
+    return None
+
+
+def manual_files(docs: pd.DataFrame) -> dict[str, Path]:
+    """page_key -> hand-saved file, for documents that have one."""
+    found = {}
+    for d in docs.to_dict("records"):
+        path = manual_file(d["company"], d["doc_type"])
+        if path:
+            found.setdefault(page_key(d["url"]), path)
+    return found
+
+
+def load_manual(path: Path, url: str) -> dict:
+    """A page record (same shape as scrape_page's) from a file saved in a browser.
+    fetched_at is the file's modification time: when it was saved."""
+    raw = path.read_bytes()
+    saved = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    base = {"method": "manual", "status": "manual", "final_url": url, "raw": raw, "fetched_at": saved,
+            "wayback_snapshot": "", "error": "", "manual_file": str(path.relative_to(ROOT))}
+    if raw[:5] == b"%PDF-":
+        text, html, ext = pdf_to_text(raw), "", "pdf"
+    else:
+        html = raw.decode("utf-8", errors="replace")
+        text, ext = extract_markdown(html, url), "html"
+    if word_count(text) < MIN_WORDS:
+        return {**base, "method": "failed", "raw": b"", "raw_ext": "", "html": "", "text": "",
+                "error": f"manual file has under {MIN_WORDS} words: {base['manual_file']}"}
+    return {**base, "raw_ext": ext, "html": html, "text": text}
+
+
+def list_manual(docs: pd.DataFrame, manifest: pd.DataFrame | None) -> pd.DataFrame:
+    """Documents with no text yet, and the file name to save each one as."""
+    failed = set()
+    if manifest is not None and not manifest.empty:
+        bad = manifest[manifest["method"] == "failed"]
+        failed = set(zip(bad["company"], bad["doc_type"]))
+    todo = docs[[(c, t) in failed for c, t in zip(docs["company"], docs["doc_type"])]].copy()
+    todo["save_as"] = [f"data/manual_pages/{manual_name(c, t)}.html (or .pdf)"
+                       for c, t in zip(todo["company"], todo["doc_type"])]
+    todo["already_saved"] = [bool(manual_file(c, t)) for c, t in zip(todo["company"], todo["doc_type"])]
+    return todo[["company", "doc_type", "url", "save_as", "already_saved"]]
+
+
 def documents(urls_csv: Path) -> pd.DataFrame:
     """One row per (company, doc_type) with a URL to scrape."""
     df = pd.read_csv(urls_csv, keep_default_na=False)
@@ -406,27 +504,39 @@ def save_page(key: str, page: dict) -> tuple[str, str]:
     TEXT_DIR.mkdir(parents=True, exist_ok=True)
     raw_path = RAW_DIR / f"{key}.{page['raw_ext']}"
     raw_path.write_bytes(page["raw"])
-    text_path = TEXT_DIR / f"{key}.md"
-    text_path.write_text(page["text"])
-    return str(raw_path.relative_to(ROOT)), str(text_path.relative_to(ROOT))
+    return str(raw_path.relative_to(ROOT)), save_page_text(key, page["text"])
+
+
+def save_page_text(key: str, text: str) -> str:
+    TEXT_DIR.mkdir(parents=True, exist_ok=True)
+    path = TEXT_DIR / f"{key}.md"
+    path.write_text(text)
+    return str(path.relative_to(ROOT))
 
 
 def document_text(doc_url: str, doc_type: str, key: str, page: dict) -> tuple[str, bool]:
-    """Text for one document: the whole page, or for a state notice with a #fragment,
-    just that section (saved separately). Returns (text_path, section_found)."""
+    """Text for one document: the whole page, or, when the URL has a #fragment, just that section
+    (saved separately). Returns (text_path, section_found).
+
+    State notices accept any real section (15+ words). A policy's fragment marks it on a shared legal
+    page (terms + privacy + more), so its section is used only if it's a full policy (MIN_WORDS+);
+    otherwise the whole page is kept.
+    """
     frag = fragment(doc_url)
-    if doc_type == "state_notice" and frag and page["html"]:
-        section = extract_section(page["html"], frag)
-        if word_count(section) >= 15:  # more than a bare heading
-            slug = re.sub(r"[^a-z0-9]+", "-", frag.lower()).strip("-")[:60] or "section"
-            path = TEXT_DIR / f"{key}__{slug}.md"
-            path.write_text(section)
-            return str(path.relative_to(ROOT)), True
-        return str((TEXT_DIR / f"{key}.md").relative_to(ROOT)), False
-    return str((TEXT_DIR / f"{key}.md").relative_to(ROOT)), True
+    whole = str((TEXT_DIR / f"{key}.md").relative_to(ROOT))
+    if not (frag and page["html"]):
+        return whole, True
+    section = extract_section(page["html"], frag, largest=doc_type == "policy")
+    if word_count(section) >= (15 if doc_type == "state_notice" else MIN_WORDS):
+        slug = re.sub(r"[^a-z0-9]+", "-", frag.lower()).strip("-")[:60] or "section"
+        path = TEXT_DIR / f"{key}__{slug}.md"
+        path.write_text(section)
+        return str(path.relative_to(ROOT)), True
+    return whole, False
 
 
-async def scrape_all(docs: pd.DataFrame, done_keys: set[str], on_checkpoint=None) -> dict[str, dict]:
+async def scrape_all(docs: pd.DataFrame, done_keys: set[str], on_checkpoint=None,
+                     manual: dict[str, Path] | None = None) -> dict[str, dict]:
     from playwright.async_api import async_playwright
 
     urls = {}
@@ -444,14 +554,20 @@ async def scrape_all(docs: pd.DataFrame, done_keys: set[str], on_checkpoint=None
                                             viewport={"width": 1366, "height": 900})
         bar = tqdm(total=len(todo), desc="Scraping pages")
 
-        async def one(key, url):
+        async def fetch(url):
             async with sem:
                 try:
-                    page = await asyncio.wait_for(scrape_page(context, url), PAGE_HARD_LIMIT_S)
+                    return await asyncio.wait_for(scrape_page(context, url), PAGE_HARD_LIMIT_S)
                 except asyncio.TimeoutError:
-                    page = {"method": "failed", "status": "", "final_url": url, "raw": b"", "raw_ext": "",
+                    return {"method": "failed", "status": "", "final_url": url, "raw": b"", "raw_ext": "",
                             "html": "", "text": "", "fetched_at": now_utc(), "wayback_snapshot": "",
                             "error": "page_hard_timeout"}
+
+        async def one(key, url):
+            if manual and key in manual:
+                page = await asyncio.to_thread(load_manual, manual[key], url)   # saved by hand: no network
+            else:
+                page = await fetch(url)
             if page["method"] != "failed":
                 page["raw_path"], page["text_path"] = save_page(key, page)
                 page["sha256"] = hashlib.sha256(page["raw"]).hexdigest()
@@ -507,7 +623,31 @@ def write_manifest(docs: pd.DataFrame, pages: dict[str, dict], previous: pd.Data
     return manifest
 
 
-def main(refresh: bool = False, limit: list[str] | None = None) -> pd.DataFrame:
+def pages_from_raw(previous: pd.DataFrame) -> dict[str, dict]:
+    """Rebuild page records from the raw files already saved, without the network, so text
+    extraction can be redone after the extraction code changes. Fetch provenance (method,
+    status, URLs, time, hash) is carried over from the manifest unchanged."""
+    pages = {}
+    for r in previous[previous["method"] != "failed"].to_dict("records"):
+        raw = ROOT / r["raw_path"] if r["raw_path"] else None
+        if r["page_key"] in pages or raw is None or not raw.exists():
+            continue
+        data = raw.read_bytes()
+        if raw.suffix == ".pdf":
+            html, text = "", pdf_to_text(data)
+        else:
+            html = data.decode("utf-8", errors="replace")
+            text = extract_markdown(html, r["final_url"] or r["url"])
+        page = {"method": r["method"], "status": r["http_status"], "final_url": r["final_url"], "raw": data,
+                "raw_ext": raw.suffix[1:], "html": html, "text": text, "fetched_at": r["fetched_at_utc"],
+                "wayback_snapshot": r["wayback_snapshot"], "error": r["error"], "sha256": r["sha256_raw"],
+                "raw_path": r["raw_path"]}
+        page["text_path"] = save_page_text(r["page_key"], text)
+        pages[r["page_key"]] = page
+    return pages
+
+
+def main(refresh: bool = False, limit: list[str] | None = None, reextract: bool = False) -> pd.DataFrame:
     docs = documents(URLS_CSV)
     if limit:
         docs = docs[docs["company"].isin(limit)]
@@ -518,10 +658,26 @@ def main(refresh: bool = False, limit: list[str] | None = None) -> pd.DataFrame:
         ok = previous[(previous["method"] != "failed") & previous["text_path"].map(lambda p: bool(p) and (ROOT / p).exists())]
         done_keys = set(ok["page_key"])
 
+    # A hand-saved file wins over anything fetched, unless that exact file is already loaded.
+    manual = manual_files(docs)
+    if manual:
+        loaded = {}
+        if previous is not None and not previous.empty:
+            m = previous[previous["method"] == "manual"]
+            loaded = dict(zip(m["page_key"], m["sha256_raw"]))
+        for key, path in manual.items():
+            if loaded.get(key) != hashlib.sha256(path.read_bytes()).hexdigest():
+                done_keys.discard(key)
+
     def checkpoint(pages):
         write_manifest(docs, pages, previous, limit)
 
-    pages = asyncio.run(scrape_all(docs, done_keys, on_checkpoint=checkpoint))
+    pages = {}
+    if reextract and previous is not None and not previous.empty:
+        prev = previous[previous["company"].isin(limit)] if limit else previous
+        pages = {k: p for k, p in pages_from_raw(prev).items() if k in done_keys}
+        print(f"Re-extracted text for {len(pages)} pages from saved raw files.")
+    pages.update(asyncio.run(scrape_all(docs, done_keys, on_checkpoint=checkpoint, manual=manual)))
     manifest = write_manifest(docs, pages, previous, limit)
 
     ok = manifest[manifest["method"] != "failed"]
@@ -545,5 +701,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--refresh", action="store_true", help="re-scrape pages already in the manifest")
     parser.add_argument("--companies", nargs="+", help="only scrape these companies (for testing)")
+    parser.add_argument("--reextract", action="store_true",
+                        help="redo text extraction from saved raw pages (no refetch) after changing the extractor")
+    parser.add_argument("--list-manual", action="store_true",
+                        help="list pages with no text yet and the file name to save each one as, then exit")
     args = parser.parse_args()
-    sys.exit(0 if main(refresh=args.refresh, limit=args.companies) is not None else 1)
+    if args.list_manual:
+        prev = pd.read_csv(MANIFEST_CSV, keep_default_na=False) if MANIFEST_CSV.exists() else None
+        todo = list_manual(documents(URLS_CSV), prev)
+        pd.set_option("display.max_colwidth", 90, "display.width", 250)
+        print(todo.to_string(index=False) if len(todo) else "Every document has text.")
+        print(f"\n{len(todo)} documents missing; {int(todo['already_saved'].sum()) if len(todo) else 0} already saved.")
+        sys.exit(0)
+    sys.exit(0 if main(refresh=args.refresh, limit=args.companies, reextract=args.reextract) is not None else 1)

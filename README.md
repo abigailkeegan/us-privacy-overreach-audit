@@ -116,6 +116,8 @@ python src/01_build_companies.py   # -> data/companies_seed_500.csv
 python src/02_discover_urls.py     # -> data/companies_urls_500.csv (resumable; --no-search skips the search fallback)
 
 python src/03_scrape_policies.py   # -> data/scrape_manifest.csv + data/policies/*.md (~45 min, resumable)
+python src/03_scrape_policies.py --list-manual   # pages sites refuse to serve: save them by hand (data/manual_pages/README.md)
+python src/03_scrape_policies.py --reextract     # redo text extraction from saved pages, no refetch
 
 pytest tests                       # offline tests
 ```

@@ -419,7 +419,7 @@ def apply_review(results: dict, review_csv: Path) -> list[str]:
 
     For rows marked reviewed = "yes": a filled-in corrected URL replaces the
     discovered one (discovery_method becomes "manual"); with no correction, the
-    current URL is confirmed. Either way the row is no longer flagged for review.
+    current URL is confirmed. A corrected state notice of "none" removes the state notice. Either way the row is no longer flagged for review.
     Applied on every run, so manual work survives reruns. Returns the companies applied.
     """
     if not review_csv.exists():
@@ -436,8 +436,10 @@ def apply_review(results: dict, review_csv: Path) -> list[str]:
             row["discovery_method"] = "manual"
             row["state_notice_url"] = ""  # came from the wrong page; looked up again from the corrected one
             row["manual_state_checked"] = False
-        if r.get("corrected_state_notice_url", "").strip():
-            row["state_notice_url"] = r["corrected_state_notice_url"].strip()
+        state = r.get("corrected_state_notice_url", "").strip()
+        if state:
+            # "none" removes a wrong state notice (e.g. the policy itself holds the state section).
+            row["state_notice_url"] = "" if state.lower() == "none" else state
             row["manual_state_checked"] = True
         row["main_domain_match"] = policy_domain_match(row)
         row["needs_manual_review"] = False

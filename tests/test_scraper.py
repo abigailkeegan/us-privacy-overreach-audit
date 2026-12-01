@@ -183,7 +183,8 @@ def _fake_env(tmp_path, monkeypatch, companies):
     monkeypatch.setitem(sys.modules, "playwright.async_api",
                         types.SimpleNamespace(async_playwright=lambda: _FakePlaywright()))
     for name, val in (("ROOT", tmp_path), ("TEXT_DIR", tmp_path / "policies"), ("RAW_DIR", tmp_path / "raw"),
-                      ("MANIFEST_CSV", tmp_path / "manifest.csv"), ("URLS_CSV", tmp_path / "urls.csv")):
+                      ("MANIFEST_CSV", tmp_path / "manifest.csv"), ("URLS_CSV", tmp_path / "urls.csv"),
+                      ("MANUAL_DIR", tmp_path / "manual_pages")):
         monkeypatch.setattr(scraper, name, val)
     monkeypatch.setattr(scraper, "CHECKPOINT_EVERY", 2)
     pd.DataFrame([{"company": c, "utility_tier": "Tier 2", "privacy_policy_url": f"https://{c.lower()}.com/privacy",
@@ -242,3 +243,112 @@ def test_render_that_never_finishes_times_out(monkeypatch):
     res = asyncio.run(scraper.fetch_rendered(Ctx(), "https://slow.example.com/privacy"))
     assert res["status"] == "error: render_hard_timeout" and res["content"] == b""
     assert HungPage.closed
+
+
+def test_policy_fragment_cuts_section_only_if_full_policy(tmp_path, monkeypatch):
+    monkeypatch.setattr(scraper, "ROOT", tmp_path)
+    monkeypatch.setattr(scraper, "TEXT_DIR", tmp_path / "policies")
+    (tmp_path / "policies").mkdir()
+    legal = (f'<h2 id="terms">Terms of Use</h2><p>{"You agree to these terms. " * 300}</p>'
+             f'<h2 id="privacy-policy">Privacy Policy</h2><p>{FILLER}</p><h2 id="top">Top</h2><p>Back.</p>')
+    path, found = scraper.document_text("https://x.com/legal#privacy-policy", "policy", "k", {"html": legal})
+    text = (tmp_path / path).read_text()
+    assert found and "We collect information" in text and "You agree" not in text
+    path, found = scraper.document_text("https://x.com/legal#top", "policy", "k", {"html": legal})
+    assert path.endswith("k.md") and not found    # a stub section never replaces the policy
+
+
+# --- pages saved by hand ----------------------------------------------------------------
+
+def _manual_dir(tmp_path, monkeypatch):
+    d = tmp_path / "manual_pages"
+    d.mkdir(exist_ok=True)
+    monkeypatch.setattr(scraper, "MANUAL_DIR", d)
+    return d
+
+
+def test_manual_name():
+    assert scraper.manual_name("Trader Joe's", "policy") == "trader-joe-s__policy"
+    assert scraper.manual_name("Charter Spectrum", "state_notice") == "charter-spectrum__state_notice"
+
+
+def test_manual_page_used_instead_of_fetching(tmp_path, monkeypatch):
+    import pandas as pd
+    _fake_env(tmp_path, monkeypatch, ["Acme", "Globex"])
+    d = _manual_dir(tmp_path, monkeypatch)
+    (d / "globex__policy.html").write_text(POLICY)
+    fetched = []
+    original = scraper.scrape_page
+
+    async def spy(context, url):
+        fetched.append(url)
+        return await original(context, url)
+    monkeypatch.setattr(scraper, "scrape_page", spy)
+    scraper.main()
+    m = pd.read_csv(tmp_path / "manifest.csv", keep_default_na=False).set_index("company")
+    assert m.loc["Globex", "method"] == "manual" and m.loc["Acme", "method"] == "direct"
+    assert fetched == ["https://acme.com/privacy"]              # Globex never touched the network
+    assert "Biometric" in (tmp_path / m.loc["Globex", "text_path"]).read_text()
+
+    fetched.clear()
+    scraper.main()                                              # unchanged file: not reloaded
+    assert fetched == [] and pd.read_csv(tmp_path / "manifest.csv").set_index("company").loc["Globex", "method"] == "manual"
+
+
+def test_manual_page_too_short_is_failed(tmp_path, monkeypatch):
+    d = _manual_dir(tmp_path, monkeypatch)
+    monkeypatch.setattr(scraper, "ROOT", tmp_path)
+    path = d / "acme__policy.html"
+    path.write_text("<html><body><h1>Verify you are human</h1></body></html>")
+    page = scraper.load_manual(path, "https://acme.com/privacy")
+    assert page["method"] == "failed" and "under" in page["error"]
+
+
+def test_list_manual(tmp_path, monkeypatch):
+    import pandas as pd
+    _manual_dir(tmp_path, monkeypatch)
+    docs = pd.DataFrame([{"company": "Trader Joe's", "utility_tier": "Tier 2", "doc_type": "policy", "url": "https://t.com/p"},
+                         {"company": "Acme", "utility_tier": "Tier 2", "doc_type": "policy", "url": "https://a.com/p"}])
+    manifest = pd.DataFrame([{"company": "Trader Joe's", "doc_type": "policy", "method": "failed"},
+                             {"company": "Acme", "doc_type": "policy", "method": "rendered"}])
+    todo = scraper.list_manual(docs, manifest)
+    assert list(todo["company"]) == ["Trader Joe's"]
+    assert todo.iloc[0]["save_as"].startswith("data/manual_pages/trader-joe-s__policy.html")
+
+
+def test_hidden_old_versions_dropped_and_heading_fallback():
+    # Angi/Poshmark: every past version sits in the page as a hidden .version-container, and
+    # the #fragment is resolved in JavaScript, so only a heading carries "Privacy Policy".
+    cur = " ".join(["Current policy: we share identifiers with advertising partners."] * 30)
+    old = " ".join(["Old policy text from 2019."] * 300)
+    html = (f'<h2>Terms of Service</h2><h3 id="your-privacy">3. Your Privacy</h3><p>{"See our policy. " * 5}</p>'
+            f'<h2>Privacy Policy</h2><div class="version-container" style="display: block;"><p>{cur}</p></div>'
+            f'<div class="version-container" style="display: none;"><p>{old}</p></div>'
+            f'<h2>Applicant Privacy Policy</h2><p>{"Job applicants. " * 200}</p>')
+    text = scraper.extract_section(html, "privacy-policy", largest=True)
+    assert "advertising partners" in text and "2019" not in text and "applicants" not in text.lower()
+    assert "2019" not in scraper.extract_markdown(html, "https://x.com/legal")
+
+
+def test_variant_id_never_matches_applicant_notice():
+    html = (f'<div id="applicant-privacy-policy"><p>{"Job applicant data. " * 100}</p></div>'
+            f'<h2>Whisker Privacy Notice</h2><p>{FILLER}</p>')
+    text = scraper.extract_section(html, "privacy-policy", largest=True)
+    assert "applicant" not in text.lower()
+
+
+def test_reextract_rebuilds_text_without_fetching(tmp_path, monkeypatch):
+    import pandas as pd
+    _fake_env(tmp_path, monkeypatch, ["Acme"])
+    scraper.main()
+    m = pd.read_csv(tmp_path / "manifest.csv", keep_default_na=False)
+    text = tmp_path / m.loc[0, "text_path"]
+    text.write_text("stale")
+
+    async def no_fetch(context, url):
+        raise AssertionError("re-extraction must not fetch")
+    monkeypatch.setattr(scraper, "scrape_page", no_fetch)
+    scraper.main(reextract=True)
+    m2 = pd.read_csv(tmp_path / "manifest.csv", keep_default_na=False)
+    assert text.read_text() != "stale"
+    assert m2.loc[0, "fetched_at_utc"] == m.loc[0, "fetched_at_utc"] and m2.loc[0, "sha256_raw"] == m.loc[0, "sha256_raw"]
