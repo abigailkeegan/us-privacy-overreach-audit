@@ -147,6 +147,12 @@ def verb_ok(doc, lemmas: set[str]) -> bool:
         negated = any(c.dep_ == "neg" for c in head.children) or any(c.dep_ == "neg" for c in tok.children) \
             or any(c.lower_ in ("no", "never") for c in tok.children)
         subjects = [c for c in head.children if c.dep_ in ("nsubj", "nsubjpass")]
+        if not subjects and head.dep_ in ("xcomp", "ccomp"):
+            # "if you wish to receive notifications": the reader receives, so this verb doesn't count,
+            # but it doesn't veto another verb in the sentence ("we collect your number when you choose to receive texts").
+            inherited = [c for c in head.head.children if c.dep_ == "nsubj"]
+            if any(s.lemma_.lower() in NOT_THE_COMPANY or s.lower_ in NOT_THE_COMPANY for s in inherited):
+                continue
         other = any(s.lemma_.lower() in NOT_THE_COMPANY or s.lower_ in NOT_THE_COMPANY for s in subjects
                     if s.dep_ == "nsubj")
         if negated or other:

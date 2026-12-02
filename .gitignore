@@ -29,4 +29,4 @@ data/extracted_nlp_*.csv
 data/*.backup.xlsx
 # Collection measures: item-level hits and spot-check quote policy text.
 data/collection_items.csv
-data/spotcheck_collection.csv
+data/spotcheck_collection*.csv

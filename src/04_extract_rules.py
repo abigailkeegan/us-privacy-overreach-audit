@@ -139,7 +139,7 @@ def table_cells(row: str) -> list[str]:
 def column_kind(header: str) -> set[str]:
     # Only the header's main phrase: Nissan's "When and to Whom Nissan Discloses the Data *If the
     # disclosure is considered a 'sale' ... it appears in Bold" is a disclosure column, not a sale column.
-    h = re.split(r"\\?\*|\(", header)[0].lower()
+    h = re.split(r"\\?\*|\(", re.sub(r"^[\s*_]+|[\s*_]+$", "", header))[0].lower()   # **Collected?** is bold, not a note
     kinds = set()
     if re.search(r"\bsold\b|\bsale\b|\bsell", h):
         kinds.add("sold")

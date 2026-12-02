@@ -30,6 +30,7 @@ Outputs:
 Measurement error is estimated by a spot-check:
   python src/05_collection_metrics.py --sample 50      writes data/spotcheck_collection.csv to mark
   python src/05_collection_metrics.py --score-sample   precision with a 95% Wilson interval
+  add --round 2 (3, ...) for a fresh sample after fixes, in its own file
 """
 
 import argparse
@@ -47,6 +48,11 @@ ITEMS_CSV = ROOT / "data" / "data_items.csv"
 METRICS_CSV = ROOT / "data" / "collection_metrics.csv"
 HITS_CSV = ROOT / "data" / "collection_items.csv"
 SPOTCHECK_CSV = ROOT / "data" / "spotcheck_collection.csv"
+
+
+def spotcheck_path(round_: int) -> Path:
+    """Round 1 is data/spotcheck_collection.csv; later rounds (after fixes) get their own file."""
+    return SPOTCHECK_CSV if round_ == 1 else SPOTCHECK_CSV.with_name(f"spotcheck_collection_round{round_}.csv")
 SEED = 20261201
 
 
@@ -73,6 +79,52 @@ BULLET = re.compile(r"^\s*([-*•▪◦·]|\d+[.)]\s|\(?[a-z]\)\s)")
 # Information the reader gives the company is collection too ("you may provide your name ...").
 YOU_PROVIDE = re.compile(r"\byou (may |can |might |choose to |will |also )?(provide|give|submit|enter|upload)\b|\byou (may |can )?share\b[^.]{0,60}\bwith us\b", re.I)
 TO_OTHERS = re.compile(r"\b(third[- ]part|advertis|other users|friends|the public|publicly|partners)", re.I)
+# Data about people other than customers: job applicants, employees, franchisees, contractors.
+# A line is about them when it is about applying for a job with this company, when it starts with
+# one of these groups ("| Job Applicants | ...", "From job applicants, we ..."), or when it names
+# one and never the customer ("you", "customers", ...). Applying for credit, or for jobs on a jobs
+# site (LinkedIn, Indeed), is customer activity.
+APPLYING = re.compile(r"\b(if|when|where|once) you apply (to us )?for (a job|employment|a position|a role)( with us)?(?=[,.;:)]| we\b)"
+                      r"|\bapply(ing)? for (a job|employment|a position|a role) (with|at) (us|our company)\b"
+                      r"|\byour (job|employment) application (with|to) us\b"
+                      r"|\b(if|when|where) you are (a|an|one of our) [^,.;]{0,40}\b(applicants?|employees?|team members?|candidates?"
+                      r"|contractors?|franchisees?|staff)\b", re.I)
+NON_CUSTOMER = re.compile(r"\b(job|employment) applicants?\b|\bapplicants? for (employment|a job|positions?)\b"
+                          r"|\b(job|employment) candidates?\b|\bcandidates? for employment\b"
+                          r"|\b(potential |prospective )?franchisees?\b|\b(our|current|former|prospective) (employees|staff|personnel|workers)\b"
+                          r"|\bindependent contractors\b", re.I)
+LEAD = re.compile(r"^[\s|*#•▪◦·\-\d.)(]*((personal )?(information|data) (from|about|of|for|regarding) |from |for |about |our )?", re.I)
+CUSTOMER = re.compile(r"\byou\b|\byour\b|\bcustomers?\b|\bconsumers?\b|\busers?\b|\bvisitors?\b|\bguests?\b"
+                      r"|\bmembers?\b|\bpatients?\b|\bshoppers?\b", re.I)
+# Lead-ins and headings about what data is used for ("We may use the information we collect for the
+# purposes below:"), not what is collected: a use/purpose phrase that comes before any collection phrase.
+PURPOSE_PHRASE = re.compile(r"\bpurposes?\b|\bwe (may )?(use|disclose|share)\b|\bhow (we|do we) (use|share|disclose)\b"
+                            r"|\buses? of (your )?(personal )?(information|data)\b|\bwhy we\b", re.I)
+# Sections on the reader's choices ("Your Choices", "Your Privacy Rights", "Opting out") describe
+# settings and requests, not collection: their prose is skipped.
+CHOICES_HEADING = re.compile(r"\byour (privacy )?(choices|rights|options)\b|\bopt(ing)?[- ]?out\b|\bunsubscrib"
+                             r"|\bmanag\w* (your )?(preferences|communications|settings)", re.I)
+PURPOSE_BULLET = re.compile(r"^\W*(\d+[.)]\s*)?to [a-z]+\b", re.I)
+
+
+def about_non_customers(line: str, heading: bool = False) -> bool:
+    """Table rows and headings count only when they start with the group ("| Job Applicants |",
+    "## Information from job applicants"): rows that list customers and applicants together, or a
+    stray "Affiliates / franchisees - No", stay."""
+    lead = LEAD.match(line).end()
+    m = NON_CUSTOMER.search(line)
+    if heading or line.startswith("|"):
+        first = line.split("|")[1] if line.startswith("|") else line
+        return bool(APPLYING.search(first)) or bool((m := NON_CUSTOMER.search(first)) and m.start() <= LEAD.match(first).end())
+    if APPLYING.search(line):
+        return True
+    return bool(m) and (m.start() <= lead or not CUSTOMER.search(line))
+
+
+def purpose_heading(line: str) -> bool:
+    p = PURPOSE_PHRASE.search(line)
+    c = COLLECTION_HEADING.search(line)
+    return bool(p) and (c is None or p.start() < c.start())
 
 
 def is_heading(line: str) -> bool:
@@ -124,7 +176,7 @@ def load_items(path: Path = ITEMS_CSV) -> list[tuple[str, str, re.Pattern]]:
 
 def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
     """(context, line) for every line that states collection."""
-    out, in_section, header = [], False, []
+    out, in_section, skip_section, choices, header = [], False, False, False, []
     prose = []
     for raw in unwrap(text).splitlines():
         line = raw.strip()
@@ -138,7 +190,7 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
             if not has_cat and any(rules.column_kind(c) for c in cells):
                 header = cells
                 continue
-            if has_cat:
+            if has_cat and not about_non_customers(line):
                 said_no = any(i < len(header) and "collected" in rules.column_kind(header[i]) and rules.NO_VALUE.match(cell)
                               for i, cell in enumerate(cells))
                 if not said_no and not NEGATED_COLLECTION.search(line):
@@ -146,18 +198,27 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
             continue
         header = []
         if is_heading(line):
-            in_section = bool(COLLECTION_HEADING.search(line))
+            # A heading about applicants/employees, or about uses and purposes, ends the collection section;
+            # lines under a non-customer heading are skipped until the next heading.
+            off_topic = len(line.split()) <= 15 and about_non_customers(line, heading=True)
+            in_section = bool(COLLECTION_HEADING.search(line)) and not off_topic and not purpose_heading(line)
+            skip_section = off_topic
+            choices = not in_section and bool(CHOICES_HEADING.search(line))
             if in_section and len(line.split()) > 15:      # heading and its section text on one line
                 out.append(("section", line))
             continue
         if rules.RIGHTS_TALK.search(line) or YOUR_RIGHTS.search(line) or NEGATED_COLLECTION.search(line):
             continue
+        if skip_section or about_non_customers(line):
+            continue
         if in_section:
-            out.append(("section", line))
-        else:
+            # "- To communicate with you" is a purpose, unless the bullet also says what is collected.
+            if not PURPOSE_BULLET.match(line) or COLLECT_RE.search(line) or YOU_PROVIDE.search(line):
+                out.append(("section", line))
+        elif not choices:
             prose.append(line)
     # Prose: sentences with a non-negated collection verb by the company (spaCy).
-    sentences = [s for l in prose for s in rules.lines(l)]
+    sentences = [s for l in prose for s in rules.lines(l) if not about_non_customers(s)]
     candidates = [s for s in sentences if COLLECT_RE.search(s)]
     for sent, doc in zip(candidates, nlp.pipe(candidates, batch_size=64)):
         if nlpx.verb_ok(doc, nlpx.COLLECT_LEMMAS):
@@ -168,14 +229,23 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
     return out
 
 
+def evidence_window(line: str, m: re.Match, width: int = 400) -> str:
+    """Up to `width` characters of the line, around the match: long lines (a whole section run
+    together) would otherwise cut the matched words off."""
+    if len(line) <= width:
+        return line
+    start = max(0, min(m.start() - width // 2, len(line) - width))
+    return ("…" if start else "") + line[start:start + width] + ("…" if start + width < len(line) else "")
+
+
 def measure(text: str, items, nlp) -> tuple[dict, list[dict]]:
     """Company-level measures and item-level hits for one company's text."""
     found_items: dict[str, tuple[str, str, str]] = {}      # item -> (category, context, evidence)
     found_cats: set[str] = set()
     for context, line in collection_lines(text, nlp):
         for item, cat, pattern in items:
-            if item not in found_items and pattern.search(line):
-                found_items[item] = (cat, context, line[:400])
+            if item not in found_items and (m := pattern.search(line)):
+                found_items[item] = (cat, context, evidence_window(line, m))
         for cat in CATEGORIES:
             if rules._CAT_RE[cat].search(line):
                 found_cats.add(cat)
@@ -233,11 +303,42 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     return centre - half, centre + half
 
 
-def draw_sample(hits: pd.DataFrame, n: int, seed: int = SEED) -> pd.DataFrame:
+def _norm(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", text.lower())
+
+
+def source_links(sample: pd.DataFrame, manifest: pd.DataFrame) -> tuple[list[str], list[str]]:
+    """For each hit, the document its evidence came from (policy or state_notice) and that
+    document's URL as fetched (a Wayback copy when the live page was not used)."""
+    docs = manifest[(manifest["quality"] == "ok") & (manifest["text_path"] != "")]
+    texts = {}
+    kinds, urls = [], []
+    for company, evidence in zip(sample["company"], sample["evidence"]):
+        snippet = " ".join(_norm(evidence).split()[3:13])
+        kind, url = "", ""
+        for d in docs[docs["company"] == company].to_dict("records"):
+            if d["text_path"] not in texts:
+                path = ROOT / d["text_path"]
+                texts[d["text_path"]] = _norm(path.read_text(encoding="utf-8")) if path.exists() else ""
+            if snippet and snippet in texts[d["text_path"]]:
+                kind, url = d["doc_type"], d["final_url"] or d["url"]
+                break
+        kinds.append(kind)
+        urls.append(url)
+    return kinds, urls
+
+
+def draw_sample(hits: pd.DataFrame, n: int, seed: int = SEED, manifest: pd.DataFrame | None = None) -> pd.DataFrame:
+    """A random sample of hits to mark by hand. `matched` shows the exact words that triggered the item;
+    `doc` and `url` say where the evidence came from, to read it in context."""
+    patterns = {item: pattern for item, _, pattern in load_items()}
     sample = hits.sample(n=min(n, len(hits)), random_state=seed).reset_index(drop=True)
+    sample["matched"] = [(m.group(0) if (m := patterns[i].search(e)) else "") if i in patterns else ""
+                         for i, e in zip(sample["item"], sample["evidence"])]
+    sample["doc"], sample["url"] = source_links(sample, manifest) if manifest is not None else ("", "")
     sample["correct"] = ""      # fill Y if the evidence says the company collects this item, else N
     sample["note"] = ""
-    return sample[["company", "item", "category", "context", "evidence", "correct", "note"]]
+    return sample[["company", "item", "matched", "category", "context", "evidence", "doc", "url", "correct", "note"]]
 
 
 def score_sample(sample: pd.DataFrame) -> dict:
@@ -254,18 +355,21 @@ def main() -> None:
     parser.add_argument("--companies", nargs="+")
     parser.add_argument("--sample", type=int, help="write a random spot-check sample of this many hits")
     parser.add_argument("--score-sample", action="store_true", help="score the marked spot-check sample")
+    parser.add_argument("--round", type=int, default=1, help="spot-check round: a new sample after fixes (default 1)")
     args = parser.parse_args()
     if args.score_sample:
-        r = score_sample(pd.read_csv(SPOTCHECK_CSV, keep_default_na=False))
+        r = score_sample(pd.read_csv(spotcheck_path(args.round), keep_default_na=False))
         print(f"Marked {r['marked']}: {r['correct']} correct -> precision {r['precision']:.0%} "
               f"(95% CI {r['ci_low']:.0%}-{r['ci_high']:.0%}); by context: {r['by_context']}")
         return
     if args.sample:
         hits = pd.read_csv(HITS_CSV, keep_default_na=False)
-        if SPOTCHECK_CSV.exists() and (pd.read_csv(SPOTCHECK_CSV, keep_default_na=False)["correct"] != "").any():
-            raise SystemExit(f"{SPOTCHECK_CSV.relative_to(ROOT)} already has marks; not overwriting.")
-        draw_sample(hits, args.sample).to_csv(SPOTCHECK_CSV, index=False)
-        print(f"Wrote {args.sample} random hits to {SPOTCHECK_CSV.relative_to(ROOT)}: mark 'correct' Y or N.")
+        out = spotcheck_path(args.round)
+        if out.exists() and (pd.read_csv(out, keep_default_na=False)["correct"] != "").any():
+            raise SystemExit(f"{out.relative_to(ROOT)} already has marks; not overwriting.")
+        manifest = pd.read_csv(MANIFEST_CSV, keep_default_na=False)
+        draw_sample(hits, args.sample, seed=SEED + args.round - 1, manifest=manifest).to_csv(out, index=False)
+        print(f"Wrote {args.sample} random hits to {out.relative_to(ROOT)}: mark 'correct' Y or N.")
         return
     metrics, hits = run(args.companies)
     metrics.to_csv(METRICS_CSV, index=False)

@@ -304,6 +304,49 @@ The lexicon was tuned against the CCPA's own category names, which appear in alm
 
 **Measurement error** is estimated by a spot-check: a random sample of item hits, each marked right or wrong from its quoted sentence (`--sample 50`, then `--score-sample` for precision with a 95% Wilson interval).
 
+Spot-check results:
+
+| Round | Sample | Precision (95% CI) | By context | Notes |
+|---|---|---|---|---|
+| 1 (2026-12-02) | 50 hits, 48 companies | 46/50 = 92% (81–97%) | table 17/17, section 22/25, sentence 7/8 | 4 errors, 4 causes: a chat "transcript" counted as school records; job-applicant data; "connected products" mentioned as a source, not a kind of data; a "we may use … for the purposes below" list read as a collection list |
+| 2 (2026-12-02) | 50 new hits, 46 companies, after the round-1 fixes | 43/50 = 86% (74–93%) | table 7/12, section 25/26, sentence 8/12 | 7 errors: job-applicant sentences the round-1 filter missed (2); "device information" counted as device model; a "Collected? NO" row counted (bold table header not recognised); bare "click" ("click here"); web server "log files" counted as crash data; "if you wish to receive notifications" read as collection |
+| 3 (2026-12-02) | 50 new hits, 47 companies, after the round-2 fixes | 49/50 = 98% (90–100%) | table 15/15, section 21/22, sentence 13/13 | 1 error: "please review" (a verb) counted as user content |
+
+Fixes after round 1: the school-records pattern needs an education context for "transcript"; the
+"smart home device data" item became "connected device data" and needs data from connected devices,
+not a mention of them; lines about job applicants, employees, franchisees or contractors are left out
+(a line that starts with the group, is about applying for a job with this company, or names the group
+and never the customer; headings like "Job Applicants" skip their section); headings and lead-ins where
+a use/purpose phrase comes before the collection phrase are not collection sections, and "To ..." bullets
+in a collection section count only when they also state collection. Together these removed 216 of
+15,962 item hits (1.4%) and changed the item count of 141 companies (mean −0.4); no hits were added.
+Precision measures whether counted items are real, not how many collected items are missed (recall).
+
+Fixes after round 2: bold table headers (`**Collected?**`) are recognised, so rows marked No are no
+longer counted (this also fixes the rules extractor); "device model and type" became "device
+information", matching general device wording on purpose; clickstream no longer matches a bare
+"click" (it still matches "clicks", "links you click", "clickstream"); crash data no longer matches
+"log files"; applicant sentences inside a paragraph, starting "Our job applicant ..." or "If you are a
+… job applicant" are left out; a verb whose implied subject is the reader ("if you wish to receive")
+no longer counts, without vetoing another verb in the sentence; prose under "Your Choices" / "Your
+Rights" / opt-out headings is skipped; evidence is a window around the matched words. Together these
+removed 364 and added 37 of 15,746 item hits and changed 208 companies' item counts (mean −0.6) and 41
+companies' breadth; tier medians barely moved. Of the round-2 sample, all 43 correct hits remain and
+6 of the 7 errors are gone; the seventh (Brunswick's "device information") is correct under the renamed
+item.
+
+Fix after round 3: "user content" no longer matches "review" or "comment" used as verbs or in contact lines
+("please review this policy", "questions or comments"); written reviews and comments still count ("post a
+review", "review or comment on our products", "comment cards"). This removed 65 user-content hits (65
+companies lose one "Other" item; breadth is unchanged); all 49 correct round-3 hits remain.
+
+Each round measures the version before its own fixes. Round 3, drawn after the round-1 and round-2 fixes,
+is the estimate to report for the final measures: **precision 98% (95% CI 90–100%)**. Its one error is now
+fixed, so it slightly understates the final version. Across the three rounds (150 hits) precision rose
+from 92% to 86% to 98%; the round-2 dip came from new patterns of error (bold table headers, catch-all
+lexicon phrases) that the round-1 sample happened not to contain, which is why fixes were checked against a
+fresh sample each time rather than the sample that found them.
+
 **Data quality.** Companies with almost no items flagged documents that weren't privacy policies but had passed the text-quality check (a parked domain's policy for Sony PlayStation, Vimeo's Seller Addendum, a Rivian blog post, Booking.com's terms). Those are corrected before analysis.
 
 ## 5. Measuring Overreach
