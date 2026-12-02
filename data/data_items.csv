@@ -1,0 +1,134 @@
+item,category,pattern
+name,Identifiers,(?<!domain )(?<!brand )(?<!product )(?<!company )(?<!business )(?<!file )\b(full |first |last |legal |your |user)?names?\b(?! of (the|a|our|any|third|such|each|that|this))
+email address,Identifiers,\be-?mail address
+postal address,Identifiers,\b(postal|mailing|home|billing|shipping|physical|street|delivery|residential) address
+phone number,Identifiers,\b(tele)?phone numbers?|\bmobile numbers?|\bcell(ular)? (phone )?numbers?
+IP address,Identifiers,\bIP address
+device identifier,Identifiers,\bdevice (id|ids|identifiers?)\b|\bUDID\b|\bIMEI\b|\bunique device
+advertising identifier,Identifiers,\badvertising (id|ids|identifiers?)\b|\bIDFA\b|\bAAID\b|\bMAID\b|\bmobile ad(vertising)? id
+MAC address,Identifiers,\bMAC address
+cookie identifier,Identifiers,\bcookie (id|ids|identifiers?)\b|\bunique identifiers?\b|\bonline identifiers?
+username,Identifiers,\buser ?names?\b|\bscreen ?names?\b|\bhandles?\b|\baccount (name|id|number)s?\b
+customer or loyalty number,Identifiers,\bcustomer (id|number)s?\b|\bloyalty (card |program |member(ship)? )?(number|id)s?\b|\bmember(ship)? (id|number)s?\b
+social media profile,Identifiers,\bsocial media (profile|account|handle|username)s?\b
+vehicle identification number,Identifiers,\bVIN\b|\bvehicle identification numbers?
+serial number,Identifiers,\bserial numbers?
+signature,Customer records,\bsignatures?\b
+payment card number,Customer records,\b(credit|debit|payment) card (number|information|details|data)|\bcard numbers?|\bcredit card\b
+bank account,Customer records,\bbank(ing)? account|\brouting numbers?|\baccount numbers? and routing
+payment information,Customer records,\bpayment (information|details|data|methods?)\b|\bbilling information
+insurance information,Customer records,\binsurance (policy |information|number|details)
+income or financial information,Customer records,\b(household )?income\b|\bfinancial information|\bcredit (score|history|report)s?
+physical description,Customer records,\bphysical (characteristics|description)
+age or date of birth,Protected classifications,\bdate of birth\b|\bbirth ?(date|day)s?\b|\b(your )?age\b(?! verification)
+gender or sex,Protected classifications,\bgender\b|\bsex\b(?! life| offender)
+marital status,Protected classifications,\bmarital status
+veteran or military status,Protected classifications,\bveteran|\bmilitary (status|service)
+disability,Protected classifications,\bdisabilit(y|ies)
+national origin,Protected classifications,\bnational origin|\bancestry\b
+demographic information,Protected classifications,\bdemographics?\b|\bdemographic (information|data)
+household composition,Protected classifications,\bhousehold (size|composition|members)|\bnumber of children|\bpresence of children
+purchase history,Commercial information,\bpurchase (history|records?|information|details)|\bpurchasing (history|habits|behaviou?r|tendencies)|\bproducts? (you )?(purchased|bought)
+transaction history,Commercial information,\btransaction (history|records?|information|details|data)
+order details,Commercial information,\border (history|information|details|data)
+products considered,Commercial information,\bproducts? (or services )?(you )?(considered|viewed|browsed)|\bitems? (in|added to) your (shopping )?cart|\bwish ?lists?
+loyalty and rewards activity,Commercial information,\b(loyalty|rewards?) (program )?(activity|points|history|information|data)
+returns and exchanges,Commercial information,\breturns? (and exchanges? )?(history|information)
+product registration and warranty,Commercial information,\bproduct registration|\bwarranty (registration|information|claims?)
+coupons and offers used,Commercial information,\bcoupons?\b|\bpromo(tion(al)?)? codes?
+subscription details,Commercial information,\bsubscription (information|details|status|history)
+biometric information,Biometric information,\bbiometric (information|data|identifiers?)\b
+facial geometry,Biometric information,\bfac(e|ial) (geometry|scans?|templates?|images?|features)
+fingerprints,Biometric information,\bfingerprints?\b
+voiceprint,Biometric information,\bvoice ?prints?\b
+iris or retina scan,Biometric information,\b(iris|retina(l)?) (scans?|images?)
+gait,Biometric information,\bgait\b
+facial recognition,Biometrics to identify,\bfac(e|ial) recognition|\bface ?id\b
+voice identification,Biometrics to identify,\bvoice (recognition|identification|matching)
+browsing history,Internet / network activity,\bbrowsing (history|activity|behaviou?r|data)
+search history,Internet / network activity,\bsearch (history|queries|terms)
+pages viewed,Internet / network activity,\bpages? (you )?(viewed|visited)|\bweb ?pages? (you )?visit
+clickstream,Internet / network activity,\bclick ?stream|\blinks? (you )?click|\bclicks?\b
+referring URL,Internet / network activity,\breferr(ing|al|er) (url|urls|website|site|page)s?
+cookies,Internet / network activity,\bcookies?\b
+pixels and web beacons,Internet / network activity,\bpixels?\b|\bweb beacons?|\bclear gifs?|\bsdks?\b
+browser type,Internet / network activity,\bbrowser (type|version|settings|information)
+operating system,Internet / network activity,\boperating system
+device model and type,Internet / network activity,\bdevice (type|model|make|information|characteristics)|\bhardware model
+time spent and session data,Internet / network activity,\btime spent|\b(session|visit) (duration|length|information|data)|\bdate and time of
+app usage,Internet / network activity,\bapp(lication)? usage|\busage (information|data|statistics)|\bfeatures? (you )?use
+ad interactions,Internet / network activity,\binteractions? with (our |an? )?(ads|advertisements|emails)|\bads? (you )?(view|see|click)
+crash and diagnostic data,Internet / network activity,\bcrash (reports?|logs?|data)|\bdiagnostic (data|information)|\bperformance data|\blog (files?|data|information)
+mouse movements and keystrokes,Internet / network activity,\bmouse movements?|\bkeystrokes?|\bscroll(ing)? (activity|behaviou?r)|\bsession replay
+internet service provider,Internet / network activity,\binternet service provider|\bISP\b|\bmobile carrier|\bnetwork (provider|carrier)
+language and time zone,Internet / network activity,\blanguage (preference|settings?)|\btime ?zone
+approximate location,Geolocation,\b(approximate|general|coarse|imprecise) (geo)?location|\blocation (inferred|derived) from
+location,Geolocation,\b(geo)?location (data|information|history)\b|\bwhere you are\b
+ZIP or postal code,Geolocation,\b(zip|postal) codes?
+"city, state or country",Geolocation,"\bcity,? (and |or )?state|\bcountry of residence|\bregion\b"
+precise location,Precise geolocation,\bprecise (geo)?location|\bexact location
+GPS,Precise geolocation,\bGPS\b
+latitude and longitude,Precise geolocation,\blatitude|\blongitude
+real-time location,Precise geolocation,\breal[- ]time location|\blive location|\blocation services
+audio recordings,Sensory data,\baudio (recordings?|information|data|files?)|\bvoice (recordings?|commands?|data|inputs?)
+call recordings,Sensory data,\b(phone |telephone )?call recordings?|\brecord(ing)? (of )?(your )?(phone )?calls
+photos,Sensory data,\bphotos?\b|\bphotographs?\b|\bpictures?\b|\bprofile (picture|photo|image)s?
+video recordings,Sensory data,\bvideo (recordings?|footage|data|images?)|\bvideos? (you|of you)\b
+camera footage,Sensory data,\b(security |surveillance |cctv |camera )footage|\bcctv\b|\bcameras?\b
+thermal or olfactory data,Sensory data,\bthermal\b|\bolfactory
+job title,Professional / employment,\bjob title|\boccupation\b|\bprofession\b
+employer,Professional / employment,\bemployer\b|\bplace of (work|employment)
+work history,Professional / employment,\b(employment|work) history
+professional license,Professional / employment,\bprofessional (licen[cs]es?|certifications?)
+business contact information,Professional / employment,\bbusiness (contact )?(information|email|phone)
+education level,Education information,\beducation(al)? (level|background|history|information)|\bdegrees? (earned|obtained)|\bhighest level of education
+school records,Education information,\b(student|school) (records?|id)|\btranscripts?\b|\bschool attended|\bGPA\b
+preferences,Inferences / profiles,\b(your |product |shopping |marketing |communication )?preferences\b
+interests,Inferences / profiles,\b(your|personal|consumer|customer|user|shopping|product|lifestyle) interests\b|\binterests (and|or|&) (preferences|hobbies|activities)|\bhobbies\b
+inferences,Inferences / profiles,\binferences?\b|\binferred (information|data|characteristics)
+predictions and propensities,Inferences / profiles,\bpredict(ions?|ive)\b|\bpropensit(y|ies)|\blikel(y|ihood) to (buy|purchase)
+profiles and segments,Inferences / profiles,\b(consumer|customer|marketing|user) profiles?\b|\baudience segments?|\bsegments?\b
+psychographics and characteristics,Inferences / profiles,\bpsychographics?|\bpersonal characteristics|\bpredispositions?|\battitudes\b|\bbehaviou?r(al)? (data|information|patterns|profiles?)
+lifestyle information,Inferences / profiles,\blifestyle\b
+Social Security number,Government IDs,\bsocial security (numbers?)?|\bSSN\b
+driver's license,Government IDs,\bdriver'?s'? licen[cs]e
+passport,Government IDs,\bpassports?\b
+state ID,Government IDs,\b(state|government)[- ](issued )?(id|identification)
+tax ID,Government IDs,\b(tax|taxpayer) (id|identification)|\bTIN\b|\bITIN\b
+password,Account log-in and password,\bpasswords?\b|\bpasscodes?
+login credentials,Account log-in and password,\b(log-?in|sign-?in|account) credentials|\blog-?in (information|details|data)
+security questions,Account log-in and password,\bsecurity (questions?|answers?|codes?)\b|\bPINs?\b
+race or ethnicity,"Race, religion, union, citizenship",\brac(e|ial)\b|\bethnic(ity| origin)?\b
+religion,"Race, religion, union, citizenship",\breligio(n|us)
+union membership,"Race, religion, union, citizenship",\bunion membership|\btrade union
+citizenship or immigration status,"Race, religion, union, citizenship",\bcitizenship|\bimmigration status
+philosophical or political beliefs,"Race, religion, union, citizenship",\bphilosophical beliefs|\bpolitical (opinions|views|affiliation)
+message contents,Contents of messages,\bcontents? of (your )?(messages?|communications?|emails?|texts?|chats?)|\bmessage contents?|\b(text|chat|direct) messages?
+emails you send,Contents of messages,\bemails? (you send|you receive|between you)
+genetic data,Genetic data,\bgenetic\b|\bDNA\b|\bgenome|\bgenotyp
+health information,Health information,\bhealth (information|data|conditions?|status|records?)|\bmedical (information|history|conditions?|records?|data)
+prescriptions and medications,Health information,\bprescriptions?\b|\bmedications?\b|\bpharmacy (records|information)
+heart rate,Health information,\bheart ?rate|\bpulse\b|\bHRV\b
+weight and height,Health information,\bweight\b|\bheight\b|\bBMI\b|\bbody (measurements|composition|fat)
+sleep data,Health information,\bsleep (data|patterns|information|tracking|quality)
+fitness and activity data,Health information,\b(fitness|exercise|workout|physical activity) (data|information|history|levels?|statistics|metrics)|\b(?<!network )(?<!electronic )activity (levels?|tracking|metrics)\b|\bstep counts?|\bsteps (taken|walked|you take)|\bcalories( burned)?|\bworkouts?\b
+blood pressure and glucose,Health information,\bblood (pressure|glucose|sugar|oxygen|type)|\bSpO2\b
+reproductive health,Health information,\bmenstrua|\bperiod tracking|\bfertility|\bpregnan|\bovulation
+mental health,Health information,\bmental health|\bmood\b|\bstress levels?
+allergies and dietary needs,Health information,\ballerg(y|ies|ens)|\bdietary (restrictions?|needs|preferences)
+sexual orientation,Sex life or sexual orientation,\bsexual orientation
+sex life,Sex life or sexual orientation,\bsex life|\bsexual (activity|behaviou?r|health)
+neural data,Neural data,\bneural data|\bbrain (activity|waves?|signals)|\bEEG\b
+vehicle and driving data,Other,\bdriving (behaviou?r|data|habits|history|patterns)|\bvehicle (data|information|diagnostics|telematics|status|health)|\btelematics|\bspeed and (braking|acceleration)|\bodometer|\bmileage
+product and device usage data,Other,\b(product|device|appliance|equipment) (usage|use) (data|information)|\bhow you use (our|the|your) (products?|devices?|equipment|appliances?)
+energy usage,Other,\benergy (usage|use|consumption)
+smart home device data,Other,\bsmart home|\bconnected (devices?|products?|home)
+contacts and address book,Other,\b(contact lists?|address book|phone contacts)
+calendar data,Other,\bcalendar (data|information|entries)
+user content,Other,\buser[- ]generated content|\bcontent you (post|upload|submit|provide)|\breviews?\b(?! of this)|\bcomments?\b
+survey responses,Other,\bsurvey (responses?|answers?|information)|\bfeedback\b
+sweepstakes and contest entries,Other,\bsweepstakes|\bcontest entr(y|ies)
+pet information,Other,\bpet('?s)? (information|name|breed|health)|\binformation about your pets?
+children's information,Other,\b(children|child|kids)('?s)? (information|names?|ages?|birthdays?)
+emergency contact,Other,\bemergency contacts?
+friend referral information,Other,\b(refer a friend|friend'?s (name|email|contact))

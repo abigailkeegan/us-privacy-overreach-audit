@@ -58,6 +58,7 @@ Tier 3 is the comparison group: data use is expected there. The question is how 
 | 4. Extract features: rule-based baseline (readability, CCPA tables, flags) | [`src/04_extract_rules.py`](src/04_extract_rules.py) | 🧪 Pilot |
 | 4. Extract features: classic NLP + small local models (no LLM) | [`src/04_extract_nlp.py`](src/04_extract_nlp.py) | 🧪 Pilot |
 | 4. Extract features: LLM structured extraction (Claude) | [`src/04_extract_llm.py`](src/04_extract_llm.py) | 🧪 Pilot |
+| 5. How much data is collected (breadth, items, sensitive data) | [`src/05_collection_metrics.py`](src/05_collection_metrics.py) | ✅ Implemented |
 | 4b. Validate extraction against hand labels | [`src/evaluate_extraction.py`](src/evaluate_extraction.py) | 🧪 Labeling |
 | 5. Analysis & figures | `notebooks/` | 🔜 Planned |
 

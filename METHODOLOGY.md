@@ -283,6 +283,29 @@ When `purpose_linkage` is `blanket`, every listed purpose is treated as applying
 * Purpose phrases are mapped to buckets by `purpose_map.csv` first. Only `unmapped` phrases go to the LLM, and its suggestions are reviewed before being added to the map, so the mapping stays fixed and inspectable.
 * California notices at collection are processed first where they exist, because they are legally required to list purposes and sale/sharing per category (Cal. Civ. Code § 1798.100).
 
+## 5a. How Much Data Is Collected (current focus)
+
+[`src/05_collection_metrics.py`](src/05_collection_metrics.py) measures, for every company, how much data its policy says it collects, using a published lexicon ([`data/data_items.csv`](data/data_items.csv): 133 specific data items such as email address, GPS, heart rate or voiceprint, each mapped to one of the 21 CCPA categories or "Other"). Nothing is weighted or combined; each measure is a count:
+
+| Measure | Counts |
+| :--- | :--- |
+| `breadth` | CCPA categories collected (0–21) |
+| `sensitive_breadth` | of the 10 sensitive (CPRA) categories |
+| `items` | distinct specific data items named (granularity) |
+| `sensitive_items` | items in sensitive categories |
+| `other_items` | items outside the CCPA categories (vehicle telemetry, appliance usage…) |
+| `source_*` | whether data comes from you, automatically, from third parties, from data brokers |
+
+An item counts only in a **collection context**: a sentence where the company collects it (spaCy confirms a non-negated collection verb with the company as subject) or the reader provides it ("you may provide your name…"), a line under a collection heading ("Information we collect", "What personal data we process"), or a CCPA table row whose "collected?" column isn't No. Rights descriptions ("you may ask which categories we collected"), negations ("we do not collect"), and data that third parties or advertisers collect don't count. PDF line breaks are rejoined first.
+
+The lexicon was tuned against the CCPA's own category names, which appear in almost every California table and caused false matches early on ("network activity information" isn't fitness activity; "device characteristics" isn't a psychographic profile; "Interest-Based Advertising" isn't a list of your interests).
+
+**Controls.** Longer policies mention more items (Spearman ρ ≈ 0.45 with word count), so comparisons across tiers control for length; parent-company policies are a second control.
+
+**Measurement error** is estimated by a spot-check: a random sample of item hits, each marked right or wrong from its quoted sentence (`--sample 50`, then `--score-sample` for precision with a 95% Wilson interval).
+
+**Data quality.** Companies with almost no items flagged documents that weren't privacy policies but had passed the text-quality check (a parked domain's policy for Sony PlayStation, Vimeo's Seller Addendum, a Rivian blog post, Booking.com's terms). Those are corrected before analysis.
+
 ## 5. Measuring Overreach
 
 ### Principle

@@ -156,3 +156,11 @@ Candidate rows for `purpose_map.csv`, awaiting a decision. Same columns as the m
 Output of `src/04_extract_nlp.py` (no LLM): same columns as the rule-based extractor's, plus `embed_model` and `nli_model` (name@revision) on the companies table. Score with `python src/evaluate_extraction.py --prefix extracted_nlp`.
 
 **`sold_or_shared`** (all extractors' category tables): Y when `sold` or `shared` is Y, or when a combined "Sold or Shared" table column lists the category; in that last case `sold` and `shared` are `unclear`. The scorer counts an extractor's `unclear` as not found and reports how many it gave (`extracted_unclear`).
+
+## `data_items.csv`
+
+The lexicon of specific data items: `item`, `category` (one of the 21 CCPA categories, or `Other`), `pattern` (case-insensitive regular expression).
+
+## `collection_metrics.csv`
+
+One row per company (`src/05_collection_metrics.py`): `company`, `utility_tier`, `has_state_notice`, `breadth`, `sensitive_breadth`, `items`, `sensitive_items`, `other_items`, `source_direct`, `source_automatic`, `source_third_party`, `source_data_broker`, `words`, `reading_minutes`, `fk_grade`, and `cat_<category>` (True if that CCPA category is collected). `collection_items.csv` (not in git) lists each company × item with its context (`sentence` / `section` / `table`) and the sentence it came from.
