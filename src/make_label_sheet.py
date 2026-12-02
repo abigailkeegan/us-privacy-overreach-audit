@@ -9,8 +9,8 @@ Reads data/validation_sample.csv and writes data/validation_labels.xlsx with thr
                 providers, shared, sold, purpose buckets, evidence quote
 
 Labels are made from the policy text alone, without looking at any extractor's output.
-The workbook is never overwritten once it exists (labels are hand work); pass --force to
-rebuild an empty one.
+The workbook is never overwritten once it exists (labels are hand work). --migrate rebuilds it in the
+current layout and copies every value already entered (by column name); --force rebuilds an empty one.
 """
 
 import argparse
@@ -91,17 +91,47 @@ GUIDE = [
                         "Mark every bucket the policy gives for that category (Y), others N. Full rules: data/purpose_map.csv and METHODOLOGY.md §4."),
     ("Blanket purposes", "If the policy gives one list of purposes for all data (purpose_linkage = blanket), fill the three blanket_* columns on "
                          "the Companies sheet and leave the per-category purpose columns empty."),
-    ("evidence_quote", "Paste the shortest sentence that supports the label (keep under ~25 words). Required for every Y."),
+    ("Evidence columns", "Each label has its own evidence column right after it (evidence_collected, evidence_disclosed, evidence_shared, "
+                         "evidence_sold, evidence_sold_or_shared; on the Companies sheet, <flag>_evidence). Paste the shortest sentence "
+                         "that supports that label (keep under ~25 words). Required for every Y; useful for 'unclear'."),
     ("policy_scope", "product: written for this product. brand: covers the brand's products and services. "
                      "parent: one policy for a whole parent company (e.g. P&G for Oral-B)."),
     ("Time", "Expect 20-40 minutes per company. Fill 'done' = Y when a company is finished."),
 ]
 
 
-def build(sample: pd.DataFrame, out: Path) -> None:
+# Each label is followed by its own evidence column, so it's clear which quote supports which answer.
+STATE_EVIDENCE = [("collected", "evidence_collected"), ("disclosed_business_purpose", "evidence_disclosed"),
+                  ("shared", "evidence_shared"), ("sold", "evidence_sold"), ("sold_or_shared", "evidence_sold_or_shared")]
+CAT_COLS = (["label_order", "company", "kind", "category"] + [c for pair in STATE_EVIDENCE for c in pair]
+            + ["purpose_deliver", "purpose_improve", "purpose_monetize", "notes"])
+COMP_COLS = (["label_order", "pilot", "company", "utility_tier", "policy_url", "policy_text", "state_notice_text",
+              "policy_scope", "purpose_linkage"] + [c for f, _ in FLAGS for c in (f, f"{f}_evidence")]
+             + ["blanket_deliver", "blanket_improve", "blanket_monetize", "notes", "done"])
+FILLED_IN = {"label_order", "pilot", "company", "utility_tier", "policy_url", "policy_text", "state_notice_text", "kind", "category"}
+
+
+def _letter(cols: list[str], name: str) -> str:
+    from openpyxl.utils import get_column_letter
+    return get_column_letter(cols.index(name) + 1)
+
+
+def _validate(ws, cols: list[str], names: list[str], formula: str, last_row: int) -> None:
+    dv = DataValidation(type="list", formula1=formula, allow_blank=True)
+    ws.add_data_validation(dv)
+    for name in names:
+        col = _letter(cols, name)
+        dv.add(f"{col}2:{col}{last_row}")
+
+
+def build(sample: pd.DataFrame, out: Path, existing: dict | None = None) -> None:
+    """Write the workbook. `existing` = {"Companies": {company: {col: value}},
+    "Categories": {(company, category): {col: value}}} is copied into the matching cells."""
+    existing = existing or {"Companies": {}, "Categories": {}}
     wb = Workbook()
     bold, wrap = Font(bold=True), Alignment(wrap_text=True, vertical="top")
     head_fill = PatternFill("solid", fgColor="DDE7F0")
+    evidence_fill = PatternFill("solid", fgColor="F3F3F3")
 
     guide = wb.active
     guide.title = "Guide"
@@ -126,58 +156,83 @@ def build(sample: pd.DataFrame, out: Path) -> None:
                 cell.font, cell.fill = bold, head_fill
 
     comp = wb.create_sheet("Companies")
-    comp_cols = (["label_order", "pilot", "company", "utility_tier", "policy_url", "policy_text", "state_notice_text",
-                  "policy_scope", "purpose_linkage"] + [f for f, _ in FLAGS]
-                 + ["blanket_deliver", "blanket_improve", "blanket_monetize", "notes", "done"])
-    comp.append(comp_cols)
+    comp.append(COMP_COLS)
     for r in sample.to_dict("records"):
-        comp.append([r["label_order"], bool(r["pilot"]), r["company"], r["utility_tier"], r["url"], r["policy_text"],
-                     r["state_notice_text"]] + [""] * (len(comp_cols) - 7))
+        base = {"label_order": r["label_order"], "pilot": bool(r["pilot"]), "company": r["company"],
+                "utility_tier": r["utility_tier"], "policy_url": r["url"], "policy_text": r["policy_text"],
+                "state_notice_text": r["state_notice_text"]}
+        old = existing["Companies"].get(r["company"], {})
+        comp.append([base.get(c, old.get(c, "")) for c in COMP_COLS])
     n = len(sample) + 1
-    validations = [
-        ('"product,brand,parent"', ["H"]),
-        ('"per_category,blanket"', ["I"]),
-        (YN, [chr(ord("J") + i) for i in range(len(FLAGS))]),
-        (YN_BLANK, [chr(ord("J") + len(FLAGS) + i) for i in range(3)] + [chr(ord("J") + len(FLAGS) + 4)]),
-    ]
-    for formula, cols in validations:
-        dv = DataValidation(type="list", formula1=formula, allow_blank=True)
-        comp.add_data_validation(dv)
-        for col in cols:
-            dv.add(f"{col}2:{col}{n}")
+    _validate(comp, COMP_COLS, ["policy_scope"], '"product,brand,parent"', n)
+    _validate(comp, COMP_COLS, ["purpose_linkage"], '"per_category,blanket"', n)
+    _validate(comp, COMP_COLS, [f for f, _ in FLAGS], YN, n)
+    _validate(comp, COMP_COLS, ["blanket_deliver", "blanket_improve", "blanket_monetize", "done"], YN_BLANK, n)
 
     cat = wb.create_sheet("Categories")
-    cat_cols = ["label_order", "company", "kind", "category", "collected", "disclosed_business_purpose", "shared", "sold",
-                "sold_or_shared", "purpose_deliver", "purpose_improve", "purpose_monetize", "evidence_quote", "notes"]
-    cat.append(cat_cols)
+    cat.append(CAT_COLS)
     for r in sample.to_dict("records"):
         for kind, name, _ in CATEGORIES:
-            cat.append([r["label_order"], r["company"], "sensitive" if kind == "SPI" else "personal", name] + [""] * 10)
+            base = {"label_order": r["label_order"], "company": r["company"],
+                    "kind": "sensitive" if kind == "SPI" else "personal", "category": name}
+            old = existing["Categories"].get((r["company"], name), {})
+            cat.append([base.get(c, old.get(c, "")) for c in CAT_COLS])
     m = len(sample) * len(CATEGORIES) + 1
-    dv = DataValidation(type="list", formula1=YN, allow_blank=True)
-    cat.add_data_validation(dv)
-    for col in "EFGHI":
-        dv.add(f"{col}2:{col}{m}")
-    dv2 = DataValidation(type="list", formula1=YN_BLANK, allow_blank=True)
-    cat.add_data_validation(dv2)
-    for col in "JKL":
-        dv2.add(f"{col}2:{col}{m}")
+    _validate(cat, CAT_COLS, [s for s, _ in STATE_EVIDENCE], YN, m)
+    _validate(cat, CAT_COLS, ["purpose_deliver", "purpose_improve", "purpose_monetize"], YN_BLANK, m)
 
-    for ws, widths in ((comp, {"C": 26, "E": 40, "F": 34, "G": 34, "T": 40}),
-                       (cat, {"B": 26, "D": 30, "F": 14, "M": 60, "N": 30})):
+    for ws, cols in ((comp, COMP_COLS), (cat, CAT_COLS)):
         for cell in ws[1]:
             cell.font, cell.fill, cell.alignment = bold, head_fill, Alignment(wrap_text=True, vertical="top")
-        for col, w in widths.items():
-            ws.column_dimensions[col].width = w
+        for i, name in enumerate(cols, 1):
+            letter = _letter(cols, name)
+            if "evidence" in name:
+                ws.column_dimensions[letter].width = 40
+                for row in ws.iter_rows(min_row=2, min_col=i, max_col=i):
+                    for cell in row:
+                        cell.fill, cell.alignment = evidence_fill, wrap
+            elif name in ("company", "category", "notes", "policy_url", "policy_text", "state_notice_text"):
+                ws.column_dimensions[letter].width = 30
+            else:
+                ws.column_dimensions[letter].width = 13
         ws.freeze_panes = "E2" if ws is cat else "D2"
         ws.auto_filter.ref = ws.dimensions
     wb.save(out)
 
 
-def main(force: bool = False) -> None:
-    if OUTPUT_XLSX.exists() and not force:
-        sys.exit(f"{OUTPUT_XLSX.relative_to(ROOT)} already exists and may hold labels; not overwriting (use --force).")
+def read_existing(path: Path) -> dict:
+    """Every value entered in an existing workbook, keyed by company (and category) and column name.
+    An old single evidence_quote column is kept in notes, so nothing is lost."""
+    existing = {"Companies": {}, "Categories": {}}
+    comp = pd.read_excel(path, sheet_name="Companies", dtype=str).fillna("")
+    for r in comp.to_dict("records"):
+        existing["Companies"][r["company"]] = {k: v for k, v in r.items() if k not in FILLED_IN and v != ""}
+    cat = pd.read_excel(path, sheet_name="Categories", dtype=str).fillna("")
+    for r in cat.to_dict("records"):
+        vals = {k: v for k, v in r.items() if k not in FILLED_IN and v != ""}
+        if vals.get("evidence_quote"):
+            vals["notes"] = "; ".join(x for x in (vals.get("notes", ""), "evidence: " + vals.pop("evidence_quote")) if x)
+        existing["Categories"][(r["company"], r["category"])] = vals
+    return existing
+
+
+def main(force: bool = False, migrate: bool = False) -> None:
+    lock = OUTPUT_XLSX.with_name(f".~lock.{OUTPUT_XLSX.name}#")
+    if lock.exists():
+        sys.exit(f"{OUTPUT_XLSX.name} is open in LibreOffice. Save and close it first.")
     sample = pd.read_csv(SAMPLE_CSV, keep_default_na=False)
+    if OUTPUT_XLSX.exists() and migrate:
+        existing = read_existing(OUTPUT_XLSX)
+        backup = OUTPUT_XLSX.with_name(OUTPUT_XLSX.stem + ".backup.xlsx")
+        backup.write_bytes(OUTPUT_XLSX.read_bytes())
+        build(sample, OUTPUT_XLSX, existing)
+        kept = sum(len(v) for v in existing["Companies"].values()) + sum(len(v) for v in existing["Categories"].values())
+        print(f"Rebuilt {OUTPUT_XLSX.relative_to(ROOT)} in the current layout; kept {kept} entered values "
+              f"(backup: {backup.relative_to(ROOT)}).")
+        return
+    if OUTPUT_XLSX.exists() and not force:
+        sys.exit(f"{OUTPUT_XLSX.relative_to(ROOT)} already exists and may hold labels; not overwriting "
+                 "(--migrate keeps its values in the new layout; --force rebuilds it empty).")
     build(sample, OUTPUT_XLSX)
     print(f"Saved {OUTPUT_XLSX.relative_to(ROOT)}: {len(sample)} companies x {len(CATEGORIES)} categories.")
 
@@ -185,4 +240,6 @@ def main(force: bool = False) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--force", action="store_true", help="rebuild an empty workbook even if one exists")
-    main(parser.parse_args().force)
+    parser.add_argument("--migrate", action="store_true", help="rebuild in the current layout, keeping all entered values")
+    args = parser.parse_args()
+    main(args.force, args.migrate)

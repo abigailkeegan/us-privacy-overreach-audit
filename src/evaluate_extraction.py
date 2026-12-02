@@ -25,6 +25,9 @@ DISAGREEMENTS_CSV = ROOT / "data" / "validation_disagreements.csv"
 
 STATES = ["collected", "disclosed_business_purpose", "shared", "sold", "sold_or_shared"]
 BUCKETS = ["purpose_deliver", "purpose_improve", "purpose_monetize"]
+# The label sheet's evidence column for each field.
+LABEL_EVIDENCE = {"collected": "evidence_collected", "disclosed_business_purpose": "evidence_disclosed",
+                  "shared": "evidence_shared", "sold": "evidence_sold", "sold_or_shared": "evidence_sold_or_shared"}
 FLAGS = ["session_replay", "data_broker_enrichment", "ai_training", "device_sensors", "rights_all_us", "honors_gpc", "arbitration"]
 
 
@@ -90,15 +93,15 @@ def evaluate(label_companies: pd.DataFrame, label_categories: pd.DataFrame,
         for r in bad.to_dict("records"):
             disagreements.append({"company": r["company"], "item": r["category"], "field": field, "label": r[f"{field}_true"],
                                   "extracted": r[f"{field}_pred"], "extractor_evidence": r.get(evidence, ""),
-                                  "label_evidence": r.get("evidence_quote", "")})
+                                  "label_evidence": r.get(LABEL_EVIDENCE.get(field, ""), "") or r.get("evidence_quote", "")})
     comps = label_companies.merge(pred_companies, on="company", suffixes=("_true", "_pred"))
     for flag in FLAGS:
         rows.append({"field": flag, **prf(comps, f"{flag}_true", f"{flag}_pred")})
         bad = comps[(comps[f"{flag}_true"] != "") & (comps[f"{flag}_true"] != comps[f"{flag}_pred"])]
         for r in bad.to_dict("records"):
             disagreements.append({"company": r["company"], "item": "(flag)", "field": flag, "label": r[f"{flag}_true"],
-                                  "extracted": r[f"{flag}_pred"], "extractor_evidence": r.get(f"{flag}_evidence", ""),
-                                  "label_evidence": ""})
+                                  "extracted": r[f"{flag}_pred"], "extractor_evidence": r.get(f"{flag}_evidence_pred", r.get(f"{flag}_evidence", "")),
+                                  "label_evidence": r.get(f"{flag}_evidence_true", "")})
     return pd.DataFrame(rows), pd.DataFrame(disagreements)
 
 
