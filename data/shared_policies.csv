@@ -1,0 +1,7 @@
+brand,brand_tier,brand_sub_sector,policy_owner,owner_tier,policy_url,how_found,checked_on
+Frontier Communications,Tier 2,Telecom & ISP,Verizon,Tier 2,https://www.verizon.com/about/privacy/full-privacy-policy,Frontier's privacy policy and California notice URLs redirect to Verizon's full privacy policy (Verizon acquired Frontier),2026-12-03
+Oral-B,Tier 1a,Personal Care IoT,Procter & Gamble,Tier 1a,https://privacypolicy.pg.com/en-US/,"Oral-B links to P&G's single policy for all brands (""All brands, one policy"")",2026-12-03
+Nest (Google),Tier 1b,Smart Home,Google,Tier 3,https://policies.google.com/privacy,Nest devices are covered by Google's privacy policy,2026-12-03
+Lemon8,Tier 3,Social Media,TikTok,Tier 3,https://www.tiktok.com/legal/page/us/privacy-policy/en,Lemon8's US privacy page redirects to TikTok's US privacy policy,2026-12-03
+Credit Karma,Tier 3,Fintech,TurboTax (Intuit),Tier 3,https://www.intuit.com/privacy/statement/,Credit Karma's privacy page redirects to Intuit's privacy statement,2026-12-03
+Cox Communications,Tier 2,Telecom & ISP,Charter Spectrum,Tier 2,https://www.spectrum.com/policies/privacy-policy,cox.com/privacy redirects to Spectrum's privacy policy (Charter–Cox merger),2026-12-03

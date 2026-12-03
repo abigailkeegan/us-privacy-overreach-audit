@@ -4,3 +4,13 @@ Discount Tire,state_notice,"Blocks automated browsers; no state notice could be 
 Sun Country Airlines,policy,"Blocks automated browsers and the page would not load in a normal browser either.",2026-12-01
 Sun Country Airlines,state_notice,"Blocks automated browsers and the page would not load in a normal browser either.",2026-12-01
 Under Armour,policy,"Policy is split across separate articles on UA's privacy portal with no full-policy view; blocks automated browsers.",2026-12-01
+Spirit Airlines,policy,"Company has ceased operations; the only copy left was a June 2026 Wayback snapshot of the policy PDF. Dropped at the project owner's request.",2026-12-03
+Frontier Communications,policy,Shares Verizon's privacy policy; dropped as a duplicate (see data/shared_policies.csv).,2026-12-03
+Frontier Communications,state_notice,Shares Verizon's privacy policy; dropped as a duplicate (see data/shared_policies.csv).,2026-12-03
+Oral-B,policy,Shares Procter & Gamble's privacy policy; dropped as a duplicate (see data/shared_policies.csv).,2026-12-03
+Oral-B,state_notice,Shares Procter & Gamble's privacy policy; dropped as a duplicate (see data/shared_policies.csv).,2026-12-03
+Nest (Google),policy,Shares Google's privacy policy; dropped as a duplicate (see data/shared_policies.csv).,2026-12-03
+Lemon8,policy,Shares TikTok's privacy policy; dropped as a duplicate (see data/shared_policies.csv).,2026-12-03
+Credit Karma,policy,Shares TurboTax (Intuit)'s privacy policy; dropped as a duplicate (see data/shared_policies.csv).,2026-12-03
+Cox Communications,policy,Shares Charter Spectrum's privacy policy; dropped as a duplicate (see data/shared_policies.csv).,2026-12-03
+Cox Communications,state_notice,Shares Charter Spectrum's privacy policy; dropped as a duplicate (see data/shared_policies.csv).,2026-12-03

@@ -85,7 +85,8 @@ FLAG_CLAIMS = {
 }
 COLLECT_LEMMAS = {"collect", "obtain", "receive", "gather", "record", "capture", "acquire"}
 PRACTICE_LEMMAS = {"sold": {"sell", "sale"}, "shared": {"share"}, "disclosed_business_purpose": {"disclose", "share", "provide", "transfer"}}
-NOT_THE_COMPANY = {"you", "user", "users", "advertiser", "advertisers", "partner", "partners", "they", "third", "parties"}
+NOT_THE_COMPANY = {"you", "user", "users", "advertiser", "advertisers", "partner", "partners", "they", "third", "parties",
+                   "someone", "anyone", "anybody", "somebody", "person", "persons", "people", "hacker", "hackers"}
 
 
 # --- models (loaded once; injectable for tests) -----------------------------------------------
@@ -136,6 +137,20 @@ class Models:
 
 # --- grammar checks -------------------------------------------------------------------------
 
+# Subjects that are tools or outside parties, not the company: "these entities may use cookies to collect",
+# "third-party pixels may collect", "cookies collect information about your visit".
+OUTSIDE_PARTY = {"entity", "company", "pixel", "cookie", "beacon", "tag", "sdk", "technology", "provider", "platform",
+                 "network", "vendor", "processor", "site", "website", "operator", "affiliate", "sponsor", "merchant"}
+
+
+def _not_the_company(tok) -> bool:
+    forms = {tok.lemma_.lower(), tok.lower_, tok.lower_.removesuffix("s"), tok.lower_.removesuffix("ies") + "y"}
+    if forms & NOT_THE_COMPANY or forms & OUTSIDE_PARTY:      # "Cookies" can be tagged a proper noun, unlemmatized
+        return True
+    words = {c.lower_ for c in tok.subtree}
+    return "third" in words or "third-party" in words
+
+
 def verb_ok(doc, lemmas: set[str]) -> bool:
     """True if the sentence has a practice verb from `lemmas` that isn't negated and whose subject
     isn't the reader or a third party. Nouns ("sale of your data") count when not negated."""
@@ -147,14 +162,16 @@ def verb_ok(doc, lemmas: set[str]) -> bool:
         negated = any(c.dep_ == "neg" for c in head.children) or any(c.dep_ == "neg" for c in tok.children) \
             or any(c.lower_ in ("no", "never") for c in tok.children)
         subjects = [c for c in head.children if c.dep_ in ("nsubj", "nsubjpass")]
-        if not subjects and head.dep_ in ("xcomp", "ccomp"):
+        # Active subjects; in "someone else that has obtained your password" the relative pronoun stands for "someone".
+        active = [head.head if s.lower_ in ("that", "who", "which") and head.dep_ == "relcl" else s
+                  for s in subjects if s.dep_ == "nsubj"]
+        if not subjects and head.dep_ in ("xcomp", "ccomp", "advcl"):
             # "if you wish to receive notifications": the reader receives, so this verb doesn't count,
             # but it doesn't veto another verb in the sentence ("we collect your number when you choose to receive texts").
             inherited = [c for c in head.head.children if c.dep_ == "nsubj"]
-            if any(s.lemma_.lower() in NOT_THE_COMPANY or s.lower_ in NOT_THE_COMPANY for s in inherited):
+            if any(_not_the_company(s) for s in inherited):
                 continue
-        other = any(s.lemma_.lower() in NOT_THE_COMPANY or s.lower_ in NOT_THE_COMPANY for s in subjects
-                    if s.dep_ == "nsubj")
+        other = any(_not_the_company(s) for s in active)
         if negated or other:
             return False
         found = True

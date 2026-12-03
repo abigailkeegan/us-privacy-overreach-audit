@@ -157,10 +157,17 @@ Output of `src/04_extract_nlp.py` (no LLM): same columns as the rule-based extra
 
 **`sold_or_shared`** (all extractors' category tables): Y when `sold` or `shared` is Y, or when a combined "Sold or Shared" table column lists the category; in that last case `sold` and `shared` are `unclear`. The scorer counts an extractor's `unclear` as not found and reports how many it gave (`extracted_unclear`).
 
+## `shared_policies.csv` (hand-maintained)
+
+Brands measured through another company's privacy policy (the brand's privacy link leads to its parent's
+policy). The brand is dropped from the measures so the policy counts once; this list keeps the pairs for the
+write-up. Columns: `brand`, `brand_tier`, `brand_sub_sector`, `policy_owner`, `owner_tier`, `policy_url`,
+`how_found`, `checked_on`.
+
 ## `data_items.csv`
 
 The lexicon of specific data items: `item`, `category` (one of the 21 CCPA categories, or `Other`), `pattern` (case-insensitive regular expression).
 
 ## `collection_metrics.csv`
 
-One row per company (`src/05_collection_metrics.py`): `company`, `utility_tier`, `has_state_notice`, `breadth`, `sensitive_breadth`, `items`, `sensitive_items`, `other_items`, `source_direct`, `source_automatic`, `source_third_party`, `source_data_broker`, `words`, `reading_minutes`, `fk_grade`, and `cat_<category>` (True if that CCPA category is collected). `collection_items.csv` (not in git) lists each company × item with its context (`sentence` / `section` / `table`) and the sentence it came from.
+One row per company (`src/05_collection_metrics.py`): `company`, `utility_tier`, `has_state_notice`, `breadth`, `sensitive_breadth`, `items`, `items_strict`, `sensitive_items`, `sensitive_items_strict`, `other_items`, `source_direct`, `source_automatic`, `source_third_party`, `source_data_broker`, `words`, `reading_minutes`, `fk_grade`, and `cat_<category>` (True if that CCPA category is collected). `collection_items.csv` (not in git) lists each company × item with its context (`sentence` / `section` / `table`, or `legal_list`), the sentence it came from, `kind` (`statement`, `example`, or `legal_list`) and `counted` (False for items named only in pasted legal text). `shared_policies.csv` lists brands measured through a parent's policy.

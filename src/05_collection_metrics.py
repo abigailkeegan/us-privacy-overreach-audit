@@ -31,6 +31,8 @@ Measurement error is estimated by a spot-check:
   python src/05_collection_metrics.py --sample 50      writes data/spotcheck_collection.csv to mark
   python src/05_collection_metrics.py --score-sample   precision with a 95% Wilson interval
   add --round 2 (3, ...) for a fresh sample after fixes, in its own file
+  add --kind sensitive for counted sensitive-category hits only, --kind left_out for items left out as
+  legal definition lists (to check that the rule leaves out boilerplate, not real claims)
 """
 
 import argparse
@@ -50,9 +52,24 @@ HITS_CSV = ROOT / "data" / "collection_items.csv"
 SPOTCHECK_CSV = ROOT / "data" / "spotcheck_collection.csv"
 
 
-def spotcheck_path(round_: int) -> Path:
-    """Round 1 is data/spotcheck_collection.csv; later rounds (after fixes) get their own file."""
-    return SPOTCHECK_CSV if round_ == 1 else SPOTCHECK_CSV.with_name(f"spotcheck_collection_round{round_}.csv")
+KINDS = {"all": "collection", "sensitive": "sensitive", "left_out": "left_out"}
+
+
+def spotcheck_path(round_: int, kind: str = "all") -> Path:
+    """Round 1 is data/spotcheck_<kind>.csv (spotcheck_collection.csv for all hits); later rounds
+    (after fixes) get their own file."""
+    name = f"spotcheck_{KINDS[kind]}" + ("" if round_ == 1 else f"_round{round_}")
+    return SPOTCHECK_CSV.with_name(name + ".csv")
+
+
+def sample_pool(hits: pd.DataFrame, kind: str = "all") -> pd.DataFrame:
+    """all: every counted hit; sensitive: counted hits in the sensitive (CPRA) categories; left_out:
+    items named only in a legal definition list, which are not counted."""
+    counted = hits["counted"].astype(str) == "True" if "counted" in hits else pd.Series(True, index=hits.index)
+    if kind == "left_out":
+        return hits[~counted]
+    pool = hits[counted]
+    return pool[pool["category"].isin(SENSITIVE)] if kind == "sensitive" else pool
 SEED = 20261201
 
 
@@ -69,7 +86,7 @@ CATEGORIES, SENSITIVE = rules.CATEGORIES, rules.SENSITIVE
 
 COLLECT_RE = re.compile(r"\b(collect|obtain|receiv|gather|record|captur|acquir)\w*", re.I)
 COLLECTION_HEADING = re.compile(
-    r"(information|data)\b.{0,25}\b(we|that we|you|is) (collect|gather|receive|obtain|provide|give)"
+    r"(information|data)\b.{0,25}\b(we|that we|you|is) (may |might |also )?(collect|gather|receive|obtain|provide|give)"
     r"|what (personal )?(information|data)\b.{0,20}\b(collect|gather)|categories of (personal )?(information|data)\b.{0,20}collect"
     r"|\bcollection of (personal )?(information|data)|\bautomatically collect|\b(information|data) (collected|gathered)\b"
     r"|^\W*(personal )?(information|data) (collection|collected)\W*$"
@@ -93,6 +110,8 @@ NON_CUSTOMER = re.compile(r"\b(job|employment) applicants?\b|\bapplicants? for (
                           r"|\b(job|employment) candidates?\b|\bcandidates? for employment\b"
                           r"|\b(potential |prospective )?franchisees?\b|\b(our|current|former|prospective) (employees|staff|personnel|workers)\b"
                           r"|\bindependent contractors\b", re.I)
+SOURCE_NON_CUSTOMER = re.compile(r"\bfrom\b[^|]{0,80}\b(prospective employees|job applicants|applicants|job candidates"
+                                 r"|employees|personnel|independent contractors)\b", re.I)
 LEAD = re.compile(r"^[\s|*#•▪◦·\-\d.)(]*((personal )?(information|data) (from|about|of|for|regarding) |from |for |about |our )?", re.I)
 CUSTOMER = re.compile(r"\byou\b|\byour\b|\bcustomers?\b|\bconsumers?\b|\busers?\b|\bvisitors?\b|\bguests?\b"
                       r"|\bmembers?\b|\bpatients?\b|\bshoppers?\b", re.I)
@@ -113,6 +132,8 @@ def about_non_customers(line: str, heading: bool = False) -> bool:
     stray "Affiliates / franchisees - No", stay."""
     lead = LEAD.match(line).end()
     m = NON_CUSTOMER.search(line)
+    if line.startswith("|") and any(SOURCE_NON_CUSTOMER.search(c) and not CUSTOMER.search(c) for c in line.split("|")[2:]):
+        return True                                     # "Yes, from California residents who are prospective employees"
     if heading or line.startswith("|"):
         first = line.split("|")[1] if line.startswith("|") else line
         return bool(APPLYING.search(first)) or bool((m := NON_CUSTOMER.search(first)) and m.start() <= LEAD.match(first).end())
@@ -133,6 +154,9 @@ def is_heading(line: str) -> bool:
     if HEADING.match(line):
         return True
     words = line.split()
+    # A collection lead-in that introduces a list ("Personal information you may provide to us ... includes:").
+    if line.rstrip().endswith(":") and len(words) <= 40 and COLLECTION_HEADING.search(line):
+        return True
     if not words or len(words) > 12 or BULLET.match(line) or line.rstrip().endswith((".", ",", ";")):
         return False
     caps = sum(w[:1].isupper() for w in words if w[:1].isalpha()) / max(1, sum(w[:1].isalpha() for w in words))
@@ -154,8 +178,23 @@ def unwrap(text: str) -> str:
 # Descriptions of the reader's rights mention what a company "collected" without stating that it does.
 YOUR_RIGHTS = re.compile(r"\byou (may|can|might|have the right to|are entitled to|also have the right to)\b[^.]{0,30}"
                          r"\b(ask|request|know|access|obtain|receive a copy|find out)", re.I)
-NEGATED_COLLECTION = re.compile(r"\b(do|does|will|did)\s+not\s+(knowingly\s+)?(collect|gather|obtain|receive)|\bnever (collect|gather)"
-                                r"|\bnot collected\b|\bno (personal )?(information|data) is collected", re.I)
+NEGATED_COLLECTION = re.compile(r"\b(do|does|will|did)\s+not\s+((knowingly|intentionally|purposely|deliberately|actively)\s+)?(collect|gather|obtain|receive)|\bnever (collect|gather)"
+                                r"|\bnot collected\b|\bno (personal )?(information|data) is collected"
+                                # refusals: "does not intend to collect", "we ask that you not send us sensitive data"
+                                r"|\b(do|does|will) not (intend|seek|wish|want|aim) to (collect|gather|obtain|receive|process)"
+                                r"|\b(ask|request|encourage|require) (that )?you (do )?(not|to not|refrain from)\b"
+                                r"|\bplease (do not|don't|refrain from) (send|provid|submit|shar|disclos|post|includ)"
+                                r"|\b(do not|don't|should not) (send|provide|submit|share|disclose|include|post) (to )?(us )?(any )?(sensitive|special)", re.I)
+# Instructions for making a privacy request mention credentials and identity without describing collection.
+REQUEST_TALK = re.compile(r"\bverify (your|the) request|\bsubmit (a|your) (verifiable )?request|\btoll[- ]free\b"
+                          r"|\bto exercise (these|your|any of these|this) rights?\b|\bauthorized agent", re.I)
+# A notice for business contacts embedded in a consumer policy (Harley-Davidson's "B2B Notice") runs until its end marker.
+B2B_START = re.compile(r"\b(this|the) business[- ]to[- ]business (privacy )?notice\b|\(the [“\"]?(\*\*)?B2B (Privacy )?Notice", re.I)
+B2B_END = re.compile(r"\b(return to top|end) of (the )?B2B\b", re.I)
+# "We do not collect health information, however ... heart rate, pregnancy-related workouts": only the part
+# after "however"/"but" counts.
+DESPITE = re.compile(r"[,;]?\s*\b(however|but)\b[, ]", re.I)
+
 SOURCES = {
     "source_direct": re.compile(r"\b(information|data) (that )?you (provide|give|submit|enter)|\byou (provide|give) (it )?(to )?us\b"
                                 r"|\bdirectly from you", re.I),
@@ -174,14 +213,29 @@ def load_items(path: Path = ITEMS_CSV) -> list[tuple[str, str, re.Pattern]]:
     return [(r.item, r.category, re.compile(r.pattern, re.I)) for r in df.itertuples()]
 
 
-def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
-    """(context, line) for every line that states collection."""
-    out, in_section, skip_section, choices, header = [], False, False, False, []
-    prose = []
+def units(text: str) -> list[str]:
+    """Lines to check one at a time. A very long line (a whole section or policy run together) is split
+    into sentences first, so a check that skips a line (a refusal, request instructions) skips only its
+    sentence."""
+    out = []
     for raw in unwrap(text).splitlines():
         line = raw.strip()
         if not line:
             continue
+        out.extend(rules.lines(line) if len(line) > 800 and not line.startswith("|") else [line])
+    return [u.strip() for u in out if u.strip()]
+
+
+def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
+    """(context, line) for every line that states collection."""
+    out, in_section, skip_section, choices, b2b, header = [], False, False, False, False, []
+    prose = []
+    for line in units(text):
+        if b2b or B2B_START.search(line):
+            b2b = not B2B_END.search(line)
+            continue
+        if (neg := NEGATED_COLLECTION.search(line)) and (rest := DESPITE.search(line, neg.end())):
+            line = line[rest.end():].strip()            # keep only what follows "however" / "but"
         if line.startswith("|"):
             cells = rules.table_cells(line)
             if all(re.fullmatch(r":?-{2,}:?", c) for c in cells if c):
@@ -190,7 +244,8 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
             if not has_cat and any(rules.column_kind(c) for c in cells):
                 header = cells
                 continue
-            if has_cat and not about_non_customers(line):
+            rights_row = rules.RIGHTS_TALK.search(line) or YOUR_RIGHTS.search(line) or REQUEST_TALK.search(line)
+            if has_cat and not rights_row and not about_non_customers(line):
                 said_no = any(i < len(header) and "collected" in rules.column_kind(header[i]) and rules.NO_VALUE.match(cell)
                               for i, cell in enumerate(cells))
                 if not said_no and not NEGATED_COLLECTION.search(line):
@@ -207,7 +262,8 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
             if in_section and len(line.split()) > 15:      # heading and its section text on one line
                 out.append(("section", line))
             continue
-        if rules.RIGHTS_TALK.search(line) or YOUR_RIGHTS.search(line) or NEGATED_COLLECTION.search(line):
+        if rules.RIGHTS_TALK.search(line) or YOUR_RIGHTS.search(line) or NEGATED_COLLECTION.search(line) \
+                or REQUEST_TALK.search(line):
             continue
         if skip_section or about_non_customers(line):
             continue
@@ -238,33 +294,133 @@ def evidence_window(line: str, m: re.Match, width: int = 400) -> str:
     return ("…" if start else "") + line[start:start + width] + ("…" if start + width < len(line) else "")
 
 
+# --- legal lists and examples --------------------------------------------------------------------
+# Policies often paste the law's own wording: California's list of protected classes, its definition of
+# "sensitive personal information", or the GDPR's "special categories". Pasted text names no data the
+# company chose to name, so it counts only toward its category ("protected classifications"), not toward
+# the example items (religion, genetic data, ...). A list the company cut down or reworded (Allegiant's
+# "Age, race, color, national origin, citizenship, marital status, gender, disability, veteran status")
+# is the company's own and counts. The test (checked against 20 hand-marked rows, METHODOLOGY.md 5a):
+#   * coverage: the text names at least 75% of one of the legal lists below, or
+#   * explicit definition wording ("means", "the law defines ... to include", "may include ... etc.")
+#     with at least five protected or sensitive terms, unless it's the company's own list ("we collect the
+#     following ...").
+LEGAL_LISTS = {
+    "California protected classes": [r"\bage\b", r"\brace\b", r"\bcolou?r\b", r"\bancestry", r"national origin", r"citizenship",
+                                     r"religio|creed", r"marital", r"medical condition", r"disabilit", r"\bsex\b|\bgender\b",
+                                     r"sexual orientation", r"veteran|military", r"genetic"],
+    "California sensitive personal information": [r"social security", r"driver'?s'? licen", r"state identification", r"passport",
+                                                  r"log-?in", r"financial account", r"(debit|credit) card", r"precise geolocation",
+                                                  r"racial|ethnic origin", r"religio|philosophical", r"union membership",
+                                                  r"contents? of (your |a consumer'?s )?mail|e-?mail,? and text", r"genetic",
+                                                  r"biometric", r"\bhealth\b", r"sex life", r"sexual orientation"],
+    "GDPR special categories": [r"racial|ethnic origin", r"political", r"religio|philosophical", r"\bunion\b", r"genetic",
+                                r"biometric", r"\bhealth\b", r"sex life|sexual life", r"sexual orientation"],
+}
+_LEGAL = {name: [re.compile(t, re.I) for t in terms] for name, terms in LEGAL_LISTS.items()}
+LEGAL_COVERAGE = 0.75
+DEFINITION_TERM = re.compile(r"\b(race|racial|ethnic\w*|colou?r|religio\w*|creed|sex|gender|national origin|ancestry|age"
+                             r"|disabilit\w+|marital|veteran|military|genetic|medical condition|sexual orientation|sex life"
+                             r"|citizenship|immigration|union membership|philosophical|political|health|biometric"
+                             r"|precise geolocation|social security|driver'?s licen[cs]e|passport|pregnan\w*)\b", re.I)
+EXPLICIT_DEFINITION = re.compile(r"\bmeans\b|\bas defined (by|in|under)\b|\b(law|laws|act|ccpa|cpra|statute|regulations?) (defines?|describes?)\b"
+                                 r"|\b(is|are) defined (as|to include)\b|\bincludes? information that reveals"
+                                 r"|\bsensitive personal information[”\"]? (under [^.]{0,40})?(includes|means)\b"
+                                 r"|\bmay include\b[^|]{0,600}\betc\b", re.I)
+# "We collect the following categories of sensitive personal information (as defined under California law): ..."
+OWN_LIST = re.compile(r"\bwe (may )?(collect|have collected|process|obtain)\b[^.]{0,60}\bfollowing\b"
+                      r"|\bwe (may )?(collect|have collected)\b[^.:]{0,80}:", re.I)
+HEAD_END = re.compile(r"\bsuch as\b|\bincluding\b|\bincludes?\b|\be\.g\.|\bfor example\b|:|\bmeans\b|\bwhich (is|are)\b|\(", re.I)
+
+
+def legal_coverage(text: str) -> float:
+    """Largest share of one legal list's terms that the text names."""
+    return max(sum(bool(t.search(text)) for t in terms) / len(terms) for terms in _LEGAL.values())
+
+
+def legal_list(text: str) -> bool:
+    if legal_coverage(text) >= LEGAL_COVERAGE:
+        return True
+    return bool(EXPLICIT_DEFINITION.search(text)) and len({t.lower() for t in DEFINITION_TERM.findall(text)}) >= 5 \
+        and not OWN_LIST.search(text)
+
+
+def head_phrase(line: str) -> str:
+    """The category name a line or table row leads with (before "such as", "including", ":")."""
+    first = line.split("|")[1] if line.startswith("|") else line
+    first = first.lstrip(" -*•#\t")
+    m = HEAD_END.search(first, 3)
+    return first[:m.start()] if m else first
+
+
 def measure(text: str, items, nlp) -> tuple[dict, list[dict]]:
-    """Company-level measures and item-level hits for one company's text."""
-    found_items: dict[str, tuple[str, str, str]] = {}      # item -> (category, context, evidence)
+    """Company-level measures and item-level hits for one company's text.
+
+    Each hit has a `kind`:
+      statement  the company names the item directly ("we collect your email address", a bullet under
+                 "Information we collect", a table row about that data)
+      example    the item is an example of a CCPA category the line leads with ("Identifiers, such as name,
+                 email address ...", a table's Examples column), in the company's own words
+      legal_list the item appears only in pasted legal text (not counted)
+    `items` counts statements and examples; `items_strict` counts statements only."""
+    found: dict[str, list] = {}                    # item -> [category, context, evidence, kind]
+    left_out: dict[str, tuple[str, str, str]] = {}
     found_cats: set[str] = set()
-    for context, line in collection_lines(text, nlp):
-        for item, cat, pattern in items:
-            if item not in found_items and (m := pattern.search(line)):
-                found_items[item] = (cat, context, evidence_window(line, m))
-        for cat in CATEGORIES:
-            if rules._CAT_RE[cat].search(line):
-                found_cats.add(cat)
-    found_cats |= {cat for cat, _, _ in found_items.values() if cat != "Other"}
+    for context, whole in collection_lines(text, nlp):
+        parts = rules.lines(whole) if len(whole) > 800 else [whole]   # a whole section run together
+        for line in parts:
+            head = head_phrase(line)
+            category_led = any(rules._CAT_RE[c].search(head) for c in CATEGORIES)
+            cells = rules.table_cells(line) if line.startswith("|") else [line]
+            legal = [c for c in cells if legal_list(c)]
+            for item, cat, pattern in items:
+                if not (m := pattern.search(line)) or (item in found and found[item][3] == "statement"):
+                    continue
+                in_head = bool(pattern.search(head))
+                cell = next((c for c in cells if pattern.search(c)), line)
+                if cell in legal and not in_head:
+                    left_out.setdefault(item, (cat, "legal_list", evidence_window(line, m)))
+                    continue
+                kind = "example" if category_led and not in_head else "statement"
+                if item not in found:
+                    found[item] = [cat, context, evidence_window(line, m), kind]
+                elif kind == "statement":               # upgrade an example to a statement
+                    found[item] = [cat, context, evidence_window(line, m), kind]
+            scope = " | ".join(head_phrase(c) if c in legal else c for c in cells)
+            for cat in CATEGORIES:
+                if rules._CAT_RE[cat].search(scope):
+                    found_cats.add(cat)
+    found_cats |= {v[0] for v in found.values() if v[0] != "Other"}
+    strict = {i: v for i, v in found.items() if v[3] == "statement"}
     words = len(text.split())
     row = {
         "breadth": len(found_cats),
         "sensitive_breadth": len(found_cats & SENSITIVE),
-        "items": len(found_items),
-        "sensitive_items": sum(1 for c, _, _ in found_items.values() if c in SENSITIVE),
-        "other_items": sum(1 for c, _, _ in found_items.values() if c == "Other"),
+        "items": len(found),
+        "items_strict": len(strict),
+        "sensitive_items": sum(1 for v in found.values() if v[0] in SENSITIVE),
+        "sensitive_items_strict": sum(1 for v in strict.values() if v[0] in SENSITIVE),
+        "other_items": sum(1 for v in found.values() if v[0] == "Other"),
         **{name: bool(rx.search(text)) for name, rx in SOURCES.items()},
         "words": words,
         "reading_minutes": round(words / 200, 1),
         "fk_grade": round(textstat.flesch_kincaid_grade(text[:200000]), 1),
         **{f"cat_{c}": c in found_cats for c in CATEGORIES},
     }
-    hits = [{"item": i, "category": c, "context": ctx, "evidence": ev} for i, (c, ctx, ev) in found_items.items()]
+    hits = [{"item": i, "category": c, "context": ctx, "evidence": ev, "kind": k, "counted": True}
+            for i, (c, ctx, ev, k) in found.items()]
+    hits += [{"item": i, "category": c, "context": ctx, "evidence": ev, "kind": "legal_list", "counted": False}
+             for i, (c, ctx, ev) in left_out.items() if i not in found]
     return row, hits
+
+
+def shared_policies(manifest: pd.DataFrame) -> dict[str, list[str]]:
+    """Policy URLs (after redirects) measured for more than one company: a brand covered by its parent's
+    policy would count the same text twice."""
+    ok = manifest[(manifest["doc_type"] == "policy") & (manifest["quality"] == "ok")]
+    url = ok["final_url"].str.replace(r"^https?://(www\.)?", "", regex=True).str.split("#").str[0].str.rstrip("/").str.lower()
+    groups = ok.groupby(url)["company"].apply(lambda c: sorted(set(c)))
+    return {u: c for u, c in groups.items() if len(c) > 1}
 
 
 def run(companies: list[str] | None = None, nlp=None) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -286,10 +442,13 @@ def run(companies: list[str] | None = None, nlp=None) -> tuple[pd.DataFrame, pd.
         if n % 50 == 0:
             print(f"  {n}/{len(texts)}", flush=True)
     metrics = pd.DataFrame(rows).sort_values(["utility_tier", "company"])
+    for url, names in shared_policies(manifest).items():
+        print(f"Warning: {', '.join(names)} share one policy ({url}); keep one and list the others in "
+              f"data/shared_policies.csv and data/unavailable_documents.csv")
     missing = sorted(set(pol["company"]) - set(metrics["company"])) if companies is None else []
     if missing:
         print(f"No usable policy text (not measured): {len(missing)} companies")
-    return metrics, pd.DataFrame(hits, columns=["company", "item", "category", "context", "evidence"])
+    return metrics, pd.DataFrame(hits, columns=["company", "item", "category", "context", "evidence", "kind", "counted"])
 
 
 # --- spot-check --------------------------------------------------------------------------
@@ -356,19 +515,21 @@ def main() -> None:
     parser.add_argument("--sample", type=int, help="write a random spot-check sample of this many hits")
     parser.add_argument("--score-sample", action="store_true", help="score the marked spot-check sample")
     parser.add_argument("--round", type=int, default=1, help="spot-check round: a new sample after fixes (default 1)")
+    parser.add_argument("--kind", choices=list(KINDS), default="all",
+                        help="hits to sample: all counted (default), sensitive counted, or left_out (definition lists)")
     args = parser.parse_args()
     if args.score_sample:
-        r = score_sample(pd.read_csv(spotcheck_path(args.round), keep_default_na=False))
+        r = score_sample(pd.read_csv(spotcheck_path(args.round, args.kind), keep_default_na=False))
         print(f"Marked {r['marked']}: {r['correct']} correct -> precision {r['precision']:.0%} "
               f"(95% CI {r['ci_low']:.0%}-{r['ci_high']:.0%}); by context: {r['by_context']}")
         return
     if args.sample:
         hits = pd.read_csv(HITS_CSV, keep_default_na=False)
-        out = spotcheck_path(args.round)
+        out = spotcheck_path(args.round, args.kind)
         if out.exists() and (pd.read_csv(out, keep_default_na=False)["correct"] != "").any():
             raise SystemExit(f"{out.relative_to(ROOT)} already has marks; not overwriting.")
         manifest = pd.read_csv(MANIFEST_CSV, keep_default_na=False)
-        draw_sample(hits, args.sample, seed=SEED + args.round - 1, manifest=manifest).to_csv(out, index=False)
+        draw_sample(sample_pool(hits, args.kind), args.sample, seed=SEED + args.round - 1, manifest=manifest).to_csv(out, index=False)
         print(f"Wrote {args.sample} random hits to {out.relative_to(ROOT)}: mark 'correct' Y or N.")
         return
     metrics, hits = run(args.companies)

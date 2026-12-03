@@ -39,7 +39,9 @@ Advertisers may collect your browsing history on their own sites.
 
 
 def measure(text=POLICY):
-    return cm.measure(text, ITEMS, NLP)
+    """(row, counted hits); hits left out as legal definition lists are dropped here."""
+    row, hits = cm.measure(text, ITEMS, NLP)
+    return row, [{k: v for k, v in h.items() if k != "counted"} for h in hits if h["counted"]]
 
 
 def test_items_counted_only_in_collection_contexts():
@@ -254,3 +256,159 @@ def test_review_as_a_verb_is_not_user_content():
                  "We collect product reviews and photos you upload.",
                  "We collect information when you post a review or submit a rebate form or review."]:
         assert "user content" in {h["item"] for h in measure(text)[1]}, text
+
+
+# --- sensitive data: refusals and legal definition lists -----------------------------------------
+
+def test_refusals_are_not_collection():
+    for text in ["Dine does not intend to collect any Special Category Data, such as your racial or ethnic origin or sexual orientation.",
+                 "We ask that you not send us any sensitive personal data (e.g., social security numbers, health information).",
+                 "Please do not send us sensitive information such as your religion or genetic data."]:
+        assert measure(text)[1] == [], text
+
+
+def test_pasted_legal_lists_count_the_category_not_the_examples():
+    verbatim = ("| Protected classification characteristics under California or federal law | Age (40 years or older), race, "
+                "color, ancestry, national origin, citizenship, religion or creed, marital status, medical condition, physical "
+                "or mental disability, sex (including gender), sexual orientation, veteran or military status, genetic information | Yes |")
+    r, hits = measure("| Category | Examples | Collected? |\n|---|---|---|\n" + verbatim)
+    found = {h["item"] for h in hits}
+    assert not found & {"race or ethnicity", "sexual orientation", "genetic data", "marital status"}
+    assert r["cat_Protected classifications"] and not r["cat_Genetic data"]
+    left = {h["item"] for h in cm.measure("| Category | Examples | Collected? |\n|---|---|---|\n" + verbatim, ITEMS, NLP)[1]
+            if not h["counted"]}
+    assert "genetic data" in left
+    definition = ("Sensitive personal information means information that reveals your social security number, precise "
+                  "geolocation, racial or ethnic origin, religious beliefs, union membership, genetic data, health, sex life or "
+                  "sexual orientation.")
+    assert measure(definition)[1] == []
+
+
+def test_edited_lists_are_the_companys_own():
+    edited = ("In particular, Allegiant collects, and has collected, the following categories of personal information:\n"
+              "| Category | Examples |\n|---|---|\n"
+              "| C. Protected classification characteristics under state or federal law | Age, race, color, national origin, "
+              "citizenship, marital status, gender, disability, veteran or military status |")
+    found = {h["item"] for h in measure(edited)[1]}
+    assert {"marital status", "veteran or military status"} <= found
+    gdpr_in_other_cell = ("| Profile information you choose to share, such as your religion, ethnic background and height | "
+                          "Your consent for special category data (racial or ethnic origin, political opinions, religious or "
+                          "philosophical beliefs, trade union membership, genetic data, biometric data, health data or sex life or "
+                          "sexual orientation) |")
+    found = {h["item"] for h in measure("## Information We Collect\n" + gdpr_in_other_cell)[1]}
+    assert {"religion", "weight and height"} <= found and not found & {"sex life", "genetic data"}
+
+
+def test_hits_are_tagged_statement_or_example():
+    text = ("## Information We Collect\n- We collect your email address when you register.\n"
+            "- **Identifiers**, such as your name and postal address.\n")
+    row, hits = cm.measure(text, ITEMS, NLP)
+    kinds = {h["item"]: h["kind"] for h in hits}
+    assert kinds["email address"] == "statement" and kinds["postal address"] == "example"
+    assert row["items_strict"] < row["items"]
+
+
+def test_own_sensitive_lists_still_count():
+    text = ("We collect the following categories of Sensitive Personal Information (as defined under California law): "
+            "account log-in, credit card number, video and audio data, government identification, precise geolocation, "
+            "and health information.")
+    found = {h["item"] for h in measure(text)[1]}
+    assert "precise location" in found and "health information" in found
+
+
+def test_sample_pools():
+    hits = pd.DataFrame([{"company": "A", "item": "genetic data", "category": "Genetic data", "context": "table", "evidence": "x", "counted": True},
+                         {"company": "A", "item": "email address", "category": "Identifiers", "context": "table", "evidence": "x", "counted": True},
+                         {"company": "B", "item": "religion", "category": "Race, religion, union, citizenship", "context": "definition_list",
+                          "evidence": "x", "counted": False}])
+    assert list(cm.sample_pool(hits)["item"]) == ["genetic data", "email address"]
+    assert list(cm.sample_pool(hits, "sensitive")["item"]) == ["genetic data"]
+    assert list(cm.sample_pool(hits, "left_out")["item"]) == ["religion"]
+    assert cm.spotcheck_path(1).name == "spotcheck_collection.csv"
+    assert cm.spotcheck_path(1, "sensitive").name == "spotcheck_sensitive.csv"
+
+
+def test_shared_policies_are_found_after_redirects():
+    manifest = pd.DataFrame([
+        {"company": "Verizon", "doc_type": "policy", "quality": "ok", "final_url": "https://www.verizon.com/about/privacy/full-privacy-policy#acc-item-57"},
+        {"company": "Frontier", "doc_type": "policy", "quality": "ok", "final_url": "https://verizon.com/about/privacy/full-privacy-policy/"},
+        {"company": "Other", "doc_type": "policy", "quality": "ok", "final_url": "https://other.com/privacy"}])
+    assert cm.shared_policies(manifest) == {"verizon.com/about/privacy/full-privacy-policy": ["Frontier", "Verizon"]}
+
+
+# --- sensitive and left-out spot-check errors ------------------------------------------------------
+
+def test_password_warnings_and_request_instructions_are_not_collection():
+    assert measure("You are responsible for maintaining the confidentiality of your password, and for any access by "
+                   "someone else that has obtained your password.")[1] == []
+    assert measure("To exercise these rights, call our toll-free number. You will be required to verify your request via "
+                   "your account credentials.")[1] == []
+
+
+def test_messages_to_the_company_are_not_sensitive_message_contents():
+    found = {h["item"] for h in measure("If you contact us, we may collect your name and the content of your communication.")[1]}
+    assert "message contents" not in found and "messages to the company" in found
+    assert measure("Reply STOP to our text messages to stop receiving SMS.")[1] == []
+    found = {h["item"] for h in measure("## Information We Collect\n- Your direct message contents and metadata.")[1]}
+    assert "message contents" in found
+
+
+def test_workout_commands_are_not_fitness_data_and_however_clauses_count():
+    found = {h["item"] for h in measure("We may use your voice to follow workout commands; we collect voice data if you opt in.")[1]}
+    assert "fitness and activity data" not in found
+    text = ("## Information We Collect\n- Fitness Data. We do not collect health or medical information, however, some "
+            "regulations may classify some of our data as health-related, for example heart rate, if you connect a monitor.")
+    assert "heart rate" in {h["item"] for h in measure(text)[1]}
+
+
+def test_refusal_with_intentionally_and_b2b_notice_are_left_out():
+    assert measure("We do not intentionally collect genetic data, biometric data, or health data from or about our users.")[1] == []
+    text = ("## Information We Collect\n- Your email address.\n"
+            "This business-to-business notice (the “B2B Notice”) describes how we process information about business contacts.\n"
+            "**What Personal Information We Collect**\n- Your phone number and job title.\n"
+            "**Return to top of B2B Notice**\n")
+    found = {h["item"] for h in measure(text)[1]}
+    assert "email address" in found and "phone number" not in found
+
+
+def test_rights_tables_and_employee_only_rows_are_left_out():
+    table = ("| Category | Collected? | Sources |\n|---|---|---|\n"
+             "| Government IDs: a consumer's social security, driver's license, state identification card, or passport number. | "
+             "Yes, from California Residents who are Prospective Employees themselves. | Service providers |\n"
+             "| Identifiers, such as your email address | Yes | Directly from you |\n")
+    found = {h["item"] for h in measure(table)[1]}
+    assert "passport" not in found and "email address" in found
+    rights = ("| *Right to Access* You have the right to know what personal data we have collected, including your account "
+              "credentials. | To make a request, call our toll-free number and verify your request with your login credentials. |")
+    assert measure("| Right | How |\n|---|---|\n" + rights)[1] == []
+
+
+def test_may_obtain_headings_and_identity_verification_for_collection():
+    text = ("The types of personal information we may obtain directly from you include:\n"
+            "- **Sensitive Personal Information**, including your social security number, login credentials, and precise geolocation;\n")
+    assert "precise location" in {h["item"] for h in measure(text)[1]}
+    row = ("| Category | Collected? |\n|---|---|\n| **Sensitive Personal Information** If you are a provider, we may collect "
+           "your social security number and a username or account number to verify your identity. | Yes |")
+    assert "username" in {h["item"] for h in measure(row)[1]}
+
+
+def test_long_collection_lead_ins_open_a_section():
+    text = ("Personal information you may provide to us through the Service or otherwise includes:\n"
+            "- Contact data, such as your first and last name, email address, and phone number.\n")
+    assert {"email address", "phone number"} <= {h["item"] for h in measure(text)[1]}
+
+
+def test_outside_parties_collecting_are_not_the_company():
+    for text in ["These entities may use cookies, web beacons and device identifiers to collect information about your use of the Services.",
+                 "Third-party pixels may collect data such as your IP address, browser type and pages visited.",
+                 "Cookies collect information about the pages you view."]:
+        assert measure(text)[1] == [], text
+    assert "IP address" in {h["item"] for h in measure("We and our partners collect your IP address and browser type.")[1]}
+
+
+def test_as_defined_by_lists_are_legal_but_own_lists_citing_the_law_are_not():
+    assert measure("As defined by the Frameworks Principles, certain personal data, such as information about medical or health "
+                   "conditions, racial or ethnic origin, political opinions, religious beliefs, or sexual orientation, is sensitive.")[1] == []
+    own = ("We collect the following categories of Sensitive Personal Information (as defined under California law): account "
+           "log-in, credit card number, government identification, precise geolocation, and health information.")
+    assert "precise location" in {h["item"] for h in measure(own)[1]}

@@ -49,6 +49,16 @@ The split of Tier 1 sharpens the core comparison. A smart thermostat legitimatel
 
 Some brands share one privacy policy (e.g. Venmo and PayPal, Hulu and Disney+, Oral-B and Procter & Gamble). Counting both would count one policy twice. After URL discovery, brands that resolve to the same policy are grouped, and statistics are computed **per distinct policy**, with the brands each policy covers listed alongside. `policy_scope` (§4) records whether a policy covers one product, a brand, or a whole parent company.
 
+In practice (stage 5): when two companies' policy URLs resolve, after redirects, to the same policy, the
+policy's owner is kept and the brand is dropped, so each policy is measured once. The brand-to-parent pairs
+are listed in `data/shared_policies.csv` for the write-up, and the dropped brands are in
+`data/unavailable_documents.csv`. As of 2026-12-03 there were six: Frontier Communications → Verizon,
+Oral-B → Procter & Gamble, Nest → Google, Lemon8 → TikTok, Credit Karma → Intuit (TurboTax), and Cox
+Communications → Charter Spectrum. Stage 5 warns if a new pair appears. Note that Nest (a Tier 1b smart-home
+brand) is measured only through Google's Tier 3 policy: a connected device covered by a whole tech company's
+policy is itself a finding. Spirit Airlines was also dropped (ceased operations; only an archived copy of its
+policy remained). After these drops, 507 companies are measured.
+
 Possible further sources: NRF Top 100 Retailers, QSR Magazine Top 50, top free U.S. App Store / Google Play apps, the Tranco top-sites list.
 
 ## 2. URL Discovery
@@ -291,8 +301,10 @@ When `purpose_linkage` is `blanket`, every listed purpose is treated as applying
 | :--- | :--- |
 | `breadth` | CCPA categories collected (0–21) |
 | `sensitive_breadth` | of the 10 sensitive (CPRA) categories |
-| `items` | distinct specific data items named (granularity) |
+| `items` | distinct specific data items the policy names as collected (granularity) |
+| `items_strict` | of those, items named in a direct statement, not only as an example of a CCPA category |
 | `sensitive_items` | items in sensitive categories |
+| `sensitive_items_strict` | sensitive items named in a direct statement |
 | `other_items` | items outside the CCPA categories (vehicle telemetry, appliance usage…) |
 | `source_*` | whether data comes from you, automatically, from third parties, from data brokers |
 
@@ -341,11 +353,64 @@ review", "review or comment on our products", "comment cards"). This removed 65 
 companies lose one "Other" item; breadth is unchanged); all 49 correct round-3 hits remain.
 
 Each round measures the version before its own fixes. Round 3, drawn after the round-1 and round-2 fixes,
-is the estimate to report for the final measures: **precision 98% (95% CI 90–100%)**. Its one error is now
+was the estimate for the measures at that point: **precision 98% (95% CI 90–100%)**. Its one error is now
 fixed, so it slightly understates the final version. Across the three rounds (150 hits) precision rose
 from 92% to 86% to 98%; the round-2 dip came from new patterns of error (bold table headers, catch-all
 lexicon phrases) that the round-1 sample happened not to contain, which is why fixes were checked against a
 fresh sample each time rather than the sample that found them.
+
+### What a policy says vs. what a company collects
+
+A policy can show only what a company **says** it collects or may collect, never what it actually collects
+(that needs testing the product itself, as in studies that compare apps' network traffic with their
+disclosures). Policies make three kinds of statement about data, and the measures treat them differently:
+
+| Kind | Example | Counts toward |
+|---|---|---|
+| **statement**: the company names the data directly | "We collect your email address"; a bullet under "Information we collect"; a table row about that data | category and items (both measures) |
+| **example**: data named as an example of a CCPA category, in the company's own words | "Identifiers, such as name, email address…"; a table's *Examples* column; Allegiant's "Age, race, color, national origin, citizenship, marital status, gender, disability, veteran or military status" | category and `items`, not `items_strict` |
+| **legal list**: the law's own list pasted in | California's full list of protected classes ("Age (40 years or older), race, color, ancestry, … genetic information"), its definition of sensitive personal information ("Sensitive personal information means…"), the GDPR's special categories, or a "may include … etc." checklist | category only, never items |
+
+Whether a company-chosen example means the company actually collects that item can't be told from the text:
+companies over-list to be safe as well as under-list. So both item measures are kept, and results are compared
+under each before deciding how to report them (a robustness check). Every result is described as what policies
+say, not what companies do.
+
+A list is treated as **legal text** when it names at least 75% of one of the reference lists in
+`LEGAL_LISTS` (California protected classes, California sensitive personal information, GDPR special
+categories), or uses explicit definition wording ("means", "the law defines … to include", "as defined by",
+"may include … etc.") with at least five protected or sensitive terms, unless it's introduced as the
+company's own list ("we collect the following …"). A list the company cut down or reworded is its own. Table
+rows are tested cell by cell (Bumble's own profile list sits next to the GDPR definition in its legal-basis
+column).
+
+Two hand-marked samples checked this (2026-12-03, `--kind sensitive` and `--kind left_out`):
+
+| Sample | Result |
+|---|---|
+| 40 counted hits in sensitive categories | 34/39 marked = 87% precision (95% CI 73–94%); precise geolocation 12/12 |
+| 20 hits the first version of the rule left out as legal lists | 9/20 were real claims (the company's own edited lists: Allegiant, Rocket Money, Firestone, Sony/Crunchyroll, CarMax, Rover, Hinge…); genetic data and sex life were correctly left out 7/7 |
+
+The first version (any line with five protected terms plus a phrase like "protected classification") left out
+too much. It was rebuilt as the coverage test above, which agrees with 19 of the 20 marked rows (the twentieth,
+Build-A-Bear's verbatim list, was marked as a real claim; under the rule it is legal text, like United Parks'
+identical list). Other fixes from these samples: refusals ("does not intend to collect", "we do not
+intentionally collect", "please do not send us"); messages *to* the company are a separate, non-sensitive item
+("messages to the company"), because California's "contents of messages" category excludes messages the
+company receives; "someone else that obtained your password", "these entities", "third-party pixels" and other
+outside parties as subjects; rights-request instructions and rights tables ("verify your request", "toll-free
+number"); table rows whose source is "prospective employees"; a B2B notice for business contacts embedded in a
+consumer policy (Harley-Davidson); bare "workout(s)" ("follow workout commands") no longer counts as fitness
+data; a refusal followed by "however" keeps the part after it (Peloton: "We do not collect health … however …
+heart rate"); collection lead-ins longer than 12 words that end in ":" open a section; very long lines (a whole
+policy on one line) are split into sentences before any line is skipped. On the five marked samples (209 marked
+rows) the rebuilt measures keep 173 of 181 hits marked correct. The eight they drop: four verbatim legal lists
+(Willow ×2 and Kia, marked before the legal-list rule existed; Build-A-Bear), a message to the company (Culver's),
+an advertising network collecting (Mister Car Wash), and two dropped duplicate brands (Spirit Airlines, Lemon8).
+Three hits marked wrong are now counted from correct evidence or a renamed item (Peloton, General Mills,
+Brunswick). Because these changes
+added about 1,200 hits that no sample has checked, a fresh spot-check of the rebuilt measures is the precision to
+report.
 
 **Data quality.** Companies with almost no items flagged documents that weren't privacy policies but had passed the text-quality check (a parked domain's policy for Sony PlayStation, Vimeo's Seller Addendum, a Rivian blog post, Booking.com's terms). Those are corrected before analysis.
 

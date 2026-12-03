@@ -512,6 +512,22 @@ def saved_frames(path: Path) -> list[Path]:
     return sorted({f for d in folders if d.is_dir() for f in d.glob("*.htm*")})
 
 
+SAVED_FROM = re.compile(r"saved from url=\(\d+\)(\S+?)\s*-->")
+TRACKING = re.compile(r"[?&](srsltid|utm_\w+|sc_id|gclid|fbclid)=[^&#]*")
+
+
+def saved_from(html: str, url: str) -> str:
+    """Where a browser-saved page actually came from (its "saved from url" comment), when that's a
+    different page than `url` (a Rocket Money save that was really the Rocket family policy); otherwise
+    `url`. Tracking parameters are dropped."""
+    m = SAVED_FROM.search(html[:5000])
+    if not m:
+        return url
+    src = TRACKING.sub("", m.group(1)).replace("?&", "?").rstrip("?")
+    page = lambda u: re.sub(r"^https?://(www\.)?", "", u).split("?")[0].split("#")[0].rstrip("/").lower()
+    return url if page(src) == page(url) else src
+
+
 def load_manual(path: Path, url: str) -> dict:
     """A page record (same shape as scrape_page's) from a file saved in a browser.
     fetched_at is the file's modification time: when it was saved.
@@ -532,7 +548,8 @@ def load_manual(path: Path, url: str) -> dict:
                 if word_count(frame_text) > max(word_count(text), MIN_WORDS - 1):
                     source, raw, html, text = frame, frame.read_bytes(), frame_html, frame_text
     saved = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    base = {"method": "manual", "status": "manual", "final_url": url, "raw": raw, "fetched_at": saved,
+    page_html = path.read_text(errors="replace") if raw[:5] != b"%PDF-" else ""
+    base = {"method": "manual", "status": "manual", "final_url": saved_from(page_html, url), "raw": raw, "fetched_at": saved,
             "wayback_snapshot": "", "error": "", "manual_file": str(source.relative_to(ROOT))}
     if word_count(text) < MIN_WORDS:
         return {**base, "method": "failed", "raw": b"", "raw_ext": "", "html": "", "text": "",

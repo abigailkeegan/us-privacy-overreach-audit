@@ -437,3 +437,11 @@ def test_unavailable_documents_are_logged_not_fetched_or_listed(tmp_path, monkey
     assert fetched == ["https://acme.com/privacy"]
     assert m.loc["Globex", "method"] == "unavailable" and m.loc["Globex", "error"] == "page won't load"
     assert "Globex" not in set(scraper.list_manual(scraper.documents(tmp_path / "urls.csv"), m.reset_index())["company"])
+
+
+def test_saved_from_records_where_a_manual_page_really_came_from():
+    html = "<!-- saved from url=(0046)https://www.rocketaccount.com/#/privacy-policy -->\n<html></html>"
+    assert scraper.saved_from(html, "https://www.rocketmoney.com/privacy-notice") == "https://www.rocketaccount.com/#/privacy-policy"
+    same = "<!-- saved from url=(0080)https://elvie.com/policies/privacy-policy?srsltid=AY6E962 -->"
+    assert scraper.saved_from(same, "https://elvie.com/policies/privacy-policy") == "https://elvie.com/policies/privacy-policy"
+    assert scraper.saved_from("<html></html>", "https://a.com/p") == "https://a.com/p"
