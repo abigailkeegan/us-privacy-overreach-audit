@@ -38,7 +38,7 @@ The split of Tier 1 sharpens the core comparison. A smart thermostat legitimatel
 
 ### Sources
 
-1. **Curated brands** ([`data/curated_brands.csv`](data/curated_brands.csv), 499 rows). The brands Americans actually use, across smart kitchen and home devices, wearables, restaurant chains, automakers, retailers, grocers, personal services, telecoms, airlines, hotels, and social, streaming, fintech, health and AI apps. Every curated brand is kept.
+1. **Curated brands** ([`data/curated_brands.csv`](data/curated_brands.csv), 499 rows). Consumer brands across smart kitchen and home devices, wearables, restaurant chains, automakers, retailers, grocers, personal services, telecoms, airlines, hotels, and social, streaming, fintech, health and AI apps. Every curated brand is kept.
 2. **S&P 500 and S&P 400 constituents** from Wikipedia, used only to bring a tier up to its target. Only GICS sub-industries that sell directly to consumers are kept, and banking, consumer finance, and managed health care are excluded for the reasons above. Currently this adds 18 consumer-goods makers to Tier 1a (e.g. Clorox, Hershey, PepsiCo).
 
 **Total: 517 companies.** Tier targets are minimums: all curated brands are kept, so a tier can exceed its target.
@@ -157,7 +157,7 @@ Both passes are covered by offline tests built from wrong matches seen in live r
 
 **Fetching**, by the first method that returns real text (at least 150 words, not a bot-protection page):
 
-1. **Rendered in headless Chromium** (Playwright), for every HTML page. Before the page is read, collapsed sections are opened: `<details>` elements, accordion toggles (`aria-expanded="false"`), and hidden panels. This matters: California notices are often tucked into accordions that a plain request would miss or that only load when clicked. Links that would navigate away are never clicked.
+1. **Rendered in headless Chromium** (Playwright), for every HTML page. Before the page is read, collapsed sections are opened: `<details>` elements, accordion toggles (`aria-expanded="false"`), and hidden panels. California notices are often tucked into accordions that a plain request would miss or that only load when clicked. Links that would navigate away are never clicked.
 2. **Plain request**, if rendering fails.
 3. **Wayback Machine**, the latest archived copy, fetched as the original bytes (so archived PDFs work).
 
@@ -370,6 +370,21 @@ interactions…") to fix one error, so Hertz's rental "usage information" stays 
 measured from bluesky.com, an unrelated planner company (a wrong Wikidata match); it is now measured from
 bsky.social's policy (`url_review.csv`).
 
+**Stale and duplicate documents (2026-12-03).** Twenty documents had come from archived copies older than 2026
+(Lululemon's from 2015, Hy-Vee's from 2017), because the stored policy URLs had moved. The project owner saved the
+current pages by hand; they replaced the archived copies for 16 companies, plus Vimeo's long-missing policy. Adidas's
+2021 copy was dropped (its current U.S. policy was already in the dataset; the new save was the Oman site). Whoop's,
+Frigidaire's and Vimeo's old state-notice URLs now redirect to their policies or to unrelated terms, so each is counted
+once. Dyson's new save was complete, but its whole page sits inside one ASP.NET `<form>`, and the extractor removed forms (meant
+for search boxes and sign-up popups); it now keeps a form that holds at least half the page's text, which changed no other
+document. Weber's main privacy page says nothing about collection, so Weber is measured from its California notice. That notice
+was counted as naming 0 items because its list follows a long paragraph that ends "Weber has collected the following
+categories of personal information …:". A paragraph whose last sentence is such a lead-in now opens the list below it
+(unless the lead-in is about job applicants, employees or the application process, or introduces purposes). This added
+190 hits at 30 companies (Verizon, Monster Beverage, Best Buy, Texas Roadhouse, Trader Joe's, …), not yet spot-checked. Grocery Outlet's loyalty sign-up popups, which carry a categories table, stay excluded. KitchenAid now links to Whirlpool's policy and was dropped as a duplicate
+(`shared_policies.csv`). The tier comparison was rerun with and without these companies and without tier 1a's borderline
+brands (`data/analysis/tier_models.csv`); the item results don't change.
+
 ### What a policy says vs. what a company collects
 
 A policy can show only what a company **says** it collects or may collect, never what it actually collects
@@ -421,7 +436,7 @@ an advertising network collecting (Mister Car Wash), and two dropped duplicate b
 Three hits marked wrong are now counted from correct evidence or a renamed item (Peloton, General Mills,
 Brunswick). Because these changes
 added about 1,200 hits that no sample has checked, a fresh spot-check of the rebuilt measures is the precision to
-report.
+report (round 4, above).
 
 **Data quality.** Companies with almost no items flagged documents that weren't privacy policies but had passed the text-quality check (a parked domain's policy for Sony PlayStation, Vimeo's Seller Addendum, a Rivian blog post, Booking.com's terms). Those are corrected before analysis.
 
@@ -448,11 +463,11 @@ Results are reported as counts per company and as percentages per utility tier. 
 
 ### Remaining judgment calls
 
-These are the only subjective choices, each stated openly:
+These are the only subjective choices:
 
 1. **Utility tier assignment**, by the observable connectivity rule in [§1](#product-tiers); each company's tier is in `curated_brands.csv` for anyone to dispute.
-2. **Purpose bucket mapping** — fixed and published in `purpose_map.csv`, with the *Improve* robustness check.
-3. **Policy scope** — reported as a column, and every headline is also computed on `product` and `brand` scope policies only, so results aren't driven by parent-company policies.
+2. **Purpose bucket mapping**, fixed and published in `purpose_map.csv`, with the *Improve* robustness check.
+3. **Policy scope**, reported as a column, and every headline is also computed on `product` and `brand` scope policies only, so results aren't driven by parent-company policies.
 
 ### Optional: measuring surprise
 

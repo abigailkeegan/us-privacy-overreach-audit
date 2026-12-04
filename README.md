@@ -2,17 +2,21 @@
 
 An applied NLP audit comparing what everyday American products actually do for consumers against the personal data their privacy policies say they collect, share, and sell.
 
-> **Status: work in progress.** The company list and URL discovery stages are implemented. Scraping, feature extraction, and analysis are planned (see [Roadmap](#6-roadmap)). Findings below are placeholders until the pipeline has run.
+> **Status:** the pipeline has run on 506 companies, and the first findings below are measured. The purpose, sharing and state-rights questions (2–4) were set aside to keep this a one-person project; see [Roadmap](#6-roadmap).
 
-<!-- ![Absurdity Quadrant Scatter Plot](figures/overreach_quadrant.png) -->
+![Tier differences after controlling for policy length](figures/tier_effects.png)
 
-## TL;DR (Key Findings)
+## Summary of findings
 
-*To be filled in once the analysis is complete.*
+All numbers describe what privacy policies **say** a company collects or may collect, not what it actually collects.
 
-* **Low-utility products and surveillance:** X% of physical appliances and fast-food apps collect precise geolocation, biometric identifiers, or keystroke-level session replay data.
-* **The state-by-state rights gap:** Y% of companies disclose data sales in their California Notice at Collection; Z% restrict deletion and opt-out rights to residents of states with comprehensive privacy laws.
-* **Readability as a barrier:** The median policy runs X,XXX words at a grade XX reading level (about XX minutes to read).
+* **A coffee maker's policy claims about as much as an app's.** Companies selling offline products and food (tier 1a) name a median of 30 kinds of data, against 31 for online services (tier 3). Controlling for policy length, no tier differs from tier 1a by more than about 1.6 items (joint test p = 0.21), and the result is the same when only direct statements count (p = 0.33), when partly exempt companies are left out, and when tier 1a's borderline brands (smart kitchen, appliances, audio) are left out.
+* **Policy length predicts more than product type.** Each doubling of a policy's length goes with about 7 more data items named, in every tier.
+* **Online services and retailers may name slightly more *sensitive* data**, about one more sensitive item than tier 1a after controlling for length (p ≈ 0.03 for tiers 2 and 3), but this is fragile: without tier 1a's borderline connected brands it holds only for direct statements (p = 0.02), not for all items named (p = 0.08). The clearest category differences are government IDs (26% of tier 1a vs. 52–54% of tiers 2–3) and message contents (34% of online services vs. ≤12% elsewhere).
+* **Two in three offline-product and food brands say they may collect precise geolocation** (61 of 88), no fewer than online services (55%). Precise geolocation was 12/12 correct in the sensitive-data spot-check.
+* **Length and reading level:** the median policy (with its state notice) runs 7,260 words at a grade 16 reading level, about 36 minutes to read.
+
+The measures were hand-checked on 259 sampled hits; the precision to report is 94% (95% CI 84–98%). See [METHODOLOGY.md](METHODOLOGY.md) §5a.
 
 ---
 
@@ -60,7 +64,7 @@ Tier 3 is the comparison group: data use is expected there. The question is how 
 | 4. Extract features: LLM structured extraction (Claude) | [`src/04_extract_llm.py`](src/04_extract_llm.py) | 🧪 Pilot |
 | 5. How much data is collected (breadth, items, sensitive data) | [`src/05_collection_metrics.py`](src/05_collection_metrics.py) | ✅ Implemented |
 | 4b. Validate extraction against hand labels | [`src/evaluate_extraction.py`](src/evaluate_extraction.py) | 🧪 Labeling |
-| 5. Analysis & figures | `notebooks/` | 🔜 Planned |
+| 6. Analysis & figures (tier models, outliers, category heatmap) | [`src/06_analysis.py`](src/06_analysis.py) | ✅ Implemented |
 
 For each company the pipeline collects **two documents**: the general privacy policy and the California / U.S. state "Notice at Collection". State notices are often structured tables that state plainly what is *sold* versus *shared*, which makes extraction more precise.
 
@@ -79,27 +83,41 @@ See [METHODOLOGY.md](METHODOLOGY.md) for the full extraction design, the purpose
 
 ---
 
-## 3. Key Findings
+## 3. Results
 
-*Placeholders: one subsection per research question, each led by a chart.*
+### Finding 1: Everyday products name about as much data as online services
 
-### Finding 1: Smart appliances and fast food vs. social media
-*(`figures/sector_heatmap.png`: brands × data categories, sorted from simplest product to most digital, colored by none / collected / disclosed / shared / sold.)*
+![Items named vs. policy length, by tier](figures/items_vs_length.png)
 
-### Finding 2: Session replay and data broker enrichment in retail
-*(`figures/surveillance_mechanics_bar.png`)*
+Within every tier, longer policies name more data; across tiers, the lines barely differ. Regression of items named on
+tier, log policy length, whether the company has a state notice, and partial GLBA/HIPAA exemption (OLS, robust
+errors; `data/analysis/tier_models.csv`): no tier differs from tier 1a, under either item measure, with partly
+exempt companies dropped, or in a Poisson model.
 
-### Finding 3: Policy length vs. data monetization
-*(`figures/readability_vs_selling.png`, with test result, e.g. Mann-Whitney U.)*
+### Finding 2: Which kinds of data differ
 
-### Finding 4: State-by-state rights
-*(Stacked bar: share of companies granting rights to all U.S. residents vs. only specific states.)*
+![Share of companies naming each category, by tier](figures/category_heatmap.png)
+
+Most categories are named by almost everyone (identifiers, browsing activity, location). Six differ across tiers
+after correcting for 21 tests: government IDs, race/religion/citizenship, message contents and sex life or sexual
+orientation are more common in retail and online services; customer records are less common for connected devices
+(77%) and commercial information for online services (74%).
+
+### Finding 3: Outliers
+
+Companies naming far more than their policy length predicts include Equinox, Petco, Costco, Rocket Money and SeaWorld;
+among everyday products, Church & Dwight, Epson, Nissan, Eufy and Monster Beverage (`data/analysis/outliers.csv`).
+Companies far *below* prediction (Audi, Hilton, Polestar, Etsy) are more likely measurement misses than unusually
+private policies and need checking before any claim is made about them.
 
 ---
 
 ## 4. Limitations & Ethics
 
-* **Policy text vs. technical reality:** This audits what companies *claim the right to do* in their policies, not what their apps actually transmit.
+* **Policy text vs. technical reality:** This audits what companies *claim the right to do* in their policies, not what their apps actually transmit. Companies over-list to be safe as well as under-list.
+* **Examples vs. statements:** Many policies name data only as examples of a legal category. Results are reported both with and without such examples (`items` / `items_strict`); legal text pasted from the statute is never counted as an item.
+* **Precision, not recall:** Spot-checks measure whether counted items are real (94%), not how many collected items the measures miss.
+* **Length as a control:** Controlling for policy length may remove part of a real difference (companies that collect more may write longer policies); raw medians are reported alongside, and they also barely differ by tier.
 * **Point-in-time snapshot:** Policies are scraped from U.S. IP addresses at a single point in time; companies update disclosures often.
 * **Parent vs. brand policies:** Some brands share a parent company's policy (e.g. Taco Bell under Yum! Brands), so one policy may cover many products.
 * **Polite scraping:** Requests are rate-limited, and archived snapshots are used where sites block automated access.
@@ -176,6 +194,6 @@ After stage 2, filter `data/companies_urls_500.csv` for `needs_manual_review == 
 │   ├── test_website_discovery.py # Offline tests for website discovery
 │   ├── test_purpose_map.py # Tests for purpose classification
 │   └── test_scraper.py     # Tests for text and section extraction
-├── notebooks/              # Analysis (planned)
-└── figures/                # Charts embedded in this README (planned)
+├── notebooks/              # (unused; analysis is src/06_analysis.py)
+└── figures/                # Charts embedded in this README
 ```

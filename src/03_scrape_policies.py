@@ -178,8 +178,14 @@ def extract_markdown(html: str, url: str) -> str:
     # trafilatura picks one "main" block, which on accordion-style policies can be a single
     # section (Keurig: 1,400 of ~10,000 words). If the page body holds far more text, use it.
     soup = BeautifulSoup(html, "lxml")
-    for tag in soup(["script", "style", "noscript", "nav", "header", "footer", "svg", "form", "button"]):
+    for tag in soup(["script", "style", "noscript", "nav", "header", "footer", "svg", "button"]):
         tag.decompose()
+    # Forms are search boxes and sign-up popups, except on ASP.NET pages, where one <form> wraps the whole
+    # page (Dyson): keep a form that holds at least half the page's text.
+    total = len(soup.get_text(" ").split())
+    for form in soup.find_all("form"):
+        if len(form.get_text(" ").split()) < 0.5 * total:
+            form.decompose()
     body = html_to_markdown(soup.body or soup)
     if word_count(body) > max(MIN_WORDS, 1.5 * word_count(text)):
         text = body

@@ -1,10 +1,10 @@
 company,doc_type,reason,checked_on
-Discount Tire,policy,"Blocks automated browsers; operates online as America's Tire and no consumer privacy policy could be found by hand.",2026-12-01
-Discount Tire,state_notice,"Blocks automated browsers; no state notice could be found by hand.",2026-12-01
-Sun Country Airlines,policy,"Blocks automated browsers and the page would not load in a normal browser either.",2026-12-01
-Sun Country Airlines,state_notice,"Blocks automated browsers and the page would not load in a normal browser either.",2026-12-01
-Under Armour,policy,"Policy is split across separate articles on UA's privacy portal with no full-policy view; blocks automated browsers.",2026-12-01
-Spirit Airlines,policy,"Company has ceased operations; the only copy left was a June 2026 Wayback snapshot of the policy PDF. Dropped at the project owner's request.",2026-12-03
+Discount Tire,policy,Blocks automated browsers; operates online as America's Tire and no consumer privacy policy could be found by hand.,2026-12-01
+Discount Tire,state_notice,Blocks automated browsers; no state notice could be found by hand.,2026-12-01
+Sun Country Airlines,policy,Blocks automated browsers and the page would not load in a normal browser either.,2026-12-01
+Sun Country Airlines,state_notice,Blocks automated browsers and the page would not load in a normal browser either.,2026-12-01
+Under Armour,policy,Policy is split across separate articles on UA's privacy portal with no full-policy view; blocks automated browsers.,2026-12-01
+Spirit Airlines,policy,Company has ceased operations; the only copy left was a June 2026 Wayback snapshot of the policy PDF. Dropped at the project owner's request.,2026-12-03
 Frontier Communications,policy,Shares Verizon's privacy policy; dropped as a duplicate (see data/shared_policies.csv).,2026-12-03
 Frontier Communications,state_notice,Shares Verizon's privacy policy; dropped as a duplicate (see data/shared_policies.csv).,2026-12-03
 Oral-B,policy,Shares Procter & Gamble's privacy policy; dropped as a duplicate (see data/shared_policies.csv).,2026-12-03
@@ -14,3 +14,8 @@ Lemon8,policy,Shares TikTok's privacy policy; dropped as a duplicate (see data/s
 Credit Karma,policy,Shares TurboTax (Intuit)'s privacy policy; dropped as a duplicate (see data/shared_policies.csv).,2026-12-03
 Cox Communications,policy,Shares Charter Spectrum's privacy policy; dropped as a duplicate (see data/shared_policies.csv).,2026-12-03
 Cox Communications,state_notice,Shares Charter Spectrum's privacy policy; dropped as a duplicate (see data/shared_policies.csv).,2026-12-03
+Adidas,policy,Only an archived 2021 copy was reachable; the current U.S. policy page is the hand-saved state_notice document (adidas.com/us/help/us-company-information/what-is-the-privacy-policy).,2026-12-03
+Whoop,state_notice,Only an archived 2023 copy (180 words) was reachable; superseded by the hand-saved full privacy policy.,2026-12-03
+Vimeo,state_notice,The state-notice URL now redirects to Vimeo's Seller Addendum; the U.S. state section is part of the hand-saved privacy policy.,2026-12-03
+KitchenAid,policy,Shares Whirlpool's privacy policy; dropped as a duplicate (see data/shared_policies.csv).,2026-12-03
+Frigidaire,state_notice,"The California notice URL now redirects to the same page as the privacy policy (a rights statement); counted once.",2026-12-03

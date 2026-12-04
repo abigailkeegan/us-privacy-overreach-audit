@@ -213,6 +213,15 @@ def load_items(path: Path = ITEMS_CSV) -> list[tuple[str, str, re.Pattern]]:
     return [(r.item, r.category, re.compile(r.pattern, re.I)) for r in df.itertuples()]
 
 
+LEAD_IN = re.compile(r"\b(we|has|have|may have|had)\b[^.]{0,40}\b(collect|obtain|gather|receiv)\w*\b[^.]{0,30}\bfollowing\b"
+                     r"|\bfollowing (categories|types|kinds) of (personal )?(information|data)\b[^.]{0,60}\b(collect|obtain|gather)", re.I)
+
+
+USED_FOR = re.compile(r"\b(used|use it|use them|process(ed)?) for (the following|these) purposes|\bfollowing purposes\b", re.I)
+APPLY_ANY = re.compile(r"\bapply(ing)? for (employment|a job|a position|a role)\b|\bapplication process\b|\b(job )?applicants?\b"
+                       r"|\b(job )?candidates?\b|\bemployees?\b|\bfor employment\b", re.I)
+
+
 def units(text: str) -> list[str]:
     """Lines to check one at a time. A very long line (a whole section or policy run together) is split
     into sentences first, so a check that skips a line (a refusal, request instructions) skips only its
@@ -267,6 +276,17 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
             continue
         if skip_section or about_non_customers(line):
             continue
+        # A line ending in a collection lead-in ("... In particular, Weber has collected the following categories of
+        # personal information ...:") introduces the list below it; one about job applicants or employees skips it.
+        last = rules.lines(line)[-1] if line.rstrip().endswith(":") else ""
+        if last and LEAD_IN.search(last) and not USED_FOR.search(last):
+            if APPLYING.search(last) or NON_CUSTOMER.search(last.replace("*", "")) or APPLY_ANY.search(last):
+                skip_section, in_section = True, False  # "When you apply for employment with Whisker, we may collect ...:"
+                continue
+            if not in_section:
+                prose.append(line)
+                in_section = True
+                continue
         if in_section:
             # "- To communicate with you" is a purpose, unless the bullet also says what is collected.
             if not PURPOSE_BULLET.match(line) or COLLECT_RE.search(line) or YOU_PROVIDE.search(line):

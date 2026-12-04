@@ -428,3 +428,37 @@ def test_company_names_rental_usage_and_vehicle_temperatures_are_not_items():
     sensory = measure("| Category | Examples | Collected? |\n|---|---|---|\n| Sensory data | Audio, electronic, visual, thermal, olfactory, or similar information | Yes |")
     assert "thermal or olfactory data" not in {h["item"] for h in sensory[1]} and sensory[0]["cat_Sensory data"]
     assert {"national origin", "app usage", "thermal or olfactory data"} <= found
+
+
+def test_a_paragraph_ending_in_a_collection_lead_in_opens_the_list_below():
+    text = ("Your interactions with Weber result in the collection of information about you. In particular, Weber has "
+            "collected the following categories of personal information from some or all of its consumers within the last "
+            "twelve (12) months:\n"
+            "- Personal Information including personal identifiers, your name, address, email address, phone number.\n"
+            "- Commercial information including your purchase history.\n")
+    assert {"email address", "phone number", "purchase history"} <= {h["item"] for h in measure(text)[1]}
+
+
+def test_lead_ins_about_applicants_or_purposes_do_not_open_a_list():
+    text = ("We care about privacy. When you apply for employment with Whisker, we may collect the following categories of information:\n"
+            "- Your employment history and phone number.\n")
+    assert "phone number" not in {h["item"] for h in measure(text)[1]}
+    text = ("We value your trust. Any Sensitive Personal Information we collect may be used for the following purposes:\n"
+            "- To verify your identity using your passport.\n")
+    assert "passport" not in {h["item"] for h in measure(text)[1]}
+
+
+def test_applicant_lead_in_under_a_collection_heading_skips_its_list():
+    text = ("### 1. Information We Collect\n"
+            "When you apply for employment with Whisker, we may collect the following categories of information:\n"
+            "- Contact details (name, email, phone number, address),\n"
+            "- Government Identifiers, such as Social Security numbers and passport details.\n")
+    found = {h["item"] for h in measure(text)[1]}
+    assert not found & {"Social Security number", "passport", "phone number"}
+
+
+def test_application_process_lead_ins_skip_their_list():
+    text = ("### 2. Sensitive and Biometric Information\n"
+            "We may collect the following categories of sensitive personal information during the application process:\n"
+            "- Government Identifiers, such as Social Security numbers and passport details.\n")
+    assert not {h["item"] for h in measure(text)[1]} & {"Social Security number", "passport"}

@@ -1,0 +1,61 @@
+measure,group,company,tier,sub_sector,items,words,predicted,residual
+items,"above, all tiers",Equinox,Tier 2,Gyms,63,7767,32.5,30.5
+items,"above, all tiers",Petco,Tier 2,Pet Retail,67,12141,36.8,30.2
+items,"above, all tiers",Costco,Tier 2,Warehouse Club,57,7532,30.7,26.3
+items,"above, all tiers",Rocket Money,Tier 3,Fintech,53,5619,27.9,25.1
+items,"above, all tiers",SeaWorld,Tier 2,Entertainment Venues,54,8096,31.4,22.6
+items,"above, all tiers",Food Lion,Tier 2,Grocery,49,5002,26.7,22.3
+items,"above, all tiers",Victoria's Secret,Tier 2,Apparel Retail,57,9918,34.9,22.1
+items,"above, all tiers",Shipt,Tier 3,Delivery,48,4870,26.5,21.5
+items,"above, all tiers",Church & Dwight,Tier 1a,Household Products,54,7953,32.7,21.3
+items,"above, all tiers",Headspace,Tier 3,Health App,53,9078,32.5,20.5
+items,"above, everyday products (1a/1b)",Church & Dwight,Tier 1a,Household Products,54,7953,32.7,21.3
+items,"above, everyday products (1a/1b)",Epson,Tier 1b,Printers,50,8192,31.5,18.5
+items,"above, everyday products (1a/1b)",Nissan USA,Tier 1b,Automotive,51,10748,34.2,16.8
+items,"above, everyday products (1a/1b)",Eufy (Anker),Tier 1b,Smart Home,54,15121,37.5,16.5
+items,"above, everyday products (1a/1b)",Monster Beverage,Tier 1a,Soft Drinks & Non-alcoholic Beverages,37,2884,21.4,15.6
+items,"above, everyday products (1a/1b)",Texas Roadhouse,Tier 1a,Casual Dining,48,9484,33.0,15.0
+items,"above, everyday products (1a/1b)",Wingstop,Tier 1a,Fast Food,47,8540,33.4,13.6
+items,"above, everyday products (1a/1b)",JBL (Harman),Tier 1a,Smart Audio,36,3550,23.4,12.6
+items,"above, everyday products (1a/1b)",Miku,Tier 1b,Baby Tech,36,3585,23.5,12.5
+items,"above, everyday products (1a/1b)",Wyze,Tier 1b,Smart Home Security,43,6655,31.0,12.0
+items,"below, all tiers",Audi of America,Tier 1b,Automotive,9,15865,39.4,-30.4
+items,"below, all tiers",Hilton,Tier 2,Hotels,12,18395,40.9,-28.9
+items,"below, all tiers",Etsy,Tier 3,Online Marketplace,6,7688,32.4,-26.4
+items,"below, all tiers",L.L.Bean,Tier 2,Apparel Retail,8,8936,33.8,-25.8
+items,"below, all tiers",The Container Store,Tier 2,Specialty Retail,10,10783,35.7,-25.7
+items,"below, all tiers",Polestar,Tier 1b,Automotive,2,5314,27.3,-25.3
+items,"below, all tiers",Raley's,Tier 2,Grocery,17,19967,40.2,-23.2
+items,"below, all tiers",Sally Beauty,Tier 2,Beauty Retail,12,10173,35.1,-23.1
+items,"below, all tiers",WhatsApp,Tier 3,Messaging,9,7196,31.7,-22.7
+items,"below, all tiers",U-Haul,Tier 2,Moving & Storage,22,26800,44.5,-22.5
+items_strict,"above, all tiers",Petco,Tier 2,Pet Retail,63,12141,30.7,32.3
+items_strict,"above, all tiers",Food Lion,Tier 2,Grocery,48,5002,22.7,25.3
+items_strict,"above, all tiers",Stop & Shop,Tier 2,Grocery,46,5109,22.8,23.2
+items_strict,"above, all tiers",Eufy (Anker),Tier 1b,Smart Home,54,15121,32.7,21.3
+items_strict,"above, all tiers",Pandora,Tier 3,Streaming,56,19957,35.2,20.8
+items_strict,"above, all tiers",SoFi,Tier 3,Fintech,47,8708,27.7,19.3
+items_strict,"above, all tiers",The Vitamin Shoppe,Tier 2,Specialty Retail,42,5068,22.8,19.2
+items_strict,"above, all tiers",Booking.com,Tier 3,Travel,52,15916,33.2,18.8
+items_strict,"above, all tiers",Costco,Tier 2,Warehouse Club,45,7532,26.4,18.6
+items_strict,"above, all tiers",Orkin,Tier 2,Home Services,45,7729,26.6,18.4
+items_strict,"above, everyday products (1a/1b)",Eufy (Anker),Tier 1b,Smart Home,54,15121,32.7,21.3
+items_strict,"above, everyday products (1a/1b)",Epson,Tier 1b,Printers,45,8192,27.1,17.9
+items_strict,"above, everyday products (1a/1b)",General Motors,Tier 1b,Automotive,47,11242,30.0,17.0
+items_strict,"above, everyday products (1a/1b)",Panera Bread,Tier 1a,Fast Casual,47,14556,32.4,14.6
+items_strict,"above, everyday products (1a/1b)",Texas Roadhouse,Tier 1a,Casual Dining,42,9484,28.5,13.5
+items_strict,"above, everyday products (1a/1b)",Church & Dwight,Tier 1a,Household Products,39,7953,26.9,12.1
+items_strict,"above, everyday products (1a/1b)",LG Electronics USA,Tier 1b,Home Appliances & Electronics,36,5720,23.9,12.1
+items_strict,"above, everyday products (1a/1b)",Nespresso,Tier 1a,Smart Kitchen,34,4748,22.2,11.8
+items_strict,"above, everyday products (1a/1b)",Wyze,Tier 1b,Smart Home Security,37,6655,25.3,11.7
+items_strict,"above, everyday products (1a/1b)",Bowflex,Tier 1a,Connected Fitness,39,9005,28.0,11.0
+items_strict,"below, all tiers",Audi of America,Tier 1b,Automotive,2,15865,33.1,-31.1
+items_strict,"below, all tiers",Hilton,Tier 2,Hotels,12,18395,34.5,-22.5
+items_strict,"below, all tiers",Polestar,Tier 1b,Automotive,2,5314,23.2,-21.2
+items_strict,"below, all tiers",Hulu,Tier 3,Streaming,13,17128,33.8,-20.8
+items_strict,"below, all tiers",Etsy,Tier 3,Online Marketplace,6,7688,26.6,-20.6
+items_strict,"below, all tiers",L.L.Bean,Tier 2,Apparel Retail,8,8936,27.9,-19.9
+items_strict,"below, all tiers",The Container Store,Tier 2,Specialty Retail,10,10783,29.6,-19.6
+items_strict,"below, all tiers",Raley's,Tier 2,Grocery,16,19967,35.2,-19.2
+items_strict,"below, all tiers",Glassdoor,Tier 3,Jobs App,7,7271,26.0,-19.0
+items_strict,"below, all tiers",IKEA,Tier 2,Home Furnishing Retail,8,7571,26.4,-18.4

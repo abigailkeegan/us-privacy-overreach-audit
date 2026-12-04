@@ -16,3 +16,6 @@ torch>=2.6  # CPU build: pip install torch --index-url https://download.pytorch.
 transformers>=5.0
 sentence-transformers>=6.0
 spacy>=3.8
+matplotlib>=3.9
+statsmodels>=0.14
+scipy

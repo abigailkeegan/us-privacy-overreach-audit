@@ -445,3 +445,12 @@ def test_saved_from_records_where_a_manual_page_really_came_from():
     same = "<!-- saved from url=(0080)https://elvie.com/policies/privacy-policy?srsltid=AY6E962 -->"
     assert scraper.saved_from(same, "https://elvie.com/policies/privacy-policy") == "https://elvie.com/policies/privacy-policy"
     assert scraper.saved_from("<html></html>", "https://a.com/p") == "https://a.com/p"
+
+
+def test_a_form_wrapping_the_whole_page_is_kept_but_sign_up_forms_are_not():
+    policy = " ".join(f"We collect your email address and purchase history for reason {i}." for i in range(80))
+    page = f"<html><body><form id='mainform'><h1>Privacy policy</h1><p>{policy}</p></form></body></html>"
+    assert scraper.word_count(scraper.extract_markdown(page, "https://example.com/privacy.aspx")) > 500
+    popup = "<form><h3>Sign up</h3>" + "<label>First name</label><input type='text'>" * 3 + "<input type='password'></form>"
+    page = f"<html><body><main><h1>Privacy policy</h1><p>{policy}</p></main>{popup}</body></html>"
+    assert "Sign up" not in scraper.extract_markdown(page, "https://example.com/privacy")
