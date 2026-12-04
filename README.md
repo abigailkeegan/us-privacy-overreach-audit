@@ -10,11 +10,11 @@ An applied NLP audit comparing what everyday American products actually do for c
 
 All numbers describe what privacy policies **say** a company collects or may collect, not what it actually collects.
 
-* **A coffee maker's policy claims about as much as an app's.** Companies selling offline products and food (tier 1a) name a median of 30 kinds of data, against 31 for online services (tier 3). Controlling for policy length, no tier differs from tier 1a by more than about 1.6 items (joint test p = 0.21), and the result is the same when only direct statements count (p = 0.30), when partly exempt companies are left out, and when tier 1a's borderline brands (smart kitchen, appliances, audio) are left out.
+* **A coffee maker's policy claims at least as much as an app's.** Companies selling offline products and food (tier 1a) name a median of 31 kinds of data, against 32 for online services (tier 3). Counting only direct statements ("we collect your email address"), no tier differs from tier 1a once policy length is controlled for (joint test p = 0.47). Counting company-chosen examples too, online services and connected devices name about 2 *fewer* items than tier 1a (p = 0.06; 0.05 for online services when tier 1a's borderline smart-kitchen and appliance brands are left out), because offline-product and food companies list more examples in their California tables. Either way, everyday products don't name less.
 * **Policy length predicts more than product type.** Each doubling of a policy's length goes with about 7 more data items named, in every tier.
-* **Online services and retailers may name slightly more *sensitive* data**, about one more sensitive item than tier 1a after controlling for length (p ≈ 0.03 for tiers 2 and 3), but this is fragile: without tier 1a's borderline connected brands it holds only for direct statements (p = 0.02), not for all items named (p = 0.09). The clearest category differences are government IDs (26% of tier 1a vs. 52–54% of tiers 2–3) and message contents (34% of online services vs. ≤12% elsewhere).
+* **Online services and retailers may name slightly more *sensitive* data**, about 0.7 more sensitive items than tier 1a after controlling for length (p ≈ 0.03–0.05 for tiers 2 and 3), but this is fragile: without tier 1a's borderline connected brands it holds only for direct statements (p = 0.04), not for all items named (p = 0.09). The clearest category differences are government IDs (27% of tier 1a vs. 52–55% of tiers 2–3) and message contents (34% of online services vs. ≤14% elsewhere).
 * **Two in three offline-product and food brands say they may collect precise geolocation** (61 of 88), no fewer than online services (54%). Precise geolocation was 12/12 correct in the sensitive-data spot-check.
-* **Length and reading level:** the median policy (with its state notice) runs 7,260 words at a grade 16 reading level, about 36 minutes to read.
+* **Length and reading level:** the median policy (with its state notice, counted once) runs 6,906 words at a grade 16 reading level, about 35 minutes to read.
 
 The measures were hand-checked on 259 sampled hits; the precision to report is 94% (95% CI 84–98%). See [METHODOLOGY.md](METHODOLOGY.md) §5a.
 
@@ -91,8 +91,9 @@ See [METHODOLOGY.md](METHODOLOGY.md) for the full extraction design, the purpose
 
 Within every tier, longer policies name more data; across tiers, the lines barely differ. Regression of items named on
 tier, log policy length, whether the company has a state notice, and partial GLBA/HIPAA exemption (OLS, robust
-errors; `data/analysis/tier_models.csv`): no tier differs from tier 1a, under either item measure, with partly
-exempt companies dropped, or in a Poisson model.
+errors; `data/analysis/tier_models.csv`): counting direct statements only, no tier differs from tier 1a, with or
+without partly exempt companies or tier 1a's borderline brands, and in a Poisson model. Counting examples too, tiers 1b
+and 3 name about 2 fewer items than tier 1a (borderline significant). Neither measure shows everyday products naming less.
 
 ### Finding 2: Which kinds of data differ
 
@@ -105,10 +106,14 @@ orientation are more common in retail and online services; customer records are 
 
 ### Finding 3: Outliers
 
-Companies naming far more than their policy length predicts include Equinox, Petco, Costco, Rocket Money and SeaWorld;
-among everyday products, Church & Dwight, Epson, Nissan, Eufy and Monster Beverage (`data/analysis/outliers.csv`).
-Companies far *below* prediction (Audi, Hilton, Polestar, Etsy) are more likely measurement misses than unusually
-private policies and need checking before any claim is made about them.
+Companies naming far more than their policy length predicts include Petco, Equinox, Costco, Chime and Rivian;
+among everyday products, Rivian, Epson, Church & Dwight, Eufy and Nissan (`data/analysis/outliers.csv`).
+Companies far *below* prediction were checked by hand (2026-12-04). Several were measurement problems, now fixed:
+78 companies had their state notice counted twice in the length control, follow-on sentences ("This includes your
+hardware model, operating system…") weren't counted, and purpose lists were read as data. The rest are real: Polestar's
+and Dyson's policies point to separate product notices; Audi's California notice is a PDF table the reader handles
+poorly; Expedia, Apple, Hilton, Menards and Container Store have their collection sections found but name few
+specific items, which hasn't been checked further.
 
 ---
 

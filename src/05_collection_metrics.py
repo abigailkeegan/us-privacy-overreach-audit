@@ -92,7 +92,7 @@ COLLECTION_HEADING = re.compile(
     r"|what (personal )?(information|data)\b.{0,20}\b(collect|gather)|categories of (personal )?(information|data)\b.{0,20}collect"
     r"|\bcollection of (personal )?(information|data)|\bautomatically collect|\b(information|data) (collected|gathered)\b"
     r"|^\W*(personal )?(information|data) (collection|collected)\W*$"
-    r"|\bwe (collect|gather|obtain|receive|process|hold)\b|(information|data)\b.{0,25}\b(we|that we) (process|hold)\b", re.I)
+    r"|\bwe (may |might |also )?(collect|gather|obtain|receive|process|hold)\b|(information|data)\b.{0,25}\b(we|that we) (process|hold)\b", re.I)
 HEADING = re.compile(r"^(\d+\.\s*)?(#{1,6}\s|\*\*[^*]{2,120}\*\*:?$|__[^_]+__$)")
 BULLET = re.compile(r"^\s*([-*•▪◦·]|\d+[.)]\s|\(?[a-z]\)\s)")
 # Information the reader gives the company is collection too ("you may provide your name ...").
@@ -221,6 +221,8 @@ LEAD_IN = re.compile(r"\b(we|has|have|may have|had)\b[^.]{0,40}\b(collect|obtain
 
 # A line that starts a rights or choices item ("- **Right to Delete** ...", "Your Choices: ...").
 RIGHTS_LABEL = re.compile(r"^[\s\-*•#\d.)]*(\*\*)?\s*(right to|your (privacy )?(rights|choices)|opt[- ]?out\b|how to (exercise|opt))", re.I)
+FOLLOW_ON = re.compile(r"^\W*(this|these|such (information|data))\b[^.]{0,30}\b(includes?|may( also)? include|can include"
+                       r"|consists? of)\b", re.I)
 USED_FOR = re.compile(r"\b(used|use it|use them|process(ed)?) for (the following|these) purposes|\bfollowing purposes\b", re.I)
 APPLY_ANY = re.compile(r"\bapply(ing)? for (employment|a job|a position|a role)\b|\bapplication process\b|\b(job )?applicants?\b"
                        r"|\b(job )?candidates?\b|\bemployees?\b|\bfor employment\b", re.I)
@@ -269,9 +271,14 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
         if is_heading(line):
             # A heading about applicants/employees, or about uses and purposes, ends the collection section;
             # lines under a non-customer heading are skipped until the next heading.
-            off_topic = len(line.split()) <= 15 and about_non_customers(line, heading=True)
-            in_section = bool(COLLECTION_HEADING.search(line)) and not off_topic and not purpose_heading(line)
-            section_context = "section"
+            off_topic = (len(line.split()) <= 15 and about_non_customers(line, heading=True)) \
+                or bool(APPLYING.search(line) or APPLY_ANY.search(line))     # "When you apply for employment, we may collect:"
+            category_sub = in_section and len(line.split()) <= 12 and any(rules._CAT_RE[c].search(line) for c in CATEGORIES) \
+                and not purpose_heading(line) and not CHOICES_HEADING.search(line) and not RIGHTS_LABEL.match(line)
+            if not category_sub:    # "Commercial information, including:" inside a collection section keeps it open
+                in_section = bool(COLLECTION_HEADING.search(line)) and not off_topic and not purpose_heading(line) \
+                    and not USED_FOR.search(line)
+                section_context = "section"
             skip_section = off_topic
             choices = not in_section and bool(CHOICES_HEADING.search(line))
             if in_section and len(line.split()) > 15:      # heading and its section text on one line
@@ -305,9 +312,17 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
     # Prose: sentences with a non-negated collection verb by the company (spaCy).
     sentences = [s for l in prose for s in rules.lines(l) if not about_non_customers(s)]
     candidates = [s for s in sentences if COLLECT_RE.search(s)]
+    accepted = set()
     for sent, doc in zip(candidates, nlp.pipe(candidates, batch_size=64)):
         if nlpx.verb_ok(doc, nlpx.COLLECT_LEMMAS):
             out.append(("sentence", sent))
+            accepted.add(sent)
+    # "We collect device and connection-specific information ... This includes your hardware model, operating
+    # system ...": a sentence that spells out the one before it counts with it.
+    for prev, sent in zip(sentences, sentences[1:]):
+        if prev in accepted and FOLLOW_ON.match(sent) and not NEGATED_COLLECTION.search(sent):
+            out.append(("sentence", sent))
+            accepted.add(sent)
     for sent in sentences:
         if YOU_PROVIDE.search(sent) and not COLLECT_RE.search(sent) and not TO_OTHERS.search(sent):
             out.append(("sentence", sent))

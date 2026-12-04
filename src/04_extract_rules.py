@@ -264,6 +264,17 @@ def extract_company(text: str) -> tuple[dict, dict]:
     return cats, flags
 
 
+def _shingles(text: str, k: int = 8) -> set[str]:
+    words = re.sub(r"[^a-z0-9]+", " ", text.lower()).split()
+    return {" ".join(words[i:i + k]) for i in range(max(0, len(words) - k + 1))}
+
+
+def _mostly_inside(text: str, other: str, share: float = 0.8) -> bool:
+    """True if at least `share` of text's 8-word sequences also occur in other (formatting ignored)."""
+    a = _shingles(text)
+    return bool(a) and len(a & _shingles(other)) >= share * len(a)
+
+
 def company_texts(manifest: pd.DataFrame, companies: list[str] | None = None) -> dict[str, str]:
     """Policy + state notice text per company (quality ok only)."""
     ok = manifest[(manifest["quality"] == "ok") & (manifest["text_path"] != "")]
@@ -273,7 +284,12 @@ def company_texts(manifest: pd.DataFrame, companies: list[str] | None = None) ->
     for company, docs in ok.groupby("company", sort=False):
         parts = []
         for path in dict.fromkeys(docs.sort_values("doc_type")["text_path"]):   # policy first; no duplicates
-            parts.append((ROOT / path).read_text(errors="replace"))
+            text = (ROOT / path).read_text(errors="replace")
+            # A state notice that is the policy itself, or a section of it (a "#california" link whose section
+            # wasn't extracted separately), would count the same words twice.
+            if any(_mostly_inside(text, p) for p in parts):
+                continue
+            parts.append(text)
         texts[company] = "\n\n".join(parts)
     return texts
 

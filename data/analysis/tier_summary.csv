@@ -1,5 +1,5 @@
 tier,n,median_words,breadth_median,breadth_ci_low,breadth_ci_high,sensitive_breadth_median,sensitive_breadth_ci_low,sensitive_breadth_ci_high,items_median,items_ci_low,items_ci_high,items_strict_median,items_strict_ci_low,items_strict_ci_high,sensitive_items_median,sensitive_items_ci_low,sensitive_items_ci_high,sensitive_items_strict_median,sensitive_items_strict_ci_low,sensitive_items_strict_ci_high
-Tier 1a,88,6859.0,11.0,10.0,11.0,2.0,2.0,2.0,30.0,27.0,33.5,24.0,22.0,27.0,3.0,2.0,4.0,2.0,1.0,3.0
-Tier 1b,86,6967.0,10.0,9.0,11.0,2.0,2.0,2.5,28.5,26.0,33.0,23.5,21.0,25.5,3.0,2.0,3.0,2.0,1.4875000000000007,3.0
-Tier 2,181,7219.0,12.0,11.0,12.0,3.0,3.0,3.0,32.0,30.0,35.0,26.0,24.0,28.0,4.0,3.0,4.0,3.0,2.0,3.0
-Tier 3,151,7381.0,11.0,10.0,12.0,3.0,3.0,3.0,31.0,28.0,33.0,26.0,24.0,29.0,4.0,3.0,5.0,3.0,3.0,4.0
+Tier 1a,88,6316.0,11.0,10.0,11.0,2.0,2.0,2.5,31.0,28.0,35.0,24.0,22.5,28.0,3.0,2.0,4.0,2.0,1.0,3.0
+Tier 1b,86,6743.0,10.0,9.0,11.0,2.0,2.0,3.0,30.0,26.0,33.0,24.5,23.0,26.0,3.0,2.0,3.5,2.0,2.0,3.0
+Tier 2,181,6926.0,11.0,11.0,12.0,3.0,2.0,3.0,33.0,31.0,36.0,27.0,25.0,28.0,4.0,3.0,4.0,3.0,2.0,3.0
+Tier 3,151,7196.0,11.0,10.0,12.0,3.0,3.0,3.0,32.0,29.0,33.0,27.0,25.0,29.0,4.0,3.0,5.0,3.0,3.0,4.0

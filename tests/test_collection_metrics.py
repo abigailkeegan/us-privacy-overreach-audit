@@ -506,3 +506,26 @@ def test_a_passing_opt_out_mention_does_not_end_a_lead_in_list():
             "Unless you opt out as described in Your Right to Opt-Out, we may also share hashed versions of your email.\n"
             "1. **Audio Recordings:** Including consumer service calls.\n")
     assert "audio recordings" in {h["item"] for h in measure(text)[1]}
+
+
+# --- low-outlier fixes -------------------------------------------------------------------------
+
+def test_follow_on_sentences_spell_out_a_collection_sentence():
+    text = ("We collect device and connection-specific information when you use our Services. This includes your hardware "
+            "model, operating system, and IP address.")
+    assert {"IP address", "operating system"} <= {h["item"] for h in measure(text)[1]}
+    assert measure("We value your trust. This includes your IP address.")[1] == []
+
+
+def test_we_may_collect_headings_and_category_subheadings():
+    found = {h["item"] for h in measure("**We May Collect the Following Categories of Personal Data**\n- Your email address.\n")[1]}
+    assert "email address" in found
+    text = ("Personal Information We May Collect\n- Identifiers such as a name and postal address\n"
+            "Commercial information, including:\n- Purchase history\n")
+    assert "purchase history" in {h["item"] for h in measure(text)[1]}
+
+
+def test_for_example_sentences_are_not_follow_ons():
+    text = ("We collect information about your visits to our site. For example, if you visit another website and provide your "
+            "ZIP code, you may see advertising for our products.")
+    assert "ZIP or postal code" not in {h["item"] for h in measure(text)[1]}

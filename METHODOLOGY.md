@@ -395,6 +395,22 @@ counts as a list item stopped lines like "A. Information We Collect" from openin
 (`shared_policies.csv`). The tier comparison was rerun with and without these companies and without tier 1a's borderline
 brands (`data/analysis/tier_models.csv`); the item results don't change.
 
+**Low-outlier check (2026-12-04).** The companies naming far fewer items than their policy length predicts were
+checked by hand. Fixes: (1) 78 companies had their state notice counted twice in the length control, because the notice
+was the policy itself or a section of it (a "#california" link); a document whose 8-word sequences are at least 80%
+inside one already counted is now skipped. Item counts were unaffected; word counts fell (median 7,260 → 6,906).
+(2) A sentence that spells out the collection sentence before it ("We collect device and connection-specific
+information … This includes your hardware model, operating system…") now counts; "For example…" sentences don't, since
+they usually illustrate a purpose. (3) "We may collect …" headings count as collection headings, and a CCPA category used
+as a sub-heading inside a collection section ("Commercial information, including:") keeps the section open. (4) Lead-ins
+and headings that introduce purposes ("We collect and use personal data for the following purposes:") no longer open a
+collection list (Expedia, eBay and Adobe had purpose bullets counted as data). Together these added 482 hits at 116
+companies and removed 61; every hit marked correct in the seven spot-check samples is still counted. These additions
+have not been spot-checked as a group. They change one result: counting examples, tiers 1b and 3 now name about 2 fewer
+items than tier 1a (borderline significant), while counting direct statements only there is still no difference.
+Remaining low outliers are mostly real (Polestar's and Dyson's policies point to separate product notices) or a known
+limit (Audi's California notice is a PDF table).
+
 ### What a policy says vs. what a company collects
 
 A policy can show only what a company **says** it collects or may collect, never what it actually collects

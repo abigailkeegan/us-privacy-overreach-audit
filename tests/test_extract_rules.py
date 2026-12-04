@@ -4,6 +4,8 @@ import importlib.util
 import sys
 from pathlib import Path
 
+import pandas as pd
+
 SRC = Path(__file__).resolve().parent.parent / "src"
 sys.path.insert(0, str(SRC))
 spec = importlib.util.spec_from_file_location("rules", SRC / "04_extract_rules.py")
@@ -140,3 +142,20 @@ def test_may_be_considered_a_sale_still_counts():
     cats, _ = rules.extract_company("We collect your email address. "
                                     "As such, some data shared with dealers may be considered a Sale of Personal Data under some state laws.")
     assert cats["Identifiers"]["sold"][0] == "Y"
+
+
+def test_company_texts_counts_a_duplicate_state_notice_once(tmp_path, monkeypatch):
+    monkeypatch.setattr(rules, "ROOT", tmp_path)
+    (tmp_path / "p.md").write_text("Privacy policy. We collect your email address.\n\n## California\nWe collect identifiers. "
+                                   "California residents have rights described in this section of our policy today.")
+    (tmp_path / "s.md").write_text("**California**\n\nWe   collect identifiers. California residents have rights described in "
+                                   "this section of our policy today.")
+    (tmp_path / "t.md").write_text("A separate notice with different text.")
+    m = pd.DataFrame([
+        {"company": "A", "doc_type": "policy", "quality": "ok", "text_path": "p.md"},
+        {"company": "A", "doc_type": "state_notice", "quality": "ok", "text_path": "s.md"},
+        {"company": "B", "doc_type": "policy", "quality": "ok", "text_path": "p.md"},
+        {"company": "B", "doc_type": "state_notice", "quality": "ok", "text_path": "t.md"}])
+    texts = rules.company_texts(m)
+    assert texts["A"].count("We collect identifiers") == 1
+    assert "different text" in texts["B"]
