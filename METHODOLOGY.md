@@ -381,7 +381,17 @@ document. Weber's main privacy page says nothing about collection, so Weber is m
 was counted as naming 0 items because its list follows a long paragraph that ends "Weber has collected the following
 categories of personal information …:". A paragraph whose last sentence is such a lead-in now opens the list below it
 (unless the lead-in is about job applicants, employees or the application process, or introduces purposes). This added
-190 hits at 30 companies (Verizon, Monster Beverage, Best Buy, Texas Roadhouse, Trader Joe's, …), not yet spot-checked. Grocery Outlet's loyalty sign-up popups, which carry a categories table, stay excluded. KitchenAid now links to Whirlpool's policy and was dropped as a duplicate
+190 hits at 30 companies (Verizon, Monster Beverage, Best Buy, Texas Roadhouse, Trader Joe's, …). Hits from these
+lists carry their own context, `lead_in`, so they can be sampled (`--kind lead_in`). A spot-check of 40 of them
+(2026-12-04) scored **38/40 = 95% (95% CI 83–99%)**. Its two errors and the fixes: "username" counted as a name (the name
+pattern no longer accepts "user" before it); and a list opened by a lead-in stayed open into Shein's deletion-rights
+section ("This will include any SHEIN Wallet Credits, coupon codes, points, VIP status, address book entries…"), so a
+lead-in list now ends where the policy turns to rights or requests ("you may have the right to…", "Right to Delete", a
+request procedure). "Address book" no longer counts when it is a shopping account's saved addresses ("address book
+entries"), but still does for a phone's address book ("your device address book", "sync your contacts"); "app usage" is
+renamed "app or website usage" (label only). A first attempt to end lead-in lists at the first line that isn't a list
+item was dropped: it cut off lists whose items are followed by explanations (Anova, Cracker Barrel), and widening what
+counts as a list item stopped lines like "A. Information We Collect" from opening sections. Grocery Outlet's loyalty sign-up popups, which carry a categories table, stay excluded. KitchenAid now links to Whirlpool's policy and was dropped as a duplicate
 (`shared_policies.csv`). The tier comparison was rerun with and without these companies and without tier 1a's borderline
 brands (`data/analysis/tier_models.csv`); the item results don't change.
 

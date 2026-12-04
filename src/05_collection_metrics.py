@@ -52,7 +52,7 @@ HITS_CSV = ROOT / "data" / "collection_items.csv"
 SPOTCHECK_CSV = ROOT / "data" / "spotcheck_collection.csv"
 
 
-KINDS = {"all": "collection", "sensitive": "sensitive", "left_out": "left_out"}
+KINDS = {"all": "collection", "sensitive": "sensitive", "left_out": "left_out", "lead_in": "lead_in"}
 
 
 def spotcheck_path(round_: int, kind: str = "all") -> Path:
@@ -68,6 +68,8 @@ def sample_pool(hits: pd.DataFrame, kind: str = "all") -> pd.DataFrame:
     counted = hits["counted"].astype(str) == "True" if "counted" in hits else pd.Series(True, index=hits.index)
     if kind == "left_out":
         return hits[~counted]
+    if kind == "lead_in":
+        return hits[counted & (hits["context"] == "lead_in")]
     pool = hits[counted]
     return pool[pool["category"].isin(SENSITIVE)] if kind == "sensitive" else pool
 SEED = 20261201
@@ -217,6 +219,8 @@ LEAD_IN = re.compile(r"\b(we|has|have|may have|had)\b[^.]{0,40}\b(collect|obtain
                      r"|\bfollowing (categories|types|kinds) of (personal )?(information|data)\b[^.]{0,60}\b(collect|obtain|gather)", re.I)
 
 
+# A line that starts a rights or choices item ("- **Right to Delete** ...", "Your Choices: ...").
+RIGHTS_LABEL = re.compile(r"^[\s\-*•#\d.)]*(\*\*)?\s*(right to|your (privacy )?(rights|choices)|opt[- ]?out\b|how to (exercise|opt))", re.I)
 USED_FOR = re.compile(r"\b(used|use it|use them|process(ed)?) for (the following|these) purposes|\bfollowing purposes\b", re.I)
 APPLY_ANY = re.compile(r"\bapply(ing)? for (employment|a job|a position|a role)\b|\bapplication process\b|\b(job )?applicants?\b"
                        r"|\b(job )?candidates?\b|\bemployees?\b|\bfor employment\b", re.I)
@@ -238,6 +242,7 @@ def units(text: str) -> list[str]:
 def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
     """(context, line) for every line that states collection."""
     out, in_section, skip_section, choices, b2b, header = [], False, False, False, False, []
+    section_context = "section"                     # "lead_in" when the list was opened by a paragraph-final lead-in
     prose = []
     for line in units(text):
         if b2b or B2B_START.search(line):
@@ -266,11 +271,15 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
             # lines under a non-customer heading are skipped until the next heading.
             off_topic = len(line.split()) <= 15 and about_non_customers(line, heading=True)
             in_section = bool(COLLECTION_HEADING.search(line)) and not off_topic and not purpose_heading(line)
+            section_context = "section"
             skip_section = off_topic
             choices = not in_section and bool(CHOICES_HEADING.search(line))
             if in_section and len(line.split()) > 15:      # heading and its section text on one line
                 out.append(("section", line))
             continue
+        if section_context == "lead_in" and (YOUR_RIGHTS.search(line) or REQUEST_TALK.search(line)
+                                             or RIGHTS_LABEL.match(line)):
+            in_section = False                          # a lead-in's list ends where the policy turns to rights or choices
         if rules.RIGHTS_TALK.search(line) or YOUR_RIGHTS.search(line) or NEGATED_COLLECTION.search(line) \
                 or REQUEST_TALK.search(line):
             continue
@@ -285,12 +294,12 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
                 continue
             if not in_section:
                 prose.append(line)
-                in_section = True
+                in_section, section_context = True, "lead_in"
                 continue
         if in_section:
             # "- To communicate with you" is a purpose, unless the bullet also says what is collected.
             if not PURPOSE_BULLET.match(line) or COLLECT_RE.search(line) or YOU_PROVIDE.search(line):
-                out.append(("section", line))
+                out.append((section_context, line))
         elif not choices:
             prose.append(line)
     # Prose: sentences with a non-negated collection verb by the company (spaCy).
@@ -493,7 +502,8 @@ def source_links(sample: pd.DataFrame, manifest: pd.DataFrame) -> tuple[list[str
     texts = {}
     kinds, urls = [], []
     for company, evidence in zip(sample["company"], sample["evidence"]):
-        snippet = " ".join(_norm(evidence).split()[3:13])
+        words = _norm(evidence).split()
+        snippet = " ".join(words[3:13] if len(words) >= 8 else words)   # short bullets: match them whole
         kind, url = "", ""
         for d in docs[docs["company"] == company].to_dict("records"):
             if d["text_path"] not in texts:
@@ -536,7 +546,7 @@ def main() -> None:
     parser.add_argument("--score-sample", action="store_true", help="score the marked spot-check sample")
     parser.add_argument("--round", type=int, default=1, help="spot-check round: a new sample after fixes (default 1)")
     parser.add_argument("--kind", choices=list(KINDS), default="all",
-                        help="hits to sample: all counted (default), sensitive counted, or left_out (definition lists)")
+                        help="hits to sample: all counted (default), sensitive counted, left_out (legal lists), or lead_in (lists after a paragraph-final lead-in)")
     args = parser.parse_args()
     if args.score_sample:
         r = score_sample(pd.read_csv(spotcheck_path(args.round, args.kind), keep_default_na=False))

@@ -427,7 +427,7 @@ def test_company_names_rental_usage_and_vehicle_temperatures_are_not_items():
                                         "thermal imaging from our cameras.")[1]}
     sensory = measure("| Category | Examples | Collected? |\n|---|---|---|\n| Sensory data | Audio, electronic, visual, thermal, olfactory, or similar information | Yes |")
     assert "thermal or olfactory data" not in {h["item"] for h in sensory[1]} and sensory[0]["cat_Sensory data"]
-    assert {"national origin", "app usage", "thermal or olfactory data"} <= found
+    assert {"national origin", "app or website usage", "thermal or olfactory data"} <= found
 
 
 def test_a_paragraph_ending_in_a_collection_lead_in_opens_the_list_below():
@@ -462,3 +462,47 @@ def test_application_process_lead_ins_skip_their_list():
             "We may collect the following categories of sensitive personal information during the application process:\n"
             "- Government Identifiers, such as Social Security numbers and passport details.\n")
     assert not {h["item"] for h in measure(text)[1]} & {"Social Security number", "passport"}
+
+
+def test_lead_in_lists_are_tagged_for_sampling():
+    text = ("Your interactions with us result in collection. In particular, we have collected the following categories of "
+            "personal information:\n- Your email address and phone number.\n")
+    hits = measure(text)[1]
+    assert {h["context"] for h in hits} == {"lead_in"}
+    pool = cm.sample_pool(pd.DataFrame([{**h, "company": "A", "counted": True} for h in hits]), "lead_in")
+    assert len(pool) == len(hits)
+
+
+# --- lead-in spot-check errors -----------------------------------------------------------------
+
+def test_username_is_not_a_name():
+    found = {h["item"] for h in measure("## Information We Collect\n- Choices you make, such as your username and language.")[1]}
+    assert "name" not in found and "username" in found
+
+
+def test_a_lead_in_list_continues_through_explanations_and_ends_at_rights():
+    text = ("We care about you. In the last 12 months, we have collected the following categories of personal information:\n"
+            "I) Your identity and contact information, such as name and phone number;\n"
+            "We collect this information when you place an order.\n"
+            "IV) If you need an invoice, the email address for receiving it needs to be provided.\n"
+            "**6.1 Access and Deletion -** Depending on where you live, you may have the right to access or delete your data.\n"
+            "If you request that your data be deleted, you will not be able to log in again.\n"
+            "This will include any coupon codes, points, and address book entries associated with your profile.\n")
+    found = {h["item"] for h in measure(text)[1]}
+    assert {"name", "phone number", "email address"} <= found
+    assert "contacts and address book" not in found
+
+
+def test_address_book_means_phone_contacts():
+    found = {h["item"] for h in measure("## Information We Collect\n- Your device address book, if you've chosen to share it with us.")[1]}
+    assert "contacts and address book" in found
+    found = {h["item"] for h in measure("## Information We Collect\n- Coupon codes, points and address book entries in your profile.")[1]}
+    assert "contacts and address book" not in found
+
+
+def test_a_passing_opt_out_mention_does_not_end_a_lead_in_list():
+    text = ("Overview. Within the last 12 months, we may collect the following categories of personal information:\n"
+            "1. **Identifiers:** Name, email address, phone number.\n"
+            "Unless you opt out as described in Your Right to Opt-Out, we may also share hashed versions of your email.\n"
+            "1. **Audio Recordings:** Including consumer service calls.\n")
+    assert "audio recordings" in {h["item"] for h in measure(text)[1]}
