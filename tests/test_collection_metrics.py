@@ -412,3 +412,19 @@ def test_as_defined_by_lists_are_legal_but_own_lists_citing_the_law_are_not():
     own = ("We collect the following categories of Sensitive Personal Information (as defined under California law): account "
            "log-in, credit card number, government identification, precise geolocation, and health information.")
     assert "precise location" in {h["item"] for h in measure(own)[1]}
+
+
+# --- round-4 spot-check errors -----------------------------------------------------------------
+
+def test_company_names_rental_usage_and_vehicle_temperatures_are_not_items():
+    found = {h["item"] for h in measure("## Information We Collect\n- Information you give Ancestry when you create an account.")[1]}
+    assert "national origin" not in found
+    found = {h["item"] for h in measure("## Information We Collect\n- Contact us at usprivacyrequests@ancestry.com about your data.")[1]}
+    assert "national origin" not in found
+    found = {h["item"] for h in measure("## Information We Collect\n- Vehicle data such as tire pressure, thermal information and torque.")[1]}
+    assert "thermal or olfactory data" not in found
+    found = {h["item"] for h in measure("## Information We Collect\n- Your ancestry and national origin; website or app usage information; "
+                                        "thermal imaging from our cameras.")[1]}
+    sensory = measure("| Category | Examples | Collected? |\n|---|---|---|\n| Sensory data | Audio, electronic, visual, thermal, olfactory, or similar information | Yes |")
+    assert "thermal or olfactory data" not in {h["item"] for h in sensory[1]} and sensory[0]["cat_Sensory data"]
+    assert {"national origin", "app usage", "thermal or olfactory data"} <= found

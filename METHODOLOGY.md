@@ -323,6 +323,7 @@ Spot-check results:
 | 1 (2026-12-02) | 50 hits, 48 companies | 46/50 = 92% (81–97%) | table 17/17, section 22/25, sentence 7/8 | 4 errors, 4 causes: a chat "transcript" counted as school records; job-applicant data; "connected products" mentioned as a source, not a kind of data; a "we may use … for the purposes below" list read as a collection list |
 | 2 (2026-12-02) | 50 new hits, 46 companies, after the round-1 fixes | 43/50 = 86% (74–93%) | table 7/12, section 25/26, sentence 8/12 | 7 errors: job-applicant sentences the round-1 filter missed (2); "device information" counted as device model; a "Collected? NO" row counted (bold table header not recognised); bare "click" ("click here"); web server "log files" counted as crash data; "if you wish to receive notifications" read as collection |
 | 3 (2026-12-02) | 50 new hits, 47 companies, after the round-2 fixes | 49/50 = 98% (90–100%) | table 15/15, section 21/22, sentence 13/13 | 1 error: "please review" (a verb) counted as user content |
+| 4 (2026-12-03) | 50 new hits, 47 companies, after the rebuild (statement / example / legal list) | 47/50 = 94% (84–98%); statements 40/42, examples 6/7 | table 10/11, section 30/32, sentence 7/7 | 3 errors: Hertz "preferences and usage information" (rental usage) counted as app usage; "Ancestry" (the company's name) counted as national origin; Rivian's vehicle "thermal information" counted as thermal sensory data. One more row was the wrong company: bluesky.com is a planner shop, not the Bluesky social network |
 
 Fixes after round 1: the school-records pattern needs an education context for "transcript"; the
 "smart home device data" item became "connected device data" and needs data from connected devices,
@@ -358,6 +359,16 @@ fixed, so it slightly understates the final version. Across the three rounds (15
 from 92% to 86% to 98%; the round-2 dip came from new patterns of error (bold table headers, catch-all
 lexicon phrases) that the round-1 sample happened not to contain, which is why fixes were checked against a
 fresh sample each time rather than the sample that found them.
+
+**Round 4 is the precision to report for the current measures: 94% (95% CI 84–98%) for `items`, and 40/42 = 95%
+(84–99%) for the statements that make up `items_strict`.** After round 4: "national origin" matches "ancestry" only in
+lower case and not in a web address (the company Ancestry, usprivacyrequests@ancestry.com); "thermal or olfactory data"
+needs thermal imaging, a thermal camera or body temperature, not California's sensory-data wording ("audio, electronic,
+visual, thermal, olfactory") or vehicle temperatures. This removed 47 hits (43 of them that legal wording). A narrower
+"app usage" was tried and dropped: it removed about 150 real hits ("Usage information: we collect information about your
+interactions…") to fix one error, so Hertz's rental "usage information" stays a known false match. Bluesky was being
+measured from bluesky.com, an unrelated planner company (a wrong Wikidata match); it is now measured from
+bsky.social's policy (`url_review.csv`).
 
 ### What a policy says vs. what a company collects
 

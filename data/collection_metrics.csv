@@ -3,8 +3,8 @@ Applebee's,Tier 1a,False,10,1,24,24,1,1,1,True,True,True,True,6463,32.3,16.4,Tru
 Arby's,Tier 1a,False,11,2,13,12,1,1,1,True,False,True,True,3687,18.4,15.2,True,True,True,True,False,True,True,True,True,False,True,False,True,True,False,False,False,False,False,False,False
 Bosch Home Appliances,Tier 1a,False,8,1,23,17,1,1,2,True,False,True,False,9603,48.0,14.8,True,True,True,True,False,True,True,True,False,False,False,False,True,False,False,False,False,False,False,False,False
 Bose,Tier 1a,True,10,2,35,33,3,1,2,True,True,True,False,4755,23.8,16.4,True,True,True,True,False,True,True,True,False,False,True,False,True,True,False,False,False,False,False,False,False
-Bowflex,Tier 1a,True,11,2,43,40,5,4,3,True,True,True,True,9005,45.0,16.8,True,True,True,True,True,True,True,True,False,False,True,False,True,False,False,False,False,False,True,False,False
-Breville,Tier 1a,False,8,1,28,28,1,1,3,True,True,True,True,5532,27.7,17.7,True,True,True,True,False,True,False,True,False,False,True,False,True,False,False,False,False,False,False,False,False
+Bowflex,Tier 1a,True,11,2,42,39,5,4,3,True,True,True,True,9005,45.0,16.8,True,True,True,True,True,True,True,True,False,False,True,False,True,False,False,False,False,False,True,False,False
+Breville,Tier 1a,False,8,1,27,27,1,1,3,True,True,True,True,5532,27.7,17.7,True,True,True,True,False,True,False,True,False,False,True,False,True,False,False,False,False,False,False,False,False
 Brunswick,Tier 1a,False,10,2,22,15,3,1,1,True,True,True,False,2344,11.7,20.4,True,True,True,False,True,True,True,True,False,False,True,True,False,True,False,False,False,False,False,False,False
 Buffalo Wild Wings,Tier 1a,False,11,2,13,12,1,1,1,True,False,True,True,3514,17.6,15.2,True,True,True,True,False,True,True,True,True,False,True,False,True,True,False,False,False,False,False,False,False
 Burger King,Tier 1a,False,9,2,20,19,2,1,0,True,True,True,True,3539,17.7,17.2,True,True,True,True,False,True,True,False,False,False,True,False,True,True,False,False,False,False,False,False,False
@@ -12,22 +12,22 @@ Cava,Tier 1a,False,12,3,28,22,5,2,2,True,False,False,False,5465,27.3,14.7,True,T
 Chick-fil-A,Tier 1a,True,11,3,35,33,2,1,3,True,True,True,True,12289,61.4,16.7,True,True,True,True,False,True,True,True,False,False,True,False,True,False,True,False,False,False,True,False,False
 Chili's,Tier 1a,False,10,2,34,23,4,3,2,True,False,True,False,5947,29.7,15.9,True,True,True,True,False,True,True,True,False,False,True,False,False,True,False,False,False,False,True,False,False
 Chipotle,Tier 1a,False,11,3,31,27,6,5,2,True,True,True,True,9063,45.3,19.9,True,True,True,True,False,True,True,True,False,False,True,False,True,True,False,False,False,False,True,False,False
-Church & Dwight,Tier 1a,True,15,5,55,39,8,6,3,True,True,True,True,7953,39.8,18.5,True,True,True,True,False,True,True,True,True,True,True,True,True,False,True,True,False,False,True,False,False
+Church & Dwight,Tier 1a,True,15,5,54,39,8,6,3,True,True,True,True,7953,39.8,18.5,True,True,True,True,False,True,True,True,True,True,True,True,True,False,True,True,False,False,True,False,False
 Clorox,Tier 1a,True,6,3,16,15,3,3,1,True,False,True,False,4207,21.0,14.5,True,False,False,False,False,True,True,False,False,False,False,True,True,False,False,False,False,False,True,False,False
 Coca-Cola Company (The),Tier 1a,True,13,4,39,35,7,6,4,True,True,True,True,9469,47.3,15.4,True,True,True,False,True,True,True,True,True,False,True,True,True,True,False,False,False,False,True,False,False
 Colgate-Palmolive,Tier 1a,False,16,6,35,31,5,5,4,True,True,True,False,9613,48.1,16.5,True,True,True,False,True,True,True,True,True,True,True,True,False,False,True,False,True,True,True,True,False
 Cracker Barrel,Tier 1a,False,12,4,29,28,6,5,2,True,True,False,False,5600,28.0,15.7,True,True,True,True,True,True,True,False,False,False,True,True,True,True,True,False,False,False,False,False,False
-Cuisinart,Tier 1a,True,9,1,30,22,1,1,2,True,True,True,True,13334,66.7,13.8,True,True,True,True,False,True,True,True,False,False,True,False,True,False,False,False,False,False,False,False,False
+Cuisinart,Tier 1a,True,9,1,29,21,1,1,2,True,True,True,True,13334,66.7,13.8,True,True,True,True,False,True,True,True,False,False,True,False,True,False,False,False,False,False,False,False,False
 Culver's,Tier 1a,False,8,1,25,23,1,0,2,True,True,True,False,3436,17.2,15.3,True,True,True,True,False,True,True,False,False,False,True,False,False,True,False,False,False,False,False,False,False
 Dairy Queen,Tier 1a,True,12,4,32,27,5,5,1,True,True,True,True,12354,61.8,12.9,True,False,True,True,False,True,True,True,True,False,True,True,True,True,False,False,False,False,True,False,False
-Denny's,Tier 1a,False,8,0,28,22,0,0,2,True,False,True,False,18237,91.2,16.3,True,True,True,True,False,True,True,True,False,False,True,False,False,False,False,False,False,False,False,False,False
+Denny's,Tier 1a,False,8,0,27,22,0,0,2,True,False,True,False,18237,91.2,16.3,True,True,True,True,False,True,True,True,False,False,True,False,False,False,False,False,False,False,False,False,False
 Domino's Pizza,Tier 1a,True,12,3,33,22,4,3,2,True,True,True,True,7546,37.7,13.6,True,True,True,True,True,True,True,True,False,False,True,False,True,True,False,False,False,True,False,False,False
 Dunkin',Tier 1a,False,11,2,13,12,1,1,1,True,False,True,True,3884,19.4,14.5,True,True,True,True,False,True,True,True,True,False,True,False,True,True,False,False,False,False,False,False,False
 Dutch Bros,Tier 1a,True,14,6,42,34,8,8,3,True,True,True,True,9218,46.1,16.4,True,True,True,True,False,True,True,True,False,False,True,True,True,True,True,False,False,False,True,True,False
 Dyson,Tier 1a,False,7,0,14,14,0,0,1,True,False,True,False,6951,34.8,15.4,True,True,True,False,False,True,True,True,False,False,True,False,False,False,False,False,False,False,False,False,False
 Estée Lauder Companies (The),Tier 1a,False,14,4,40,29,4,3,4,True,True,True,True,8101,40.5,22.6,True,True,True,True,True,True,True,True,True,False,True,False,True,True,True,False,False,False,True,False,False
 Firehouse Subs,Tier 1a,False,10,2,30,24,5,4,0,True,True,True,True,4630,23.1,16.6,True,True,True,True,False,True,True,True,False,False,True,False,True,True,False,False,False,False,False,False,False
-Five Guys,Tier 1a,False,17,7,39,27,10,10,2,True,True,True,False,14178,70.9,19.0,True,True,True,True,True,True,True,True,True,False,True,True,True,True,True,False,False,True,True,True,False
+Five Guys,Tier 1a,False,17,7,38,27,10,10,2,True,True,True,False,14178,70.9,19.0,True,True,True,True,True,True,True,True,True,False,True,True,True,True,True,False,False,True,True,True,False
 Frigidaire,Tier 1a,True,3,0,7,4,0,0,2,True,False,True,False,3231,16.2,14.2,True,False,False,True,False,True,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False
 GE Appliances,Tier 1a,True,14,5,46,39,7,5,3,True,True,True,False,10040,50.2,15.1,True,True,True,True,False,True,True,True,True,False,True,True,True,True,False,True,False,False,True,False,False
 General Mills,Tier 1a,False,8,0,23,19,0,0,0,True,False,True,True,4568,22.8,17.8,True,True,True,True,False,True,True,False,False,True,True,False,False,False,False,False,False,False,False,False,False
@@ -37,11 +37,11 @@ Hershey Company (The),Tier 1a,False,9,1,37,29,2,2,2,True,True,True,True,7928,39.
 Hormel Foods,Tier 1a,True,10,3,35,28,3,3,3,True,True,True,True,10698,53.5,16.6,True,True,True,True,False,True,True,False,False,False,True,False,True,False,True,False,False,False,True,False,False
 IHOP,Tier 1a,False,10,1,24,24,1,1,1,True,True,True,True,6497,32.5,16.3,True,True,True,True,False,True,True,True,True,False,True,False,True,False,False,False,False,False,False,False,False
 In-N-Out Burger,Tier 1a,True,13,3,27,23,4,3,1,True,False,True,False,3599,18.0,17.0,True,True,True,True,False,True,True,True,True,True,True,True,False,False,True,False,False,False,True,False,False
-Instant Brands,Tier 1a,False,10,2,28,27,2,1,2,True,True,True,False,10465,52.3,17.4,True,True,True,True,False,True,True,True,False,False,True,False,True,True,False,False,False,False,False,False,False
+Instant Brands,Tier 1a,False,10,2,27,26,2,1,2,True,True,True,False,10465,52.3,17.4,True,True,True,True,False,True,True,True,False,False,True,False,True,True,False,False,False,False,False,False,False
 J.M. Smucker Company (The),Tier 1a,True,9,2,27,17,2,1,2,True,True,False,False,4350,21.8,13.6,True,True,False,True,False,True,True,True,False,False,True,False,True,True,False,False,False,False,False,False,False
-JBL (Harman),Tier 1a,False,16,6,37,14,5,4,2,True,False,True,False,3550,17.8,18.1,True,True,True,True,True,True,True,True,True,False,True,True,True,True,False,False,False,True,True,False,True
+JBL (Harman),Tier 1a,False,16,6,36,14,5,4,2,True,False,True,False,3550,17.8,18.1,True,True,True,True,True,True,True,True,True,False,True,True,True,True,False,False,False,True,True,False,True
 Jack in the Box,Tier 1a,False,6,1,12,12,1,1,1,True,True,True,False,4742,23.7,14.5,True,False,False,True,False,True,True,False,False,False,True,False,False,True,False,False,False,False,False,False,False
-Jersey Mike's,Tier 1a,True,13,3,37,19,5,5,4,True,True,True,False,8914,44.6,15.9,True,True,True,True,False,True,True,True,True,True,True,False,True,True,True,False,False,False,False,False,False
+Jersey Mike's,Tier 1a,True,13,3,36,18,5,5,4,True,True,True,False,8914,44.6,15.9,True,True,True,True,False,True,True,True,True,True,True,False,True,True,True,False,False,False,False,False,False
 Jimmy John's,Tier 1a,False,11,2,13,12,1,1,1,True,False,True,True,3523,17.6,15.3,True,True,True,True,False,True,True,True,True,False,True,False,True,True,False,False,False,False,False,False,False
 KFC,Tier 1a,False,11,2,42,38,4,4,3,True,True,True,False,8288,41.4,16.2,True,True,True,True,False,True,True,True,True,False,True,False,False,True,False,True,False,False,False,False,False
 Keurig Dr Pepper,Tier 1a,True,12,3,35,25,4,1,3,True,True,True,True,7684,38.4,16.7,True,True,True,True,True,True,True,True,False,False,True,False,False,True,True,False,False,False,False,True,False
@@ -73,7 +73,7 @@ Raising Cane's,Tier 1a,True,7,2,15,12,1,1,2,True,False,True,True,6020,30.1,16.1,
 Shake Shack,Tier 1a,True,11,3,38,35,5,5,3,True,True,True,False,15514,77.6,18.5,True,True,True,False,False,True,True,True,True,False,True,True,False,True,False,False,False,False,True,False,False
 Sonic Drive-In,Tier 1a,False,11,2,13,12,1,1,1,True,False,True,True,3569,17.8,15.3,True,True,True,True,False,True,True,True,True,False,True,False,True,True,False,False,False,False,False,False,False
 Starbucks,Tier 1a,False,10,2,31,22,5,3,2,True,True,True,False,7221,36.1,15.6,True,True,True,True,False,True,True,True,False,False,True,False,True,True,False,False,False,False,False,False,False
-Subway,Tier 1a,True,13,3,37,27,8,4,0,True,True,True,True,9066,45.3,16.6,True,True,True,True,False,True,True,True,True,True,True,True,True,True,False,False,False,False,False,False,False
+Subway,Tier 1a,True,13,3,36,26,8,4,0,True,True,True,True,9066,45.3,16.6,True,True,True,True,False,True,True,True,True,True,True,True,True,True,False,False,False,False,False,False,False
 Sweetgreen,Tier 1a,True,11,2,38,36,3,3,2,True,True,True,True,7958,39.8,16.6,True,True,True,True,False,True,True,True,True,False,True,False,True,True,False,False,False,False,False,False,False
 Taco Bell,Tier 1a,False,11,2,42,38,4,4,3,True,True,True,False,8119,40.6,16.1,True,True,True,True,False,True,True,True,True,False,True,False,False,True,False,True,False,False,False,False,False
 Texas Roadhouse,Tier 1a,False,13,5,40,38,5,5,4,True,True,True,False,9484,47.4,18.1,True,True,True,True,False,True,True,True,True,False,False,True,True,True,True,False,False,False,True,False,False
@@ -86,9 +86,9 @@ Weber,Tier 1a,False,2,0,6,5,0,0,0,True,False,True,False,4131,20.7,16.6,False,Fal
 Wendy's,Tier 1a,False,14,5,30,29,4,4,2,True,False,True,True,5079,25.4,14.2,True,True,True,True,True,True,True,True,False,False,True,False,True,True,True,False,False,True,True,False,False
 Whataburger,Tier 1a,False,8,2,18,12,3,2,1,True,False,True,False,10948,54.7,15.9,True,True,True,True,False,True,True,False,False,False,False,False,False,True,False,True,False,False,False,False,False
 Whirlpool,Tier 1a,False,8,0,13,13,0,0,2,True,True,True,False,7609,38.0,15.1,True,True,True,True,False,True,True,True,False,False,True,False,False,False,False,False,False,False,False,False,False
-Wingstop,Tier 1a,True,15,6,48,33,7,6,2,True,False,True,False,8540,42.7,16.6,True,True,True,True,True,True,True,True,False,False,True,False,True,True,True,False,True,True,False,True,False
+Wingstop,Tier 1a,True,15,6,47,32,7,6,2,True,False,True,False,8540,42.7,16.6,True,True,True,True,True,True,True,True,False,False,True,False,True,True,True,False,True,True,False,True,False
 Zaxby's,Tier 1a,False,8,1,24,19,1,1,1,True,True,True,True,4357,21.8,16.5,True,False,True,True,False,True,True,True,False,False,True,False,False,True,False,False,False,False,False,False,False
-ADT,Tier 1b,False,11,2,29,16,2,1,2,True,True,True,True,7885,39.4,15.5,True,True,True,True,True,True,True,True,False,False,True,False,False,True,False,False,False,False,True,False,False
+ADT,Tier 1b,False,11,2,28,16,2,1,2,True,True,True,True,7885,39.4,15.5,True,True,True,True,True,True,True,True,False,False,True,False,False,True,False,False,False,False,True,False,False
 Amazfit,Tier 1b,False,4,0,10,9,0,0,2,False,True,True,False,3440,17.2,15.3,True,True,False,True,False,True,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False
 Anova Culinary,Tier 1b,False,2,0,3,3,0,0,2,True,False,True,False,1765,8.8,12.9,False,False,False,True,False,True,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False
 Aqara,Tier 1b,False,6,0,14,13,0,0,0,True,True,True,False,2783,13.9,13.4,True,False,False,True,False,True,True,False,True,False,True,False,False,False,False,False,False,False,False,False,False
@@ -117,7 +117,7 @@ Happiest Baby (Snoo),Tier 1b,False,13,3,36,21,5,0,2,True,False,True,False,7630,3
 Harley-Davidson,Tier 1b,True,12,3,47,39,3,3,4,True,True,True,False,13511,67.6,15.7,True,True,True,True,False,True,True,True,True,False,True,False,True,True,False,True,False,False,False,False,False
 Hatch,Tier 1b,True,9,2,34,29,4,4,2,True,True,True,False,5781,28.9,16.1,True,True,True,True,False,True,True,True,False,False,False,False,True,False,False,False,False,False,True,False,False
 Hisense,Tier 1b,False,6,0,13,13,0,0,0,True,True,False,False,2844,14.2,16.1,True,False,True,True,False,True,True,True,False,False,False,False,False,False,False,False,False,False,False,False,False
-Honda USA,Tier 1b,True,15,6,26,20,7,7,2,True,True,True,True,5822,29.1,18.2,True,False,True,True,False,True,True,True,True,True,True,True,True,True,True,True,False,False,True,False,False
+Honda USA,Tier 1b,True,15,6,25,19,7,7,2,True,True,True,True,5822,29.1,18.2,True,False,True,True,False,True,True,True,True,True,True,True,True,True,True,True,False,False,True,False,False
 Hydrow,Tier 1b,False,7,1,16,16,2,2,3,True,False,True,False,4181,20.9,16.0,True,False,True,False,False,True,True,True,False,False,True,False,False,False,False,False,False,False,True,False,False
 Hyundai USA,Tier 1b,True,14,4,45,36,5,3,4,True,True,True,True,10264,51.3,18.2,True,True,True,True,True,True,True,True,True,False,True,True,True,True,False,False,False,True,False,False,False
 Kia America,Tier 1b,True,12,3,35,15,6,2,2,True,False,True,True,13730,68.7,17.7,True,True,True,True,False,True,True,False,True,True,True,True,False,True,False,False,False,False,True,False,False
@@ -129,10 +129,10 @@ Lutron,Tier 1b,False,6,0,10,4,0,0,1,False,False,True,False,2736,13.7,13.5,True,F
 Mazda USA,Tier 1b,True,8,1,24,23,1,1,1,True,False,False,True,5341,26.7,11.3,True,True,True,False,False,True,True,True,False,False,True,False,True,False,False,False,False,False,False,False,False
 Meater,Tier 1b,False,7,0,23,23,0,0,2,True,True,True,False,3855,19.3,16.7,True,True,True,True,False,True,True,False,False,False,True,False,False,False,False,False,False,False,False,False,False
 Mercedes-Benz USA,Tier 1b,False,13,4,35,30,6,5,4,True,True,True,False,3594,18.0,23.9,True,True,True,True,True,True,True,True,False,False,True,True,True,True,False,False,False,False,True,False,False
-Miku,Tier 1b,False,16,5,37,25,8,3,0,False,True,True,False,3585,17.9,14.0,True,True,True,True,True,True,True,True,True,True,True,True,True,True,True,False,False,False,True,False,False
+Miku,Tier 1b,False,16,5,36,24,8,3,0,False,True,True,False,3585,17.9,14.0,True,True,True,True,True,True,True,True,True,True,True,True,True,True,True,False,False,False,True,False,False
 Mila,Tier 1b,False,6,1,17,13,1,1,1,True,True,False,False,2646,13.2,14.9,True,True,True,False,False,True,True,False,False,False,False,False,True,False,False,False,False,False,False,False,False
 Molekule,Tier 1b,False,11,3,31,13,3,1,2,True,False,True,False,4727,23.6,16.2,True,True,True,True,False,True,True,True,False,False,True,False,True,True,False,False,False,False,True,False,False
-Nanit,Tier 1b,True,9,0,39,33,0,0,3,True,True,True,False,6987,34.9,15.5,True,True,True,True,False,True,True,True,True,False,True,False,False,False,False,False,False,False,False,False,False
+Nanit,Tier 1b,True,9,0,38,32,0,0,3,True,True,True,False,6987,34.9,15.5,True,True,True,True,False,True,True,True,True,False,True,False,False,False,False,False,False,False,False,False,False
 Netgear,Tier 1b,False,10,1,34,31,2,2,1,True,False,True,False,9289,46.4,15.5,True,True,True,True,False,True,True,True,True,False,True,False,True,False,False,False,False,False,False,False,False
 Nissan USA,Tier 1b,False,13,4,51,26,6,2,4,True,True,True,True,10748,53.7,16.5,True,True,True,True,False,True,True,True,True,False,True,True,False,True,True,False,False,False,True,False,False
 Oura Ring,Tier 1b,False,8,3,12,10,7,6,0,True,True,True,True,7782,38.9,13.1,True,False,True,False,False,True,True,False,True,False,False,False,False,True,False,False,False,False,True,True,False
@@ -146,13 +146,13 @@ Polestar,Tier 1b,False,2,0,2,2,0,0,0,True,False,True,True,5314,26.6,13.9,True,Fa
 Porsche Cars North America,Tier 1b,True,12,3,43,30,8,6,5,True,True,True,False,14244,71.2,17.8,True,True,True,True,False,True,True,True,True,False,True,True,True,True,False,False,False,False,False,False,False
 Rachio,Tier 1b,False,9,2,19,19,2,2,1,True,False,True,False,6217,31.1,16.7,True,False,True,True,False,True,True,True,True,False,False,False,True,True,False,False,False,False,False,False,False
 Ring,Tier 1b,True,10,2,24,23,3,3,1,False,False,True,False,3522,17.6,18.4,True,True,True,False,False,True,True,True,True,False,True,False,True,False,False,False,False,False,True,False,False
-Rivian,Tier 1b,False,17,6,58,58,10,10,3,True,True,False,False,8525,42.6,15.3,True,True,True,True,True,True,True,True,True,True,True,True,True,True,False,False,True,True,True,False,False
+Rivian,Tier 1b,False,17,6,57,57,10,10,3,True,True,False,False,8525,42.6,15.3,True,True,True,True,True,True,True,True,True,True,True,True,True,True,False,False,True,True,True,False,False
 Roborock,Tier 1b,False,7,2,14,14,2,2,2,True,False,True,True,5200,26.0,15.5,True,True,False,True,False,True,True,False,False,False,False,True,True,False,False,False,False,False,False,False,False
 Samsung Electronics America,Tier 1b,True,11,3,27,23,2,1,0,True,False,True,True,6522,32.6,16.7,True,False,True,True,True,True,True,True,False,False,True,True,False,True,False,False,False,True,False,False,False
 SimpliSafe,Tier 1b,True,6,1,12,11,1,0,1,True,True,True,False,6947,34.7,18.9,True,False,True,False,False,True,True,True,False,False,False,False,False,True,False,False,False,False,False,False,False
 Sleep Number,Tier 1b,False,9,2,26,26,3,3,3,True,False,True,False,7498,37.5,15.5,True,False,True,True,False,True,True,True,False,False,True,False,True,False,False,False,False,False,True,False,False
 Sonos,Tier 1b,True,13,5,44,44,7,7,1,True,True,True,False,19822,99.1,16.3,True,True,True,True,False,True,True,True,False,False,True,True,True,True,False,False,False,True,True,False,False
-Stellantis (Jeep/Ram/Dodge),Tier 1b,True,14,4,38,26,7,5,1,True,False,True,False,5741,28.7,11.6,True,True,True,True,True,True,True,True,True,False,True,True,True,True,False,False,False,False,True,False,False
+Stellantis (Jeep/Ram/Dodge),Tier 1b,True,14,4,37,25,7,5,1,True,False,True,False,5741,28.7,11.6,True,True,True,True,True,True,True,True,True,False,True,True,True,True,False,False,False,False,True,False,False
 Subaru of America,Tier 1b,False,9,1,33,25,1,0,4,True,True,True,True,8834,44.2,13.8,True,True,True,True,False,True,True,True,False,False,True,False,True,False,False,False,False,False,False,False,False
 SwitchBot,Tier 1b,False,10,3,33,33,2,2,4,True,False,True,False,6592,33.0,15.6,True,True,False,True,False,True,True,True,False,False,True,False,True,True,False,True,False,False,False,False,False
 TCL,Tier 1b,False,11,2,29,11,3,1,1,True,True,True,False,4768,23.8,18.4,True,True,True,True,True,True,True,True,True,False,False,False,True,True,False,False,False,False,False,False,False
@@ -179,7 +179,7 @@ iRobot (Roomba),Tier 1b,True,9,2,22,22,2,2,3,True,False,True,False,5221,26.1,16.
 AMC Theatres,Tier 2,True,11,2,37,20,1,1,2,True,True,True,False,10740,53.7,16.2,True,True,True,True,False,True,True,True,True,False,True,False,True,False,False,False,False,False,True,False,False
 AT&T,Tier 2,True,11,5,28,27,5,4,1,True,True,True,False,9573,47.9,10.2,True,True,True,False,True,True,True,False,False,False,False,False,False,True,True,True,False,True,True,False,False
 Academy Sports + Outdoors,Tier 2,True,10,2,32,26,2,2,3,True,True,False,False,6546,32.7,16.2,True,True,True,True,False,True,True,True,False,False,True,True,True,False,False,False,False,False,False,False,False
-Ace Hardware,Tier 2,True,12,2,35,20,2,1,1,False,False,True,True,6712,33.6,17.9,True,True,True,True,False,True,True,True,True,True,True,False,False,True,True,False,False,False,False,False,False
+Ace Hardware,Tier 2,True,12,2,34,19,2,1,1,False,False,True,True,6712,33.6,17.9,True,True,True,True,False,True,True,True,True,True,True,False,False,True,True,False,False,False,False,False,False
 Adidas,Tier 2,True,10,2,36,32,2,1,4,True,False,True,True,10507,52.5,15.6,True,True,True,True,False,True,True,True,False,False,True,False,False,True,False,False,False,False,True,False,False
 Advance Auto Parts,Tier 2,False,10,2,25,15,1,1,3,True,False,True,True,4448,22.2,16.0,True,True,True,True,False,True,True,False,True,False,True,False,True,True,False,False,False,False,False,False,False
 Alaska Airlines,Tier 2,False,6,1,12,12,0,0,2,False,False,False,False,6426,32.1,17.1,True,True,True,False,True,False,False,True,False,False,False,False,False,False,False,False,False,False,True,False,False
@@ -198,8 +198,8 @@ Barnes & Noble,Tier 2,True,6,1,19,16,1,0,1,True,True,True,False,10575,52.9,15.2,
 Bass Pro Shops,Tier 2,False,12,4,28,25,8,7,0,True,True,True,False,9208,46.0,16.4,True,True,True,True,False,True,True,False,True,False,True,True,True,False,True,False,False,False,True,False,False
 Bath & Body Works,Tier 2,False,14,3,43,29,4,4,2,True,False,True,False,6419,32.1,17.1,True,True,True,True,True,True,True,True,True,True,True,True,False,True,False,False,False,False,True,False,False
 Best Buy,Tier 2,True,14,3,27,27,3,3,2,True,True,True,True,8190,41.0,16.7,True,True,True,True,True,True,True,True,True,True,True,True,False,False,False,False,False,True,True,False,False
-Best Western,Tier 2,False,12,4,33,20,7,6,2,True,False,True,False,6233,31.2,14.1,True,True,True,True,False,True,True,True,False,False,True,True,True,True,False,False,False,False,True,False,False
-Boost Mobile,Tier 2,True,15,4,42,26,5,5,3,True,True,True,True,5467,27.3,17.0,True,True,True,True,True,True,True,True,True,True,True,True,True,True,False,False,False,True,False,False,False
+Best Western,Tier 2,False,12,4,32,20,7,6,2,True,False,True,False,6233,31.2,14.1,True,True,True,True,False,True,True,True,False,False,True,True,True,True,False,False,False,False,True,False,False
+Boost Mobile,Tier 2,True,15,4,41,25,5,5,3,True,True,True,True,5467,27.3,17.0,True,True,True,True,True,True,True,True,True,True,True,True,True,True,False,False,False,True,False,False,False
 Build-A-Bear Workshop,Tier 2,True,10,1,33,24,1,1,0,True,False,True,True,12572,62.9,15.6,True,True,True,True,False,True,True,True,True,False,True,False,False,False,False,False,False,False,True,False,False
 CVS Pharmacy,Tier 2,True,16,6,33,27,6,6,0,True,True,True,True,5197,26.0,15.9,True,True,True,True,True,True,True,True,True,False,True,True,True,True,True,False,False,False,True,True,False
 Caesars Entertainment,Tier 2,False,9,2,17,15,3,2,1,True,True,True,True,4862,24.3,17.1,True,True,False,True,False,True,True,True,False,False,True,False,False,True,False,False,False,False,True,False,False
@@ -210,21 +210,21 @@ Casey's,Tier 2,False,12,4,24,24,3,3,1,True,True,True,True,3133,15.7,13.3,True,Tr
 Charter Spectrum,Tier 2,True,14,5,44,39,11,9,2,True,True,True,False,11672,58.4,19.8,True,True,True,True,True,True,True,True,False,False,True,True,True,True,True,False,False,True,False,False,False
 Chewy,Tier 2,False,10,2,30,30,4,4,4,True,True,True,True,7341,36.7,17.6,True,True,True,True,False,True,True,True,False,False,True,False,True,False,False,False,False,False,True,False,False
 Chuck E. Cheese,Tier 2,True,6,0,15,15,0,0,0,True,True,True,False,7176,35.9,15.1,True,True,True,False,False,True,True,False,False,False,True,False,False,False,False,False,False,False,False,False,False
-Cinemark,Tier 2,True,9,1,36,33,1,1,2,True,True,True,False,6824,34.1,14.9,True,True,True,True,False,True,True,True,False,False,True,False,True,False,False,False,False,False,False,False,False
+Cinemark,Tier 2,True,9,1,35,32,1,1,2,True,True,True,False,6824,34.1,14.9,True,True,True,True,False,True,True,True,False,False,True,False,True,False,False,False,False,False,False,False,False
 Circle K,Tier 2,False,12,4,41,33,4,4,4,True,False,True,False,14960,74.8,16.0,True,True,True,True,False,True,True,True,False,False,True,False,True,True,True,False,False,False,True,False,False
 Claire's,Tier 2,False,6,1,19,18,2,2,1,True,False,True,False,2778,13.9,15.4,True,True,False,True,False,True,False,False,False,False,True,False,True,False,False,False,False,False,False,False,False
 Club Pilates,Tier 2,True,13,3,47,24,4,2,2,True,True,True,True,6897,34.5,19.7,True,True,True,True,True,True,True,True,True,False,True,False,True,False,False,False,False,True,True,False,False
-Comcast Xfinity,Tier 2,True,18,9,44,42,14,14,1,True,False,True,True,17778,88.9,19.2,True,True,True,True,True,True,True,True,False,False,True,True,True,True,True,True,True,True,True,True,False
-Costco,Tier 2,False,15,5,58,46,13,11,2,True,False,True,True,7532,37.7,18.2,True,True,True,True,True,True,True,True,True,False,True,True,True,True,True,False,False,False,True,False,False
+Comcast Xfinity,Tier 2,True,18,9,43,41,14,14,1,True,False,True,True,17778,88.9,19.2,True,True,True,True,True,True,True,True,False,False,True,True,True,True,True,True,True,True,True,True,False
+Costco,Tier 2,False,15,5,57,45,13,11,2,True,False,True,True,7532,37.7,18.2,True,True,True,True,True,True,True,True,True,False,True,True,True,True,True,False,False,False,True,False,False
 Crate & Barrel,Tier 2,False,9,1,24,21,1,1,2,True,False,False,True,2728,13.6,15.0,True,True,True,True,False,True,True,True,False,False,True,False,False,True,False,False,False,False,False,False,False
 Crunch Fitness,Tier 2,True,13,3,35,29,3,2,3,True,True,True,True,27821,139.1,15.1,True,True,True,True,True,True,True,True,True,False,True,False,True,False,False,False,False,True,True,False,False
 Dave & Buster's,Tier 2,False,10,1,29,15,1,0,2,True,True,False,True,4083,20.4,16.7,True,True,True,True,False,True,True,True,True,False,True,False,True,False,False,False,False,False,False,False,False
 Delta Air Lines,Tier 2,False,12,4,26,26,7,7,2,True,False,True,False,8964,44.8,24.4,True,True,True,False,True,True,True,True,True,False,False,False,True,False,True,False,False,True,True,False,False
 Dick's Sporting Goods,Tier 2,True,12,5,32,32,7,7,3,True,True,True,False,9162,45.8,15.9,True,True,True,True,False,True,True,True,False,False,False,True,True,True,False,True,False,False,True,False,False
-Dillard's,Tier 2,False,12,3,34,22,6,4,1,True,False,True,False,4456,22.3,13.6,True,True,True,True,False,True,True,True,True,False,True,True,True,True,False,False,False,False,False,False,False
+Dillard's,Tier 2,False,12,3,33,21,6,4,1,True,False,True,False,4456,22.3,13.6,True,True,True,True,False,True,True,True,True,False,True,True,True,True,False,False,False,False,False,False,False
 DirecTV,Tier 2,False,13,3,26,18,4,2,1,True,False,False,False,6508,32.5,14.4,True,True,True,True,True,True,True,True,False,True,True,True,False,True,False,False,False,False,True,False,False
 Dollar General,Tier 2,True,11,2,28,18,4,3,3,True,False,True,False,13044,65.2,19.9,True,True,False,True,False,True,True,True,True,True,True,True,False,True,False,False,False,False,False,False,False
-Dollar Tree,Tier 2,False,12,3,40,33,3,2,4,True,True,True,True,10818,54.1,14.0,True,True,True,True,False,True,True,True,True,False,True,False,True,True,False,False,False,False,True,False,False
+Dollar Tree,Tier 2,False,12,3,39,32,3,2,4,True,True,True,True,10818,54.1,14.0,True,True,True,True,False,True,True,True,True,False,True,False,True,True,False,False,False,False,True,False,False
 Enterprise Rent-A-Car,Tier 2,True,11,3,22,17,3,3,2,True,True,False,True,14230,71.2,16.1,True,True,False,True,False,True,True,True,True,False,True,True,False,True,False,False,False,False,True,False,False
 Equinox,Tier 2,True,18,7,60,41,18,5,0,True,False,True,True,7767,38.8,15.4,True,True,True,True,True,True,True,True,True,True,True,True,True,True,True,False,False,True,True,True,False
 European Wax Center,Tier 2,True,11,3,34,19,3,3,3,True,False,True,True,6643,33.2,15.5,True,True,True,True,False,True,True,True,False,False,True,True,False,True,False,False,False,False,True,False,False
@@ -241,31 +241,31 @@ GameStop,Tier 2,True,15,6,50,39,7,6,1,True,True,True,True,17974,89.9,16.1,True,T
 Gap,Tier 2,False,15,6,50,41,8,6,4,True,True,True,True,10377,51.9,16.4,True,True,True,True,True,True,True,True,False,False,True,True,True,True,True,True,False,False,True,False,False
 Giant Eagle,Tier 2,False,9,2,31,31,2,2,2,True,True,True,False,5117,25.6,15.6,True,True,True,False,False,True,True,True,False,False,True,True,False,True,False,False,False,False,False,False,False
 Gold's Gym,Tier 2,True,10,3,36,30,10,5,4,True,True,True,False,8692,43.5,16.5,True,False,True,True,False,True,True,True,False,False,True,False,True,True,False,False,False,False,True,False,False
-Great Clips,Tier 2,True,15,5,40,26,7,7,1,True,False,True,False,5506,27.5,17.8,True,True,True,True,False,True,True,True,True,True,True,True,True,True,True,False,False,False,True,False,False
+Great Clips,Tier 2,True,15,5,39,25,7,7,1,True,False,True,False,5506,27.5,17.8,True,True,True,True,False,True,True,True,True,True,True,True,True,True,True,False,False,False,True,False,False
 Greyhound,Tier 2,True,13,4,41,34,6,5,3,True,False,True,False,17348,86.7,15.8,True,True,True,True,False,True,True,True,True,False,True,True,False,True,True,False,False,False,True,False,False
-Grocery Outlet,Tier 2,True,9,1,25,21,2,1,2,True,True,True,False,5735,28.7,17.6,True,True,True,True,False,True,True,True,False,False,True,False,False,True,False,False,False,False,False,False,False
+Grocery Outlet,Tier 2,True,9,1,24,20,2,1,2,True,True,True,False,5735,28.7,17.6,True,True,True,True,False,True,True,True,False,False,True,False,False,True,False,False,False,False,False,False,False
 H&M,Tier 2,False,7,0,19,19,0,0,1,True,True,True,True,7306,36.5,15.8,True,True,False,True,False,True,True,True,False,False,True,False,False,False,False,False,False,False,False,False,False
-H&R Block,Tier 2,True,15,5,45,37,7,6,1,True,False,True,False,17191,86.0,11.8,True,True,True,True,True,True,True,True,True,False,True,True,True,True,False,False,False,True,True,False,False
+H&R Block,Tier 2,True,15,5,44,36,7,6,1,True,False,True,False,17191,86.0,11.8,True,True,True,True,True,True,True,True,True,False,True,True,True,True,False,False,False,True,True,False,False
 H-E-B,Tier 2,False,10,3,32,31,3,2,2,True,True,True,True,4081,20.4,17.5,True,True,True,False,False,True,True,True,False,False,True,True,True,True,False,False,False,False,False,False,False
 Harbor Freight,Tier 2,True,10,2,30,30,2,2,1,True,True,False,True,4440,22.2,20.7,True,True,True,True,False,True,True,True,False,False,True,True,True,False,False,False,False,False,False,False,False
 Harris Teeter,Tier 2,False,17,6,52,36,10,6,3,True,False,True,True,11117,55.6,17.6,True,True,True,True,True,True,True,True,True,True,True,True,True,True,True,False,False,True,True,False,False
 Hertz,Tier 2,False,9,1,23,16,1,0,1,True,False,True,False,17055,85.3,16.5,True,True,True,False,False,True,True,True,True,False,True,True,False,False,False,False,False,False,False,False,False
 Hilton,Tier 2,True,7,1,12,12,1,1,1,True,False,True,False,18395,92.0,16.5,True,True,True,False,False,True,True,False,False,False,True,True,False,False,False,False,False,False,False,False,False
-Hobby Lobby,Tier 2,False,16,7,30,28,13,13,1,True,True,True,False,15444,77.2,21.5,True,True,True,True,False,True,True,True,True,True,False,True,False,True,True,True,True,False,True,True,False
+Hobby Lobby,Tier 2,False,16,7,29,27,13,13,1,True,True,True,False,15444,77.2,21.5,True,True,True,True,False,True,True,True,True,True,False,True,False,True,True,True,True,False,True,True,False
 Home Depot,Tier 2,True,9,1,25,25,2,2,3,True,False,True,False,10899,54.5,15.0,True,True,False,True,False,True,True,True,True,False,True,False,True,False,False,False,False,False,False,False,False
 Hot Topic,Tier 2,True,11,3,31,20,3,0,2,True,False,True,False,9638,48.2,14.0,True,True,True,True,False,True,True,True,False,False,True,False,True,False,True,False,False,False,True,False,False
 Hy-Vee,Tier 2,False,4,2,7,7,2,2,1,False,True,False,False,1797,9.0,15.4,True,False,False,False,False,True,False,False,False,False,False,False,True,False,True,False,False,False,False,False,False
 Hyatt,Tier 2,False,18,8,52,47,16,15,4,True,True,True,False,9681,48.4,18.5,True,True,True,True,True,True,True,True,True,False,True,True,True,True,True,False,True,True,True,True,False
 IHG Hotels,Tier 2,False,13,3,44,34,4,4,4,True,True,True,True,16501,82.5,16.5,True,True,True,True,True,True,True,True,True,False,True,True,True,True,False,False,False,False,False,False,False
 IKEA,Tier 2,False,6,0,10,8,0,0,0,True,True,True,False,7571,37.9,9.9,True,True,True,False,False,True,True,True,False,False,False,False,False,False,False,False,False,False,False,False,False
-J.Crew,Tier 2,False,10,3,34,33,5,5,4,True,True,True,False,7095,35.5,15.3,True,True,True,True,False,True,True,True,False,False,False,True,False,True,True,False,False,False,False,False,False
+J.Crew,Tier 2,False,10,3,33,32,5,5,4,True,True,True,False,7095,35.5,15.3,True,True,True,True,False,True,True,True,False,False,False,True,False,True,True,False,False,False,False,False,False
 JCPenney,Tier 2,True,13,3,44,36,3,2,2,True,True,True,False,6566,32.8,18.9,True,True,True,True,True,True,True,True,True,False,True,False,True,True,False,False,False,False,True,False,False
 Jackson Hewitt,Tier 2,False,9,2,25,19,2,2,0,True,False,True,False,6265,31.3,17.2,True,True,True,True,False,True,True,False,False,False,True,True,True,False,False,False,False,False,False,False,False
 JetBlue,Tier 2,False,14,4,46,40,6,3,4,True,True,True,True,8370,41.9,15.0,True,True,True,False,True,True,True,True,True,True,True,True,False,True,False,False,False,True,True,False,False
 Jiffy Lube,Tier 2,False,12,3,28,24,3,3,2,True,False,True,True,4769,23.8,19.3,True,True,True,True,True,True,True,True,False,False,True,False,True,True,False,False,False,True,False,False,False
 Kay Jewelers,Tier 2,False,15,5,34,28,7,6,1,True,True,True,True,5472,27.4,14.7,True,True,True,True,True,True,False,True,True,True,True,True,True,False,True,False,False,True,False,True,False
-KinderCare,Tier 2,False,15,4,39,30,9,7,3,True,True,True,False,17524,87.6,17.1,True,True,True,True,True,True,True,True,True,True,True,False,True,True,False,True,False,False,True,False,False
-Kohl's,Tier 2,True,13,4,42,18,5,3,3,True,False,True,True,6112,30.6,13.2,True,True,True,True,True,True,True,True,False,False,True,True,False,False,True,False,False,True,True,False,False
+KinderCare,Tier 2,False,15,4,40,31,9,7,3,True,True,True,False,17524,87.6,17.1,True,True,True,True,True,True,True,True,True,True,True,False,True,True,False,True,False,False,True,False,False
+Kohl's,Tier 2,True,13,4,41,17,5,3,3,True,False,True,True,6112,30.6,13.2,True,True,True,True,True,True,True,True,False,False,True,True,False,False,True,False,False,True,True,False,False
 Kroger,Tier 2,False,17,6,52,36,10,6,3,True,False,True,True,11525,57.6,17.4,True,True,True,True,True,True,True,True,True,True,True,True,True,True,True,False,False,True,True,False,False
 L.L.Bean,Tier 2,True,4,0,8,8,0,0,1,False,True,True,True,8936,44.7,13.7,True,False,False,True,False,True,False,False,False,False,True,False,False,False,False,False,False,False,False,False,False
 LA Fitness,Tier 2,True,12,3,39,21,3,2,2,True,True,True,False,5384,26.9,18.4,True,True,True,True,False,True,True,True,True,False,True,False,True,True,False,False,False,False,True,False,False
@@ -273,7 +273,7 @@ Lands' End,Tier 2,False,14,5,33,31,4,4,2,True,True,True,False,5568,27.8,17.9,Tru
 Levi's,Tier 2,False,8,1,20,18,3,1,1,True,False,True,False,7184,35.9,17.9,True,True,True,False,False,True,True,True,False,False,True,False,False,True,False,False,False,False,False,False,False
 Life Time,Tier 2,True,11,5,24,20,10,8,1,True,False,True,False,7034,35.2,16.2,True,True,False,True,False,True,False,True,False,False,True,True,True,False,True,False,False,False,True,True,False
 Lowe's,Tier 2,False,12,4,24,24,4,4,1,True,True,True,False,9524,47.6,11.9,True,True,True,True,False,True,True,True,False,False,True,False,True,True,True,True,False,False,False,False,False
-Lucky Strike Entertainment,Tier 2,True,16,5,46,21,8,0,1,True,True,True,True,13020,65.1,15.2,True,True,True,True,True,True,True,True,True,True,True,True,True,False,False,False,True,True,True,False,False
+Lucky Strike Entertainment,Tier 2,True,16,5,45,21,8,0,1,True,True,True,True,13020,65.1,15.2,True,True,True,True,True,True,True,True,True,True,True,True,True,False,False,False,True,True,True,False,False
 Lululemon,Tier 2,False,8,2,13,13,2,2,0,True,False,True,False,3180,15.9,18.2,True,True,True,False,False,True,True,False,False,False,True,False,True,True,False,False,False,False,False,False,False
 Macy's,Tier 2,True,11,2,23,23,3,3,1,True,True,True,True,8542,42.7,15.3,True,True,True,True,True,True,True,True,False,False,True,False,False,True,False,False,False,True,False,False,False
 Main Event,Tier 2,False,8,1,22,20,1,1,1,False,False,True,False,3681,18.4,16.3,True,True,True,True,False,True,True,False,False,False,True,False,True,False,False,False,False,False,False,False,False
@@ -289,10 +289,10 @@ Mint Mobile,Tier 2,False,9,2,26,21,3,1,0,True,False,True,True,5676,28.4,15.6,Tru
 Mister Car Wash,Tier 2,True,10,2,28,27,2,2,2,True,True,True,False,16563,82.8,15.6,True,True,True,True,False,True,True,True,False,False,True,False,True,True,False,False,False,False,False,False,False
 Motel 6,Tier 2,True,11,2,28,17,1,0,0,True,True,True,False,5142,25.7,17.9,True,True,True,True,True,True,True,True,False,False,True,False,False,False,True,False,False,False,True,False,False
 New Balance,Tier 2,False,8,0,19,15,0,0,3,True,True,True,True,9951,49.8,15.6,True,True,True,True,True,True,False,True,False,False,True,False,False,False,False,False,False,False,False,False,False
-Nike,Tier 2,True,11,3,47,45,7,6,6,True,True,True,False,8363,41.8,15.0,True,True,True,True,False,True,True,True,False,False,True,False,True,True,False,False,False,False,True,False,False
+Nike,Tier 2,True,11,3,46,44,7,6,6,True,True,True,False,8363,41.8,15.0,True,True,True,True,False,True,True,True,False,False,True,False,True,True,False,False,False,False,True,False,False
 Nordstrom,Tier 2,False,12,3,40,38,4,4,5,True,True,True,False,7219,36.1,15.6,True,True,True,True,False,True,True,True,True,False,True,True,True,False,False,True,False,False,False,False,False
 O'Reilly Auto Parts,Tier 2,False,9,1,34,33,1,1,5,True,True,True,True,12480,62.4,13.9,True,True,True,True,False,True,True,True,True,False,False,False,True,False,False,False,False,False,False,False,False
-Office Depot,Tier 2,False,12,4,33,19,7,6,2,True,True,True,True,5857,29.3,13.7,True,True,True,True,False,True,True,True,False,False,True,True,True,True,False,False,False,False,True,False,False
+Office Depot,Tier 2,False,12,4,32,19,7,6,2,True,True,True,True,5857,29.3,13.7,True,True,True,True,False,True,True,True,False,False,True,True,True,True,False,False,False,False,True,False,False
 Optimum,Tier 2,True,13,5,28,22,7,7,2,True,True,True,False,6648,33.2,16.0,True,True,True,True,False,True,True,True,False,False,True,True,True,True,True,False,False,False,False,True,False
 Orangetheory Fitness,Tier 2,False,5,1,10,10,3,3,0,True,True,True,False,6885,34.4,14.9,True,True,False,False,False,True,True,False,False,False,False,False,False,False,False,False,False,False,True,False,False
 Orkin,Tier 2,True,15,5,51,45,12,11,0,True,False,True,True,7729,38.6,16.0,True,True,True,True,False,True,True,True,True,True,True,True,True,False,True,False,False,False,True,True,False
@@ -304,15 +304,15 @@ Planet Fitness,Tier 2,False,10,2,41,37,4,4,3,True,True,True,True,5221,26.1,15.1,
 Public Storage,Tier 2,True,10,2,24,16,3,2,0,True,False,True,False,5076,25.4,16.0,True,True,True,True,False,True,True,True,False,False,True,False,True,False,False,True,False,False,False,False,False
 Publix,Tier 2,False,13,4,39,33,6,4,2,True,False,True,False,9658,48.3,18.2,True,True,True,True,False,True,True,True,False,True,True,True,True,True,False,False,False,False,True,False,False
 REI,Tier 2,True,11,3,35,34,2,2,3,True,True,True,True,6113,30.6,18.6,True,True,True,True,False,True,True,True,False,False,True,True,False,True,False,False,False,False,True,False,False
-Raley's,Tier 2,False,10,2,18,17,3,3,1,True,False,False,True,19967,99.8,19.4,True,True,True,True,True,True,False,True,True,False,False,False,True,False,False,False,False,False,True,False,False
+Raley's,Tier 2,False,10,2,17,16,3,3,1,True,False,False,True,19967,99.8,19.4,True,True,True,True,True,True,False,True,True,False,False,False,True,False,False,False,False,False,True,False,False
 Red Roof,Tier 2,False,7,2,22,22,2,2,1,True,True,True,True,6478,32.4,15.9,True,True,True,False,False,True,False,False,False,False,True,True,False,False,True,False,False,False,False,False,False
 Regal Cinemas,Tier 2,False,11,3,26,22,4,3,2,True,True,True,False,4920,24.6,17.8,True,True,True,True,False,True,True,True,False,False,True,False,True,True,False,True,False,False,False,False,False
 Ross Stores,Tier 2,False,5,0,10,8,0,0,0,False,False,True,False,5496,27.5,18.2,True,True,False,False,False,True,True,False,False,False,True,False,False,False,False,False,False,False,False,False,False
-Royal Caribbean,Tier 2,False,13,4,37,35,5,5,1,True,False,True,False,9036,45.2,13.2,True,True,True,True,False,True,True,True,True,False,True,True,False,False,True,False,False,True,True,False,False
+Royal Caribbean,Tier 2,False,13,4,38,36,5,5,1,True,False,True,False,9036,45.2,13.2,True,True,True,True,False,True,True,True,True,False,True,True,False,False,True,False,False,True,True,False,False
 Sally Beauty,Tier 2,True,8,1,12,12,2,2,1,True,False,True,True,10173,50.9,13.7,True,True,False,True,False,True,True,True,False,False,True,True,False,False,False,False,False,False,False,False,False
 Sam's Club,Tier 2,True,14,4,18,18,3,3,1,False,False,True,False,11197,56.0,15.5,True,True,True,True,True,True,True,True,False,True,True,True,False,True,False,False,False,True,True,False,False
 Schnucks,Tier 2,False,11,3,35,34,3,3,1,True,True,True,False,7698,38.5,16.8,True,True,True,True,False,True,True,True,False,False,True,True,False,True,False,False,False,False,True,False,False
-SeaWorld,Tier 2,False,18,8,55,39,16,13,0,True,True,True,True,8096,40.5,17.0,True,True,True,True,True,True,True,True,True,False,True,True,True,True,True,False,True,True,True,True,False
+SeaWorld,Tier 2,False,18,8,54,39,16,13,0,True,True,True,True,8096,40.5,17.0,True,True,True,True,True,True,True,True,True,False,True,True,True,True,True,False,True,True,True,True,False
 Sephora,Tier 2,False,8,1,14,14,2,2,3,True,True,True,False,6278,31.4,16.2,True,True,True,True,False,True,True,True,False,False,False,False,False,False,False,False,False,False,True,False,False
 Sheetz,Tier 2,False,10,2,22,17,2,2,1,False,True,False,True,2244,11.2,15.7,True,True,True,True,False,True,True,True,False,False,True,False,True,True,False,False,False,False,False,False,False
 ShopRite,Tier 2,False,12,4,28,21,4,3,2,True,True,False,False,5313,26.6,13.0,True,True,False,True,True,True,True,True,False,False,True,False,True,True,False,True,False,False,True,False,False
@@ -329,7 +329,7 @@ TJ Maxx (TJX),Tier 2,True,13,5,36,34,7,7,3,True,True,True,False,20526,102.6,19.4
 Take 5 Oil Change,Tier 2,True,13,3,49,36,8,7,3,True,False,True,False,7368,36.8,16.1,True,True,True,True,False,True,True,True,True,True,True,True,False,False,True,False,False,False,False,True,False
 Target,Tier 2,True,16,6,41,28,6,5,2,True,True,True,True,6851,34.3,14.9,True,True,True,True,True,True,True,True,True,False,True,True,True,True,True,False,False,True,True,False,False
 Terminix,Tier 2,True,13,4,22,18,5,4,0,True,False,False,True,6578,32.9,15.6,True,True,True,True,False,True,True,True,True,False,True,True,True,True,False,False,False,False,True,False,False
-The Children's Place,Tier 2,False,13,4,50,34,6,2,3,True,True,True,True,6314,31.6,17.6,True,True,True,True,False,True,True,True,True,False,True,True,False,True,True,False,False,False,True,False,False
+The Children's Place,Tier 2,False,13,4,49,34,6,2,3,True,True,True,True,6314,31.6,17.6,True,True,True,True,False,True,True,True,True,False,True,True,False,True,True,False,False,False,True,False,False
 The Container Store,Tier 2,True,6,0,10,10,0,0,0,True,False,True,False,10783,53.9,13.9,True,True,True,True,False,True,False,False,False,False,True,False,False,False,False,False,False,False,False,False,False
 The Fresh Market,Tier 2,False,6,1,11,11,1,1,1,True,False,True,False,1688,8.4,13.8,True,True,True,False,False,False,True,False,False,False,True,False,False,False,False,False,False,False,True,False,False
 The Vitamin Shoppe,Tier 2,True,13,3,35,31,4,3,1,True,False,True,True,10342,51.7,18.9,True,True,True,True,True,True,True,True,True,False,True,False,True,True,False,False,False,False,True,False,False
@@ -338,12 +338,12 @@ Torrid,Tier 2,True,14,4,38,35,6,6,1,True,False,True,False,7078,35.4,15.7,True,Tr
 Trader Joe's,Tier 2,False,1,0,1,1,0,0,0,True,False,True,False,1793,9.0,12.4,False,False,False,False,False,True,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False
 U-Haul,Tier 2,True,10,1,22,22,1,1,0,True,False,True,False,26800,134.0,17.6,True,True,True,True,True,True,True,True,False,False,True,True,False,False,False,False,False,False,False,False,False
 UPS,Tier 2,True,13,4,39,35,6,4,1,True,False,True,True,8596,43.0,19.7,True,True,True,True,False,True,True,True,True,False,True,True,True,True,False,True,False,False,False,False,False
-Ulta Beauty,Tier 2,True,16,6,51,43,8,8,3,True,False,True,True,11999,60.0,15.2,True,True,True,True,True,True,True,True,True,False,True,True,True,True,True,False,False,False,True,True,False
-Uniqlo,Tier 2,True,16,5,43,37,7,6,0,True,True,False,False,3816,19.1,15.5,True,True,True,True,True,True,True,True,True,True,True,True,True,False,False,False,True,True,True,False,False
+Ulta Beauty,Tier 2,True,16,6,50,42,8,8,3,True,False,True,True,11999,60.0,15.2,True,True,True,True,True,True,True,True,True,False,True,True,True,True,True,False,False,False,True,True,False
+Uniqlo,Tier 2,True,16,5,42,36,7,6,0,True,True,False,False,3816,19.1,15.5,True,True,True,True,True,True,True,True,True,True,True,True,True,False,False,False,True,True,True,False,False
 United Airlines,Tier 2,False,13,4,39,39,8,8,3,True,True,True,False,37692,188.5,16.5,True,True,True,True,True,True,True,True,False,False,True,True,True,True,False,False,False,False,True,False,False
 Urban Outfitters,Tier 2,True,9,1,19,9,1,1,1,True,False,False,False,5806,29.0,11.0,True,True,True,True,False,True,True,False,True,False,True,False,True,False,False,False,False,False,False,False,False
 Verizon,Tier 2,True,11,2,34,31,1,1,4,True,False,True,False,19637,98.2,15.7,True,True,True,True,True,True,True,True,False,False,True,False,False,True,False,False,False,True,False,False,False
-Victoria's Secret,Tier 2,True,16,5,58,43,5,4,4,True,True,True,False,9918,49.6,15.7,True,True,True,True,True,True,True,True,True,True,True,True,True,True,False,False,False,True,True,False,False
+Victoria's Secret,Tier 2,True,16,5,57,42,5,4,4,True,True,True,False,9918,49.6,15.7,True,True,True,True,True,True,True,True,True,True,True,True,True,True,False,False,False,True,True,False,False
 Walgreens,Tier 2,False,12,3,25,13,4,2,1,True,False,True,False,10198,51.0,16.8,True,True,True,True,True,True,True,True,False,False,True,False,True,True,False,False,False,False,True,False,False
 Walmart,Tier 2,True,9,2,16,16,1,1,1,False,True,True,False,8828,44.1,14.7,True,False,False,True,True,True,True,True,False,False,True,False,False,True,False,False,False,True,False,False,False
 Wawa,Tier 2,False,7,0,18,18,0,0,1,True,False,True,False,4843,24.2,14.9,True,True,True,True,False,True,False,True,False,False,True,False,False,False,False,False,False,False,False,False,False
@@ -363,13 +363,13 @@ Affirm,Tier 3,False,14,5,33,32,7,6,1,True,True,True,True,5567,27.8,14.3,True,Tru
 Afterpay,Tier 3,False,9,1,37,30,4,4,2,True,False,True,True,5360,26.8,17.0,True,True,True,True,False,True,True,True,False,False,True,True,False,False,False,False,False,False,False,False,False
 Airbnb,Tier 3,False,13,4,32,30,5,3,3,True,True,True,True,8404,42.0,15.5,True,True,True,True,False,True,True,True,True,False,True,True,False,True,False,False,False,True,True,False,False
 Amazon,Tier 3,True,12,4,25,18,7,2,0,True,True,True,False,5815,29.1,16.8,True,True,False,False,False,True,True,True,True,True,True,True,True,False,True,False,False,False,True,False,False
-Ancestry,Tier 3,False,13,4,28,26,5,4,1,True,False,True,False,9560,47.8,14.9,True,True,True,True,True,True,True,True,False,False,True,False,True,False,True,False,True,False,True,False,False
+Ancestry,Tier 3,False,13,4,27,25,5,4,1,True,False,True,False,9560,47.8,14.9,True,True,True,True,True,True,True,True,False,False,True,False,True,False,True,False,True,False,True,False,False
 Angi,Tier 3,False,13,4,31,24,5,4,3,True,False,True,True,8136,40.7,17.5,True,True,True,False,True,True,True,True,True,False,True,True,True,True,False,False,False,True,False,False,False
 Anthropic (Claude),Tier 3,False,8,1,23,23,1,1,2,True,False,True,False,5349,26.7,16.4,True,True,True,False,True,True,True,True,False,False,False,True,False,False,False,False,False,False,False,False,False
 Apple,Tier 3,True,5,1,8,8,0,0,2,True,False,True,True,5367,26.8,15.0,True,True,False,True,False,True,False,False,False,False,False,False,False,False,False,True,False,False,False,False,False
 BeReal,Tier 3,False,11,3,33,29,4,3,3,True,True,True,False,5986,29.9,16.5,True,True,True,True,False,True,True,True,False,False,True,True,False,True,False,True,False,False,False,False,False
 BetterHelp,Tier 3,True,8,2,21,19,2,2,1,True,False,True,False,10261,51.3,15.1,True,True,True,False,True,True,False,False,True,False,False,True,False,False,False,False,False,False,True,False,False
-Bluesky,Tier 3,True,7,2,22,9,5,1,0,True,False,False,False,5118,25.6,15.3,True,True,False,False,False,True,False,False,True,True,False,True,False,False,False,False,False,False,True,False,False
+Bluesky,Tier 3,False,10,2,22,22,2,2,2,True,True,True,False,5442,27.2,13.3,True,True,True,False,True,True,True,True,False,False,True,True,False,False,False,True,False,False,False,False,False
 Booking.com,Tier 3,True,15,4,56,52,11,10,3,True,True,True,False,15916,79.6,14.6,True,True,True,True,True,True,True,True,True,True,True,True,False,False,True,False,False,False,True,True,False
 Bumble,Tier 3,True,16,8,38,37,10,10,2,True,False,True,False,12197,61.0,15.2,True,True,True,False,True,True,True,True,False,False,True,True,True,True,True,True,False,True,True,True,False
 Calm,Tier 3,True,13,3,36,25,2,2,3,True,False,True,False,4609,23.0,16.5,True,True,True,True,False,True,True,True,True,True,True,False,True,False,False,True,False,False,True,False,False
@@ -382,7 +382,7 @@ Cerebral,Tier 3,True,13,5,30,30,8,8,2,True,True,True,False,4456,22.3,15.5,True,T
 Character.AI,Tier 3,False,9,1,26,17,0,0,3,True,False,True,False,2863,14.3,15.3,True,True,True,True,False,True,True,True,False,False,True,False,False,False,False,True,False,False,False,False,False
 Chime,Tier 3,False,14,4,48,44,8,6,3,True,True,True,True,11510,57.5,15.9,True,True,True,True,True,True,True,True,True,False,True,True,True,True,True,False,False,False,False,False,False
 Citizen,Tier 3,True,10,3,21,21,3,3,1,True,False,True,False,9662,48.3,15.3,True,True,True,False,False,True,True,True,False,False,True,False,True,True,False,False,False,False,True,False,False
-Clue,Tier 3,False,7,3,17,15,5,4,1,True,False,True,False,9461,47.3,11.6,True,False,True,False,False,True,False,True,False,False,False,False,True,False,False,True,False,False,True,False,False
+Clue,Tier 3,False,7,3,18,15,5,4,1,True,False,True,False,9461,47.3,11.6,True,False,True,False,False,True,False,True,False,False,False,False,True,False,False,True,False,False,True,False,False
 Coinbase,Tier 3,False,13,3,37,36,6,6,4,True,True,True,True,9004,45.0,18.3,True,True,True,True,True,True,True,True,True,False,True,True,False,True,False,True,False,False,False,False,False
 Crunchyroll,Tier 3,True,11,3,27,13,6,1,0,True,False,True,True,7759,38.8,16.8,True,True,True,True,True,True,True,False,False,False,True,True,False,True,True,False,False,False,False,False,False
 Dave,Tier 3,False,10,2,20,20,2,2,0,True,False,True,False,3506,17.5,17.5,True,True,True,True,False,True,True,False,True,False,True,True,True,False,False,False,False,False,False,False,False
@@ -399,7 +399,7 @@ Eventbrite,Tier 3,True,10,2,28,24,2,2,1,True,True,True,False,11810,59.0,15.4,Tru
 Expedia,Tier 3,False,14,6,46,43,9,8,4,True,False,True,True,9662,48.3,19.9,True,True,True,True,False,True,True,True,False,False,True,True,True,True,True,False,False,False,True,True,False
 FanDuel,Tier 3,False,9,4,22,20,4,3,1,True,True,True,False,11511,57.6,15.5,True,True,True,False,False,True,True,False,False,False,False,True,True,True,False,True,False,False,False,False,False
 Fetch Rewards,Tier 3,True,14,5,38,33,9,9,2,True,False,True,False,9209,46.0,15.6,True,True,True,True,False,True,True,True,True,False,True,False,True,True,True,False,False,False,True,True,False
-Flo,Tier 3,True,12,3,33,33,9,9,1,True,True,True,True,8198,41.0,12.4,True,True,True,True,True,True,True,True,False,False,True,False,True,False,False,False,False,False,True,True,False
+Flo,Tier 3,True,12,3,34,34,9,9,1,True,True,True,True,8198,41.0,12.4,True,True,True,True,True,True,True,True,False,False,True,False,True,False,False,False,False,False,True,True,False
 Fubo,Tier 3,False,9,1,37,36,1,1,4,True,True,True,True,6996,35.0,16.2,True,True,True,True,False,True,True,True,False,False,True,False,True,False,False,False,False,False,False,False,False
 GasBuddy,Tier 3,False,9,1,18,18,1,1,1,True,True,True,True,5814,29.1,14.5,True,True,True,True,False,True,True,True,False,False,True,False,False,True,False,False,False,False,False,False,False
 Glassdoor,Tier 3,False,4,1,8,7,1,1,1,True,False,True,False,7271,36.4,14.2,False,False,True,False,False,True,False,False,True,False,False,False,False,False,True,False,False,False,False,False,False
@@ -418,8 +418,8 @@ Ibotta,Tier 3,False,12,4,39,33,5,3,3,True,False,True,True,5721,28.6,14.5,True,Tr
 Indeed,Tier 3,False,11,2,27,22,2,1,2,True,False,True,False,18077,90.4,14.1,True,True,True,True,False,True,True,True,True,True,False,False,True,True,False,False,False,False,False,False,False
 Instacart,Tier 3,False,13,5,47,44,9,8,4,True,True,True,False,7702,38.5,15.3,True,True,True,True,False,True,True,True,False,False,True,True,True,True,True,False,False,False,True,False,False
 Kayak,Tier 3,True,12,5,39,38,8,7,2,True,True,True,False,11953,59.8,16.3,True,True,True,False,False,True,True,True,False,False,True,True,True,True,True,False,False,False,True,False,False
-King (Candy Crush),Tier 3,True,9,1,30,30,0,0,3,True,True,True,True,11558,57.8,16.4,True,True,True,True,False,True,True,True,False,False,True,False,False,False,False,True,False,False,False,False,False
-Klarna,Tier 3,True,12,3,31,13,5,4,0,True,False,False,True,5123,25.6,16.4,True,True,True,True,True,True,True,True,False,False,True,True,False,False,False,False,False,True,True,False,False
+King (Candy Crush),Tier 3,True,9,1,29,29,0,0,3,True,True,True,True,11558,57.8,16.4,True,True,True,True,False,True,True,True,False,False,True,False,False,False,False,True,False,False,False,False,False
+Klarna,Tier 3,True,12,3,30,12,5,4,0,True,False,False,True,5123,25.6,16.4,True,True,True,True,True,True,True,True,False,False,True,True,False,False,False,False,False,True,True,False,False
 Life360,Tier 3,False,14,6,53,45,12,10,5,True,False,True,False,12413,62.1,16.3,True,True,True,True,False,True,True,True,False,False,True,True,True,True,True,False,False,True,True,False,False
 Lime,Tier 3,True,9,1,22,22,3,3,1,True,False,True,False,4491,22.5,17.4,True,True,True,True,False,False,True,True,True,False,True,True,False,False,False,False,False,False,False,False,False
 LinkedIn,Tier 3,True,8,1,23,16,1,1,1,True,False,True,False,7102,35.5,13.6,True,False,True,True,False,True,True,False,True,False,True,False,True,False,False,False,False,False,False,False,False
@@ -431,7 +431,7 @@ Meta (Facebook/Instagram),Tier 3,False,8,4,17,17,6,6,2,True,False,True,False,522
 Microsoft,Tier 3,False,13,4,47,45,6,5,4,True,True,True,True,32694,163.5,13.1,True,True,True,True,False,True,True,True,True,False,True,False,True,True,False,True,False,False,True,False,False
 MoneyLion,Tier 3,True,13,3,35,31,3,3,3,True,True,True,True,20458,102.3,15.5,True,True,True,True,True,True,True,True,True,False,True,True,False,True,False,False,False,True,False,False,False
 MyFitnessPal,Tier 3,False,10,3,39,37,7,6,3,True,False,True,True,9739,48.7,15.8,True,False,True,True,False,True,True,True,False,False,True,False,True,False,False,True,False,False,True,False,False
-Netflix,Tier 3,True,10,2,37,36,2,2,2,True,True,True,True,10500,52.5,18.1,True,True,True,True,False,True,True,True,False,False,True,False,True,False,False,True,False,False,False,False,False
+Netflix,Tier 3,True,10,2,36,35,2,2,2,True,True,True,True,10500,52.5,18.1,True,True,True,True,False,True,True,True,False,False,True,False,True,False,False,True,False,False,False,False,False
 Nextdoor,Tier 3,False,6,0,20,20,0,0,4,True,True,True,False,5189,25.9,13.2,True,True,False,False,False,True,True,True,False,False,True,False,False,False,False,False,False,False,False,False,False
 Niantic,Tier 3,False,7,2,23,22,3,2,2,True,False,True,False,6340,31.7,14.4,True,False,True,False,False,True,True,False,False,False,True,False,False,True,False,False,False,False,True,False,False
 Nintendo of America,Tier 3,False,8,2,24,22,3,2,1,True,False,True,False,2257,11.3,18.0,True,True,True,False,False,True,True,False,False,False,True,False,False,True,False,False,False,False,True,False,False
@@ -457,13 +457,13 @@ Riot Games,Tier 3,False,10,2,33,23,3,3,2,False,True,True,False,9637,48.2,15.7,Tr
 Robinhood,Tier 3,False,11,2,42,39,3,3,4,True,True,True,False,5553,27.8,18.2,True,True,True,True,True,True,True,True,False,False,True,True,True,False,False,False,False,False,False,False,False
 Roblox,Tier 3,True,14,4,42,37,4,4,5,True,False,False,False,16000,80.0,13.3,True,True,True,True,True,True,True,True,True,False,True,True,True,True,False,True,False,False,False,False,False
 Rocket Money,Tier 3,False,13,4,53,41,10,9,3,True,True,True,True,5619,28.1,17.3,True,True,True,True,False,True,True,True,True,False,True,True,True,True,True,False,False,False,False,False,False
-Roku,Tier 3,True,15,5,51,49,9,8,3,True,True,True,False,20855,104.3,18.1,True,True,True,True,False,True,True,True,True,True,True,True,True,True,True,False,False,False,True,False,False
+Roku,Tier 3,True,15,5,50,48,9,8,3,True,True,True,False,20855,104.3,18.1,True,True,True,True,False,True,True,True,True,True,True,True,True,True,True,False,False,False,True,False,False
 Rover,Tier 3,False,15,6,37,31,8,7,4,True,True,True,True,7639,38.2,15.0,True,True,True,True,True,True,True,True,False,False,True,True,True,True,True,True,False,False,True,False,False
 Shein,Tier 3,False,12,4,42,37,8,7,3,True,True,True,True,8004,40.0,16.3,True,True,False,True,True,True,True,True,False,False,True,True,True,False,False,False,False,True,True,False,False
-Shipt,Tier 3,False,14,5,49,37,10,9,2,True,False,True,False,4870,24.4,15.6,True,True,True,True,False,True,True,True,True,False,True,True,True,True,False,True,False,False,True,False,False
+Shipt,Tier 3,False,14,5,48,36,10,9,2,True,False,True,False,4870,24.4,15.6,True,True,True,True,False,True,True,True,True,False,True,True,True,True,False,True,False,False,True,False,False
 Signal,Tier 3,False,0,0,0,0,0,0,0,True,False,False,False,2031,10.2,12.8,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False
 SiriusXM,Tier 3,True,15,6,51,45,9,9,5,True,True,True,False,18628,93.1,17.0,True,True,True,True,True,True,True,True,False,False,True,False,True,True,True,False,False,True,True,True,False
-Sling TV,Tier 3,False,12,2,37,24,4,4,3,True,True,True,True,5360,26.8,18.9,True,True,True,True,False,True,True,True,True,True,True,False,True,True,False,False,False,False,False,False,False
+Sling TV,Tier 3,False,12,2,36,23,4,4,3,True,True,True,True,5360,26.8,18.9,True,True,True,True,False,True,True,True,True,True,True,False,True,True,False,False,False,False,False,False,False
 Snapchat,Tier 3,True,10,2,27,26,3,3,1,True,False,True,False,8103,40.5,12.3,True,True,True,True,False,True,True,True,False,False,True,False,False,True,False,True,False,False,False,False,False
 SoFi,Tier 3,True,15,5,49,47,8,7,4,False,True,True,True,8708,43.5,15.3,True,True,True,True,True,True,True,True,True,False,True,True,True,True,True,False,False,False,True,False,False
 Sony PlayStation,Tier 3,False,7,1,14,14,1,1,1,True,True,True,False,5801,29.0,15.2,True,True,True,True,False,False,True,True,False,False,False,False,True,False,False,False,False,False,False,False,False

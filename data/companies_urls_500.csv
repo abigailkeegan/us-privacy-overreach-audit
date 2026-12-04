@@ -372,7 +372,7 @@ Discord,Messaging,Tier 3,discord.com,curated,none,https://discord.com/,Q22907849
 Pinterest,Social Media,Tier 3,,curated,none,http://www.pinterest.com,Q41691947,wikidata_low_notability,robots_disallowed,https://policy.pinterest.com/en/privacy-policy,https://policy.pinterest.com/en/privacy-policy#section-state-privacy-law-disclosure-notice-at-collection,search,strong,False,True,80,True
 X (Twitter),Social Media,Tier 3,x.com,curated,none,https://x.com,Q918,wikidata,robots_disallowed,https://x.com/en/privacy,,manual,strong,False,True,,True
 LinkedIn,Social Media,Tier 3,,curated,none,https://www.linkedin.com,Q213660,wikidata,robots_disallowed,https://www.linkedin.com/legal/privacy-policy,https://www.linkedin.com/legal/california-privacy-disclosure,wayback,strong,False,True,,
-Bluesky,Social Media,Tier 3,,curated,none,https://www.bluesky.com/,,guessed,200,https://www.bluesky.com/pages/privacy-policy,https://www.bluesky.com/pages/privacy-policy-ccpa,website,strong,True,,,
+Bluesky,Social Media,Tier 3,,curated,none,https://www.bluesky.com/,,guessed,200,https://bsky.social/about/support/privacy-policy,,manual,none,False,,,True
 Nextdoor,Social Media,Tier 3,,curated,none,https://nextdoor.com/,Q7021239,wikidata,robots_disallowed,https://nextdoor.com/privacy_policy,,wayback,strong,False,True,,
 Tumblr,Social Media,Tier 3,,curated,none,https://www.tumblr.com/,,guessed,200,https://www.tumblr.com/privacy/en,,manual,strong,False,,,True
 BeReal,Social Media,Tier 3,,curated,none,https://bereal.com/,,guessed,200,https://bereal.com/privacy,,website,strong,True,,,

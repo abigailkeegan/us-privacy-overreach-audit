@@ -25,7 +25,7 @@ gender or sex,Protected classifications,\bgender\b|\bsex\b(?! life| offender)
 marital status,Protected classifications,\bmarital status
 veteran or military status,Protected classifications,\bveteran|\bmilitary (status|service)
 disability,Protected classifications,\bdisabilit(y|ies)
-national origin,Protected classifications,\bnational origin|\bancestry\b
+national origin,Protected classifications,\bnational origin|(?-i:(?<![@.])\bancestry\b(?!\.\w))
 demographic information,Protected classifications,\bdemographics?\b|\bdemographic (information|data)
 household composition,Protected classifications,\bhousehold (size|composition|members)|\bnumber of children|\bpresence of children
 purchase history,Commercial information,\bpurchase (history|records?|information|details)|\bpurchasing (history|habits|behaviou?r|tendencies)|\bproducts? (you )?(purchased|bought)
@@ -75,7 +75,7 @@ call recordings,Sensory data,\b(phone |telephone )?call recordings?|\brecord(ing
 photos,Sensory data,\bphotos?\b|\bphotographs?\b|\bpictures?\b|\bprofile (picture|photo|image)s?
 video recordings,Sensory data,\bvideo (recordings?|footage|data|images?)|\bvideos? (you|of you)\b
 camera footage,Sensory data,\b(security |surveillance |cctv |camera )footage|\bcctv\b|\bcameras?\b
-thermal or olfactory data,Sensory data,\bthermal\b|\bolfactory
+thermal or olfactory data,Sensory data,\bthermal (imag\w*|cameras?|scans?)|\bbody temperature|\bscent (data|preferences)
 job title,Professional / employment,\bjob title|\boccupation\b|\bprofession\b
 employer,Professional / employment,\bemployer\b|\bplace of (work|employment)
 work history,Professional / employment,\b(employment|work) history
