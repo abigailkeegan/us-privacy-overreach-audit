@@ -35,7 +35,7 @@ products considered,Commercial information,\bproducts? (or services )?(you )?(co
 loyalty and rewards activity,Commercial information,\b(loyalty|rewards?) (program )?(activity|points|history|information|data)
 returns and exchanges,Commercial information,\breturns? (and exchanges? )?(history|information)
 product registration and warranty,Commercial information,\bproduct registration|\bwarranty (registration|information|claims?)
-coupons and offers used,Commercial information,\bcoupons?\b|\bpromo(tion(al)?)? codes?
+coupons and offers used,Commercial information,"\bcoupons? (you )?(use[ds]?|redeem(ed)?|clipped|applied|downloaded|saved|associated with your account)\b|\b(use|usage|redemption) of (a )?(coupons?|promo(tion(al)?)? codes?|offers)\b|\bused a (particular )?(coupon|deal|promo(tion(al)?)? code|offer)\b|\bcoupon (usage|use|redemptions?|history|activity)\b|\bcoupons and savings( information)?\b|\bclip(ped|ping)? (digital )?coupons\b|\b(offers|promotions|discounts|rewards|deals) (you )?(redeem(ed)?|use[ds]?|claimed|clipped)\b|\bredeem(ed|ing)? (coupons?|offers|rewards|promo)|\bpromo(tion(al)?)? codes? (you )?(use[ds]?|entered|applied)\b|\bcoupons?, offers,? or merchants you\b"
 subscription details,Commercial information,\bsubscription (information|details|status|history)
 biometric information,Biometric information,\bbiometric (information|data|identifiers?)\b
 facial geometry,Biometric information,\bfac(e|ial) (geometry|scans?|templates?|images?|features)

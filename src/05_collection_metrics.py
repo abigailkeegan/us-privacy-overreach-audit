@@ -52,7 +52,8 @@ HITS_CSV = ROOT / "data" / "collection_items.csv"
 SPOTCHECK_CSV = ROOT / "data" / "spotcheck_collection.csv"
 
 
-KINDS = {"all": "collection", "sensitive": "sensitive", "left_out": "left_out", "lead_in": "lead_in"}
+KINDS = {"all": "collection", "sensitive": "sensitive", "left_out": "left_out", "lead_in": "lead_in",
+         "recall_fixes": "recall_fixes"}     # scoring only: drawn once from the hits the low-outlier fixes added
 
 
 def spotcheck_path(round_: int, kind: str = "all") -> Path:
@@ -68,6 +69,8 @@ def sample_pool(hits: pd.DataFrame, kind: str = "all") -> pd.DataFrame:
     counted = hits["counted"].astype(str) == "True" if "counted" in hits else pd.Series(True, index=hits.index)
     if kind == "left_out":
         return hits[~counted]
+    if kind == "recall_fixes":
+        raise SystemExit("The recall_fixes sample was drawn once from a before/after comparison; it can be scored, not redrawn.")
     if kind == "lead_in":
         return hits[counted & (hits["context"] == "lead_in")]
     pool = hits[counted]
@@ -397,6 +400,25 @@ def head_phrase(line: str) -> str:
     return first[:m.start()] if m else first
 
 
+# Glossary entries ("**Profiling** means analysis of an individual's personality ...") and sentences about what
+# cookies or trackers can do in general ("Tracking technologies allow a website to ... storing language preferences")
+# describe terms and technology, not what this company collects.
+GLOSSARY = re.compile(r"^[\s\-*•]*(\*\*|“|\")?[A-Z][\w’'/ -]{1,40}(\*\*|”|\")?,?\s+(means|refers to|is defined as|shall mean)\b")
+GENERIC_TECH = re.compile(r"\b(cookies|tracking technologies|pixels?|web beacons|similar technologies)\b[^.]{0,40}"
+                          r"\b(are small|allow (a|the) (website|site|browser)|enable (a|the) (website|site)|can serve|can be used to"
+                          r"|are used by (many|most) websites|help (a )?websites?)\b", re.I)
+OUR = re.compile(r"\b(we|our|us)\b", re.I)
+
+
+def drop_generic(line: str) -> str:
+    """The line without glossary entries and without sentences that describe tracking technology in general."""
+    if GLOSSARY.match(line):
+        return ""
+    if not GENERIC_TECH.search(line):
+        return line
+    return " ".join(s for s in rules.lines(line) if not (GENERIC_TECH.search(s) and not OUR.search(s)))
+
+
 def measure(text: str, items, nlp) -> tuple[dict, list[dict]]:
     """Company-level measures and item-level hits for one company's text.
 
@@ -413,6 +435,9 @@ def measure(text: str, items, nlp) -> tuple[dict, list[dict]]:
     for context, whole in collection_lines(text, nlp):
         parts = rules.lines(whole) if len(whole) > 800 else [whole]   # a whole section run together
         for line in parts:
+            line = drop_generic(line)
+            if not line:
+                continue
             head = head_phrase(line)
             category_led = any(rules._CAT_RE[c].search(head) for c in CATEGORIES)
             cells = rules.table_cells(line) if line.startswith("|") else [line]

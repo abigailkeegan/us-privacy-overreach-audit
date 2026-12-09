@@ -411,6 +411,16 @@ items than tier 1a (borderline significant), while counting direct statements on
 Remaining low outliers are mostly real (Polestar's and Dyson's policies point to separate product notices) or a known
 limit (Audi's California notice is a PDF table).
 
+A spot-check of 40 of the hits these fixes added (2026-12-09, `--kind recall_fixes`, drawn once from the before/after
+comparison) scored **37/40 = 92% (95% CI 80–97%)**. Its three errors and the fixes: a glossary entry ("**Profiling** means
+analysis of an individual's personality…") counted as collection, so lines of the form "X means …" no longer count; a
+sentence about what tracking technologies can do in general ("allow a website to … can serve several purposes, such as
+storing language preferences") counted for Bluesky, so such sentences count only when they say what *the company's*
+technology does; and "coupons" matched coupons a company offers (Petco's financial-incentive notice), so the item now
+needs wording about using, redeeming, clipping or saving them ("whether you used a particular coupon", "coupons
+associated with your account"). A first, narrower coupon pattern dropped about 60 hits, a third of them real records of
+coupon use; it was widened before rerunning. All hits marked correct in the eight samples are still counted.
+
 ### What a policy says vs. what a company collects
 
 A policy can show only what a company **says** it collects or may collect, never what it actually collects

@@ -17,6 +17,8 @@ show it, mark N with the note "collected elsewhere".
 | Collected indirectly: from partners, data brokers, or inferred from purchases | Y |
 | Under a lead-in that says it's collected ("We collect the following…", a "Collected? Yes" table row) | Y |
 | A legal category the company says it collects, with its own examples | Y |
+| The company says what *its* cookies or trackers do ("we use cookies to remember your language") | Y |
+| Only what cookies or trackers *can* do in general ("tracking technologies allow a website to… and can serve purposes such as storing language preferences"), even right after "we use cookies" | N |
 | Table says it is **not** collected ("Collected? No") | N |
 | Refusals: "we do not collect", "does not intend to collect", "please do not send us…" | N |
 | Only a legal definition: the law's list pasted in ("…means…", "the law defines…", "may include … etc.") | N |

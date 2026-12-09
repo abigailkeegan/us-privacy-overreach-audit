@@ -529,3 +529,23 @@ def test_for_example_sentences_are_not_follow_ons():
     text = ("We collect information about your visits to our site. For example, if you visit another website and provide your "
             "ZIP code, you may see advertising for our products.")
     assert "ZIP or postal code" not in {h["item"] for h in measure(text)[1]}
+
+
+# --- recall-fixes spot-check errors ------------------------------------------------------------
+
+def test_glossary_entries_and_generic_cookie_descriptions_are_not_collection():
+    text = ("## Information We Collect\n"
+            "- **Profiling** means analysis of an individual's personality, behavior, interests and habits to make predictions.\n"
+            "We use cookies to collect certain information automatically. Tracking Technologies allow a website to recognize "
+            "your device and can serve several purposes, such as storing language preferences.\n")
+    found = {h["item"] for h in measure(text)[1]}
+    assert "cookies" in found
+    assert not found & {"language and time zone", "predictions and propensities"}
+    assert "language and time zone" in {h["item"] for h in measure("## Information We Collect\n- We use cookies to store your language preferences.")[1]}
+
+
+def test_coupons_offered_are_not_coupons_used():
+    found = {h["item"] for h in measure("## Information We Collect\n- We currently offer price discounts, coupons, and other perks to members.")[1]}
+    assert "coupons and offers used" not in found
+    found = {h["item"] for h in measure("## Information We Collect\n- Purchase history, including the coupons you redeem.")[1]}
+    assert "coupons and offers used" in found
