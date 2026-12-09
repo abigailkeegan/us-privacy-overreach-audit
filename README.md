@@ -52,6 +52,16 @@ Banks, insurers, health plans, and credit bureaus are excluded: federal law exem
 
 Tier 3 is the comparison group: data use is expected there. The question is how close a coffee maker or a burger chain, products that don't even connect to the internet, come to it.
 
+### The two documents
+
+**Privacy policy.** A privacy policy is a company's public statement about the personal information it handles: what it collects, where it gets it, what it uses it for, who it shares or sells it to, how long it keeps it, and what choices you have. No general federal law in the U.S. requires one, but California's Online Privacy Protection Act (CalOPPA, in force since 2004) requires any commercial website or online service that collects personally identifiable information from California residents to post one. Every company in this sample posts one (three of them couldn't be retrieved). The Federal Trade Commission treats a privacy policy that misstates a company's practices as deceptive under Section 5 of the FTC Act. A policy usually covers the whole company, often a whole parent company, not a single product.
+
+**State notice.** Since 2020, the California Consumer Privacy Act, expanded by the California Privacy Rights Act from 2023, has required larger businesses to make more specific disclosures. A business is covered if its annual gross revenue is above $26.6 million (the 2025 figure; it was $25 million and is adjusted for inflation every two years), if it buys, sells or shares the personal information of 100,000 or more consumers or households, or if it earns at least half its annual revenue from selling or sharing personal information. Under the law and its regulations, it must give a "notice at collection" at or before the point it collects data, listing the categories of personal information collected, what each is used for, whether it is sold or shared, and how long it is kept. Its privacy policy must also list, for the past 12 months, the categories it collected, their sources, and the categories it sold, shared or disclosed. The law defines the categories (identifiers, commercial information, geolocation, inferences, sensitive personal information and so on), the regulations tell businesses to describe them using those terms, and many notices copy the definitions word for word. By late 2026 about 23 other states had passed comprehensive privacy laws (about 19 of them in force; trackers count slightly differently), so many companies now publish one combined "U.S. State Privacy Notice" or "Your State Privacy Rights" page.
+
+**How they appear in this project.** Companies publish state notices in different ways: as a separate page (97 of the 506 companies measured here), as a section inside the privacy policy (120), or not as a distinct document at all (289), in which case the policy holds whatever disclosures the company makes. The project collects both documents where they exist, combines them per company, and counts a notice that repeats the policy only once. State notices are shorter than policies (a median of 2,600 words against 6,400) and more often set out as a table with one row per category. Both documents are what a company says about itself, and this project measures what they say, not what the company's products actually do (see [Limitations](#4-limitations--ethics)).
+
+*Sources for this section:* California Business and Professions Code §22575 ([CalOPPA](https://law.justia.com/codes/california/code-bpc/division-8/chapter-22/section-22575/)); the California Privacy Protection Agency's [adjusted CCPA thresholds](https://www.cppa.ca.gov/regulations/cpi_adjustment.html) and [CCPA regulations](https://cppa.ca.gov/regulations/pdf/ccpa_statute_eff_20260101.pdf) (11 CCR §7011, privacy policy; §7012, notice at collection); the FTC's [privacy and security enforcement](https://www.ftc.gov/news-events/topics/protecting-consumer-privacy-security/privacy-security-enforcement) page; state counts from [Privacy Law Map](https://privacylawmap.com/blog/how-many-states-have-data-privacy-laws) and [Clym](https://www.clym.io/blog/us-privacy-law-comparison-map) (late 2026).
+
 ### Pipeline
 
 | Stage | Script | Status |
@@ -66,7 +76,7 @@ Tier 3 is the comparison group: data use is expected there. The question is how 
 | 4b. Validate extraction against hand labels | [`src/evaluate_extraction.py`](src/evaluate_extraction.py) | 🧪 Labeling |
 | 6. Analysis & figures (tier models, outliers, category heatmap) | [`src/06_analysis.py`](src/06_analysis.py) | ✅ Implemented |
 
-For each company the pipeline collects **two documents**: the general privacy policy and the California / U.S. state "Notice at Collection". State notices are often structured tables that state plainly what is *sold* versus *shared*, which makes extraction more precise.
+For each company the pipeline collects **two documents**, the privacy policy and the state notice, described in [The two documents](#the-two-documents) above.
 
 ### How overreach is measured
 
