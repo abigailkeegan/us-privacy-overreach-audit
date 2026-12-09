@@ -549,3 +549,18 @@ def test_coupons_offered_are_not_coupons_used():
     assert "coupons and offers used" not in found
     found = {h["item"] for h in measure("## Information We Collect\n- Purchase history, including the coupons you redeem.")[1]}
     assert "coupons and offers used" in found
+
+
+# --- recall -----------------------------------------------------------------------------------
+
+def test_uncounted_mentions_list_items_named_but_not_counted():
+    text = "## Information We Collect\n- Your email address.\n## Marketing\nWe may send offers to your phone number."
+    row, hits = cm.measure(text, ITEMS, NLP)
+    missed = {m["item"] for m in cm.uncounted_mentions(text, ITEMS, hits)}
+    assert "phone number" in missed and "email address" not in missed
+
+
+def test_recall_estimate():
+    est = cm.recall_estimate(counted=1000, pool=500, miss_rate=0.2, low=0.1, high=0.3, precision=0.9)
+    assert round(est["recall"], 3) == round(900 / (900 + 100), 3)
+    assert est["low"] < est["recall"] < est["high"]

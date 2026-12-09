@@ -4,7 +4,7 @@ This document covers the details behind the README: how companies are sampled, h
 
 ## 1. Sampling
 
-The sample is built to answer one question: **what do Americans agree to just to use an ordinary product?** Because overreach is measured from companies' own disclosures under California's privacy law (§4–5), every company must be one whose disclosures are comparable under that law.
+The sample is built to answer one question: **what do Americans agree to just to use an ordinary product?** Because the measures come from companies' own disclosures under California's privacy law (§4), every company must be one whose disclosures are comparable under that law.
 
 ### Inclusion criteria
 
@@ -47,7 +47,7 @@ The split of Tier 1 sharpens the core comparison. A smart thermostat legitimatel
 
 ### Unit of analysis: the policy, not the brand
 
-Some brands share one privacy policy (e.g. Venmo and PayPal, Hulu and Disney+, Oral-B and Procter & Gamble). Counting both would count one policy twice. After URL discovery, brands that resolve to the same policy are grouped, and statistics are computed **per distinct policy**, with the brands each policy covers listed alongside. `policy_scope` (§4) records whether a policy covers one product, a brand, or a whole parent company.
+Some brands share one privacy policy (e.g. Venmo and PayPal, Hulu and Disney+, Oral-B and Procter & Gamble). Counting both would count one policy twice. After URL discovery, brands that resolve to the same policy are grouped, and statistics are computed **per distinct policy**, with the brands each policy covers listed alongside.
 
 In practice (stage 5): when two companies' policy URLs resolve, after redirects, to the same policy, the
 policy's owner is kept and the brand is dropped, so each policy is measured once. The brand-to-parent pairs
@@ -189,111 +189,7 @@ PDFs are downloaded and converted to text (`pypdf`). Scanned, image-only PDFs yi
 
 **Known gaps.** A few sites refuse headless browsers outright (Subway: an HTTP/2 protocol error) and serve only an empty JavaScript shell to plain requests. These, and image-only PDFs, are listed as `failed` in the manifest for manual handling.
 
-## 4. Feature Extraction (in progress)
-
-### What gets extracted
-
-The guiding rule: **extract what the company wrote; don't judge what it needs.** Every field below is something the policy states, and every value carries an `evidence_quote` pointing to the sentence it came from.
-
-**Data categories.** Use the categories defined in the California Consumer Privacy Act (Cal. Civ. Code § 1798.140), because California notices are legally required to disclose against them:
-
-| Personal information categories | Sensitive personal information (CPRA) |
-| :--- | :--- |
-| Identifiers | Government IDs (SSN, driver's license, passport) |
-| Customer records | Account log-in and password |
-| Protected classifications | Precise geolocation (within 1,850 ft) |
-| Commercial information (purchases) | Racial or ethnic origin, religion, union membership, citizenship |
-| Biometric information | Contents of messages and email |
-| Internet / network activity | Genetic data |
-| Geolocation | Biometrics used to identify you |
-| Sensory data (audio, video, thermal) | Health information |
-| Professional / employment information | Sex life or sexual orientation |
-| Education information | Neural data |
-| Inferences / profiles | |
-
-**For each category, five booleans:**
-
-| Field | Meaning |
-| :--- | :--- |
-| `collected` | The policy says this category is collected. |
-| `disclosed_business_purpose` | Disclosed to service providers or contractors. |
-| `shared` | "Shared" in the CCPA sense: for cross-context behavioral advertising. |
-| `sold` | "Sold" in the CCPA sense: for money or other valuable consideration. |
-| `sold_or_shared` | Either of the two. Many California tables use one combined "Sold or Shared" column, which proves one of the two but not which: there `sold` and `shared` are each recorded as `unclear` and `sold_or_shared` as Y, unless another column or an explicit sentence settles it. Headlines about "sold or shared" use this field. |
-| `purposes` | The list of purposes the policy gives for this category, as written, then classified (below). |
-
-These replace the earlier 0–3 scale. The states are kept separate instead of being added together, so "sold your email" never cancels out "collected your biometrics".
-
-**Practice flags** (not CCPA categories, but central to the story):
-
-| Flag | Example language |
-| :--- | :--- |
-| `session_replay` | "record your keystrokes, mouse movements, and form entries" |
-| `data_broker_enrichment` | "we obtain information about you from data brokers" |
-| `ai_training` | "use your information to train artificial intelligence models" |
-| `device_sensors` | cameras, microphones, Bluetooth or Wi-Fi scanning on the product itself |
-| `rights_all_us` | deletion / opt-out offered to all U.S. residents, not only some states |
-| `honors_gpc` | honors Global Privacy Control signals |
-| `arbitration` | mandatory arbitration or class-action waiver |
-
-**Policy context:**
-
-| Field | Values |
-| :--- | :--- |
-| `policy_scope` | `product` (written for this product), `brand` (covers the brand's products and services), or `parent` (one policy for a whole parent company, e.g. Keurig Dr Pepper's covers soda marketing too) |
-| `purpose_linkage` | `per_category` (purposes listed per data category) or `blanket` (one list of purposes for all data) |
-
-### Purpose classification
-
-Every purpose phrase the policy gives is mapped to buckets. This mapping is the one place a judgment is made, so it is published as a fixed table, [`data/purpose_map.csv`](data/purpose_map.csv), and applied the same way to every company by [`src/purpose_map.py`](src/purpose_map.py):
-
-| Bucket | Meaning | Example phrases |
-| :--- | :--- | :--- |
-| **Deliver** | Needed to provide what the customer asked for | provide the product or service; process orders, payments, shipping; account management; customer support; warranty and recalls; security and fraud prevention; legal compliance |
-| **Improve** | Benefits the company's product, not the customer's transaction | analytics; research and development; product improvement; personalization; machine learning |
-| **Monetize** | Turns the customer's data into revenue | advertising and marketing; targeted / cross-context behavioral advertising; sale; sharing with partners, affiliates' marketing, or data brokers; "commercial purposes" |
-
-*Improve* is a deliberate middle bucket. Analytics and product research are arguable either way, so headline numbers are reported using **Deliver vs. Monetize only**, and a robustness check shows how results change if *Improve* is counted as overreach.
-
-**How the map works.** Each row of `purpose_map.csv` is a case-insensitive regular expression with its bucket, an example phrase, its legal basis (the CCPA definition it follows, where one exists), and a note on edge cases:
-
-| Column | Meaning |
-| :--- | :--- |
-| `pattern` | Regular expression matched against the purpose phrase |
-| `bucket` | `deliver`, `improve`, `monetize`, or `review` |
-| `example` | A phrase the pattern is meant to catch |
-| `basis` | CCPA section the classification follows, or "Project definition" |
-| `note` | Edge cases and where the line is drawn |
-
-* **A phrase can land in several buckets.** "To provide our services and send you marketing" is both Deliver and Monetize, so a data category used for it counts as monetized.
-* **`review`** marks phrases too vague to classify without reading the surrounding text: "to operate our business", "with your consent", "share with our affiliates", mergers and acquisitions. These are counted separately and checked by hand.
-* **`unmapped`** phrases (no pattern matches) are collected in `data/extracted_llm_unmapped_purposes.csv`. Candidate rows are drafted into [`data/purpose_map_proposals.csv`](data/purpose_map_proposals.csv) with a suggested bucket and a note; a person marks each `accept` Y or N, and [`src/apply_purpose_proposals.py`](src/apply_purpose_proposals.py) appends the accepted rows. So the map only grows by explicit, published decisions. (In the 10-company pilot, 178 purpose phrases were unmapped, most of them eight short table labels from one policy; 22 proposed rows cover 148.)
-* **Negations are removed first.** "We do not sell your information" is filtered out at extraction; the map only sees purposes the policy affirmatively claims.
-
-**Where the map is stricter than the law.** The CCPA counts some advertising as a legitimate "business purpose" (non-targeted ads, and measuring ad impressions, § 1798.140(e)(1) and (6)). This project classifies all advertising and ad measurement as **Monetize**, because none of it is needed to deliver the product. This is the project's one deliberate departure from the statutory definitions, and the robustness check reports results both ways.
-
-**Tests.** [`tests/test_purpose_map.py`](tests/test_purpose_map.py) checks the map against realistic policy phrases, including compound phrases and wrong matches found while drafting (e.g. "provide you with relevant advertising on our services" must not count as Deliver).
-
-*Before publishing: verify the CCPA subsection citations in the `basis` column against the current statute text. Subsection letters shift when the law is amended.*
-
-When `purpose_linkage` is `blanket`, every listed purpose is treated as applying to every collected category, because that is the right the company reserved. The share of companies that only give blanket purposes is itself a finding about transparency.
-
-### Pipeline
-
-**Stage 1 — local, no API cost** ([`src/04_extract_rules.py`](src/04_extract_rules.py), implemented as the baseline). Reads CCPA disclosure tables column by column (using only a header's main phrase, so a note like "sales appear in bold" doesn't turn a disclosure column into a sale column) and prose line by line. In prose, a sale must be stated ("we sell", "is sold"); rights and opt-out language, questions, headings, and merger-and-acquisition boilerplate are not read as sales or sharing, and anything sold, shared or disclosed counts as collected. Its outputs quote policy text as evidence, so they stay out of git and are regenerated on demand.
-
-* Word count, reading time (~200 wpm), Flesch-Kincaid grade (`textstat`).
-* Regex pre-flags for practice keywords: `session replay`, `keystroke`, `biometric`, `data broker`, `Global Privacy Control`, `arbitration`, `Do Not Sell or Share`.
-* Retrieve only the relevant paragraphs (collection, purposes, sharing/selling, tracking technologies, state rights) with a small embedding model such as `BAAI/bge-small-en-v1.5`.
-
-**Stage 1b — classic NLP and small local models, no LLM** ([`src/04_extract_nlp.py`](src/04_extract_nlp.py), implemented; pilot pending). Free and deterministic, on a CPU: disclosure tables as in Stage 1; prose sentences ranked by similarity to example statements of each practice with a small embedding model (`BAAI/bge-small-en-v1.5`); the top candidates judged against a plain claim ("The company sells personal information") by a zero-shot natural-language-inference model (`MoritzLaurer/deberta-v3-base-zeroshot-v2.0`, entailment ≥ 0.80); spaCy dependency parses reject negated practice verbs and sentences whose subject is the reader or a third party; collection uses category keywords plus a non-negated collection verb; purpose phrases ("to …", "for …") are cut from the parse and bucketed by `purpose_map.csv`. Both models are MIT-licensed and pinned to exact revisions.
-
-**Stage 2 — structured LLM extraction** ([`src/04_extract_llm.py`](src/04_extract_llm.py), implemented; pilot pending). Claude (`claude-opus-5-5`, effort `high`) reads each company's policy and state notice whole, with no retrieval step, and returns a strict JSON schema: every one of the 21 categories × four states (Y / N / unclear), purposes as written, a verbatim evidence quote per Y, the practice flags, scope and purpose linkage. It gets the same rules and definitions as the human labelers. Purpose phrases are bucketed by `purpose_map.csv`, not by the model. Every quote is checked against the text, and quotes not found are flagged and counted. Raw responses are cached with model, effort, prompt hash and token usage. Sampling parameters such as temperature can't be set on this model, so reproducibility rests on the pinned model, the prompt hash and the cached responses.
-* A Pydantic schema enforces the fields above. The model extracts categories, the five booleans, purpose phrases as written, practice flags, and policy context, each with an `evidence_quote`.
-* Purpose phrases are mapped to buckets by `purpose_map.csv` first. Only `unmapped` phrases go to the LLM, and its suggestions are reviewed before being added to the map, so the mapping stays fixed and inspectable.
-* California notices at collection are processed first where they exist, because they are legally required to list purposes and sale/sharing per category (Cal. Civ. Code § 1798.100).
-
-## 5a. How Much Data Is Collected (current focus)
+## 4. How Much Data Is Collected
 
 [`src/05_collection_metrics.py`](src/05_collection_metrics.py) measures, for every company, how much data its policy says it collects, using a published lexicon ([`data/data_items.csv`](data/data_items.csv): 133 specific data items such as email address, GPS, heart rate or voiceprint, each mapped to one of the 21 CCPA categories or "Other"). Nothing is weighted or combined; each measure is a count:
 
@@ -336,7 +232,7 @@ in a collection section count only when they also state collection. Together the
 Precision measures whether counted items are real, not how many collected items are missed (recall).
 
 Fixes after round 2: bold table headers (`**Collected?**`) are recognised, so rows marked No are no
-longer counted (this also fixes the rules extractor); "device model and type" became "device
+longer counted; "device model and type" became "device
 information", matching general device wording on purpose; clickstream no longer matches a bare
 "click" (it still matches "clicks", "links you click", "clickstream"); crash data no longer matches
 "log files"; applicant sentences inside a paragraph, starting "Our job applicant ..." or "If you are a
@@ -476,66 +372,32 @@ report (round 4, above).
 
 **Data quality.** Companies with almost no items flagged documents that weren't privacy policies but had passed the text-quality check (a parked domain's policy for Sony PlayStation, Vimeo's Seller Addendum, a Rivian blog post, Booking.com's terms). Those are corrected before analysis.
 
-## 5. Measuring Overreach
+## 5. Analysis
 
-### Principle
+[`src/06_analysis.py`](src/06_analysis.py) compares tiers on every measure. Each measure is regressed on tier (tier 1a as
+reference), log policy length, whether the company has a state notice, and partial GLBA/HIPAA exemption, by ordinary least
+squares with robust (HC3) errors, with a joint test of all tier differences and a Poisson model as a check. The same models
+are rerun without partly exempt companies and without tier 1a's borderline brands (smart kitchen, appliances, audio,
+personal care and fitness devices), and both item measures (`items`, `items_strict`) are analysed side by side. Category
+prevalence by tier is tested with chi-square tests, adjusted for 21 comparisons (Benjamini–Hochberg). Companies furthest
+above or below what their policy length predicts are listed as outliers. Outputs are in `data/analysis/` and `figures/`.
 
-The earlier design assigned each product category a "functional baseline" of the data it needs. That required deciding what a coffee maker needs, and the whole ranking depended on that judgment.
+## 6. Approaches tried and dropped
 
-This design removes it. **Overreach is measured from the company's own stated purposes:** data the company itself says it uses for something other than delivering the product. The law supplies the rest. The CCPA requires collection to be "reasonably necessary and proportionate" to the disclosed purpose (§ 1798.100(c)), it defines which data is sensitive, and it defines "sold" and "shared". The project applies those definitions; it does not invent new ones.
+The project started with a broader aim: to extract, for every data category, whether it was collected, sold, shared or
+disclosed, and the purposes the policy gave for it, and to define "overreach" as data used for anything other than
+delivering the product. Three extractors were built for that and piloted on 10 companies:
 
-### Metrics
+* **Rules:** regular expressions over CCPA disclosure tables and sentences, with flags such as session replay and data
+  brokers.
+* **Classic NLP and small local models (no LLM):** spaCy for grammar, a sentence-embedding model to find relevant
+  sentences, and a natural-language-inference model to judge them.
+* **An LLM extractor (Claude):** structured extraction with a quote for every answer.
 
-No weights and no composite index. Each metric is a count a reader can check against the policy:
-
-| Metric | Definition | Headline format (illustrative, no real data yet) |
-| :--- | :--- | :--- |
-| **Monetized categories** | Categories the policy says are used for a *Monetize* purpose | "[Brand]'s policy says N kinds of your data are used for advertising or sale" |
-| **Sold or shared** | Categories the company discloses as sold or shared (legal disclosures) | "N in M fast food apps share your precise location for targeted ads" |
-| **Sensitive data collected** | Sensitive categories collected, and how many go to a *Monetize* purpose | "N of 150 everyday products claim the right to collect biometrics" |
-| **Practice flags** | Session replay, data broker enrichment, AI training, device sensors | "X% of appliance makers record keystrokes on their websites" |
-
-Results are reported as counts per company and as percentages per utility tier. When a single ranking is needed (e.g. a "hall of shame"), companies are ranked by **monetized categories**, with ties broken by **sensitive categories monetized**. That rule fits in one sentence and has no tunable weights.
-
-### Remaining judgment calls
-
-These are the only subjective choices:
-
-1. **Utility tier assignment**, by the observable connectivity rule in [§1](#product-tiers); each company's tier is in `curated_brands.csv` for anyone to dispute.
-2. **Purpose bucket mapping**, fixed and published in `purpose_map.csv`, with the *Improve* robustness check.
-3. **Policy scope**, reported as a column, and every headline is also computed on `product` and `brand` scope policies only, so results aren't driven by parent-company policies.
-
-### Optional: measuring surprise
-
-To turn "would people expect this?" into data instead of opinion, run a short survey (friends, or a paid panel such as Prolific) asking, for a sample of product–data pairs: *"Would you expect a coffee maker company to collect your precise location?"* Pairing the expectation rate with what the policy permits gives the project's strongest kind of finding: *"X% of people didn't expect this; the policy allows it."*
-
-## 6. Validation (in progress)
-
-**Sample.** [`src/validation_sample.py`](src/validation_sample.py) draws 25 companies with a fixed seed, stratified by tier (6 / 6 / 7 / 6), from policies that passed the quality check, into [`data/validation_sample.csv`](data/validation_sample.csv). Rows are ordered round-robin across tiers; the first 10 are the pilot used to choose the extraction method.
-
-**Labels.** [`src/make_label_sheet.py`](src/make_label_sheet.py) builds [`data/validation_labels.xlsx`](data/validation_labels.xlsx): a Guide sheet with a decision rule for every field, a Companies sheet (scope, purpose linkage, practice flags, blanket purposes), and a Categories sheet (21 CCPA categories per company). Labels are made from the policy text alone, before looking at any extractor output.
-
-**Scoring.** [`src/evaluate_extraction.py`](src/evaluate_extraction.py) compares an extractor's output with the labels and writes every disagreement, with evidence, for review.
-
-Hand-label 25 policies, stratified by tier, and report precision / recall / F1 per field. The most important fields to validate are the ones headlines depend on:
-
-| Field | Precision | Recall | F1 |
-| :--- | ---: | ---: | ---: |
-| `collected` (per category) | | | |
-| `sold` / `shared` | | | |
-| purpose bucket | | | |
-| practice flags | | | |
-| `policy_scope` | | | |
-
-Also check that `purpose_map.csv` classifies phrases consistently: label 100 purpose phrases by hand without looking at the map and report agreement.
-
-## 7. Analysis Plan
-
-Every chart leads with a plain sentence containing a number, and every claim links to its `evidence_quote`.
-
-* **The heatmap (centerpiece).** Rows are products, sorted from offline products (Tier 1a) through connected devices (1b) and retail (2) to online services (3); columns are data categories; color shows the strongest disclosed state (none / collected / disclosed / shared / sold). The point to make visible: rows for coffee makers and toothbrushes that look as red as rows for social media.
-* **What you get vs. what they get.** One card per standout product: on the left, what the product does ("makes coffee"); on the right, what its policy says it collects and monetizes, with quotes.
-* **Overreach by tier.** Distribution of monetized categories per tier, to test whether low-utility products collect less than digital platforms (or don't).
-* **A morning's worth of policies.** Total reading time for the policies behind an ordinary morning: coffee maker, car, coffee shop app, grocery run.
-* **Readability vs. selling.** Mann-Whitney U test of reading grade between companies that sell data and those that don't.
-* **Third-party network.** Bipartite graph of brands → named ad-tech and data brokers (`networkx`), with centrality to find where the data ends up.
+Purposes were sorted into Deliver / Improve / Monetize by a hand-written purpose map, and accuracy was to be measured
+against hand labels for 25 companies. The project was then narrowed to one question that one person can answer without
+paid models: how much data each policy says is collected. Sold/shared status and purposes proved hard to read reliably,
+since companies' tables are inconsistent and even trained annotators disagree on them, and the label workbook needed more
+hand time than the project had. The extractors, purpose map and label pilot were removed from the repository on
+2026-12-09; they remain in its git history. Some of their text helpers (the CCPA category patterns, table and sentence
+splitting, and the grammar check) were moved unchanged to `src/policy_text.py`, which the collection measures use.

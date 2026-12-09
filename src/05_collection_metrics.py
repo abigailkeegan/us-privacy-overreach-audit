@@ -49,11 +49,13 @@ MANIFEST_CSV = ROOT / "data" / "scrape_manifest.csv"
 ITEMS_CSV = ROOT / "data" / "data_items.csv"
 METRICS_CSV = ROOT / "data" / "collection_metrics.csv"
 HITS_CSV = ROOT / "data" / "collection_items.csv"
+MISSED_CSV = ROOT / "data" / "collection_missed.csv"     # items named in a policy but not counted (for recall)
+PRECISION = 0.94                                         # spot-check round 4, used in the recall estimate
 SPOTCHECK_CSV = ROOT / "data" / "spotcheck_collection.csv"
 
 
 KINDS = {"all": "collection", "sensitive": "sensitive", "left_out": "left_out", "lead_in": "lead_in",
-         "recall_fixes": "recall_fixes"}     # scoring only: drawn once from the hits the low-outlier fixes added
+         "recall_fixes": "recall_fixes", "missed": "missed"}     # scoring only: drawn once from the hits the low-outlier fixes added
 
 
 def spotcheck_path(round_: int, kind: str = "all") -> Path:
@@ -71,6 +73,8 @@ def sample_pool(hits: pd.DataFrame, kind: str = "all") -> pd.DataFrame:
         return hits[~counted]
     if kind == "recall_fixes":
         raise SystemExit("The recall_fixes sample was drawn once from a before/after comparison; it can be scored, not redrawn.")
+    if kind == "missed":
+        return hits                     # the pool is data/collection_missed.csv itself
     if kind == "lead_in":
         return hits[counted & (hits["context"] == "lead_in")]
     pool = hits[counted]
@@ -85,8 +89,8 @@ def _load(name, file):
     return mod
 
 
-rules = _load("rules", "04_extract_rules.py")
-nlpx = _load("nlpx", "04_extract_nlp.py")
+rules = _load("policy_text", "policy_text.py")
+nlpx = rules      # the grammar check (verb_ok) lives in the same module
 CATEGORIES, SENSITIVE = rules.CATEGORIES, rules.SENSITIVE
 
 COLLECT_RE = re.compile(r"\b(collect|obtain|receiv|gather|record|captur|acquir)\w*", re.I)
@@ -492,6 +496,23 @@ def shared_policies(manifest: pd.DataFrame) -> dict[str, list[str]]:
     return {u: c for u, c in groups.items() if len(c) > 1}
 
 
+def uncounted_mentions(text: str, items, hits: list[dict]) -> list[dict]:
+    """Items whose words appear somewhere in the policy but which weren't counted for this company: the pool for
+    measuring recall. Evidence is the first line where the words appear."""
+    counted = {h["item"] for h in hits if h.get("counted", True)}
+    lines = units(text)
+    out = []
+    for item, cat, pattern in items:
+        if item in counted:
+            continue
+        found = [(line, m) for line in lines if (m := pattern.search(line))]
+        if found:
+            line, m = found[0]
+            out.append({"item": item, "category": cat, "context": "missed", "evidence": evidence_window(line, m),
+                        "kind": "missed", "counted": False, "mentions": len(found)})
+    return out
+
+
 def run(companies: list[str] | None = None, nlp=None) -> tuple[pd.DataFrame, pd.DataFrame]:
     if nlp is None:
         import spacy
@@ -501,13 +522,14 @@ def run(companies: list[str] | None = None, nlp=None) -> tuple[pd.DataFrame, pd.
     tiers = dict(zip(manifest["company"], manifest["utility_tier"]))
     has_state = set(manifest.loc[(manifest["doc_type"] == "state_notice") & (manifest["quality"] == "ok"), "company"])
     items = load_items()
-    rows, hits = [], []
+    rows, hits, missed = [], [], []
     texts = rules.company_texts(manifest, companies)
     for n, (company, text) in enumerate(texts.items(), 1):
         row, h = measure(text, items, nlp)
         rows.append({"company": company, "utility_tier": tiers.get(company, ""),
                      "has_state_notice": company in has_state, **row})
         hits += [{"company": company, **x} for x in h]
+        missed += [{"company": company, **x} for x in uncounted_mentions(text, items, h)]
         if n % 50 == 0:
             print(f"  {n}/{len(texts)}", flush=True)
     metrics = pd.DataFrame(rows).sort_values(["utility_tier", "company"])
@@ -517,6 +539,7 @@ def run(companies: list[str] | None = None, nlp=None) -> tuple[pd.DataFrame, pd.
     missing = sorted(set(pol["company"]) - set(metrics["company"])) if companies is None else []
     if missing:
         print(f"No usable policy text (not measured): {len(missing)} companies")
+    run.missed = pd.DataFrame(missed, columns=["company", "item", "category", "context", "evidence", "kind", "counted", "mentions"])
     return metrics, pd.DataFrame(hits, columns=["company", "item", "category", "context", "evidence", "kind", "counted"])
 
 
@@ -570,6 +593,15 @@ def draw_sample(hits: pd.DataFrame, n: int, seed: int = SEED, manifest: pd.DataF
     return sample[["company", "item", "matched", "category", "context", "evidence", "doc", "url", "correct", "note"]]
 
 
+def recall_estimate(counted: int, pool: int, miss_rate: float, low: float, high: float,
+                    precision: float = PRECISION) -> dict:
+    """Recall = correctly counted / (correctly counted + real misses), with the misses estimated from a marked sample of
+    uncounted mentions. The interval comes from the miss rate's interval (precision held fixed)."""
+    tp = counted * precision
+    r = lambda p: tp / (tp + pool * p)
+    return {"recall": r(miss_rate), "low": r(high), "high": r(low), "missed": pool * miss_rate, "true_counted": tp}
+
+
 def score_sample(sample: pd.DataFrame) -> dict:
     marked = sample["correct"].astype(str).str.strip().str.upper().isin(["Y", "N"])
     s = sample[marked]
@@ -586,15 +618,26 @@ def main() -> None:
     parser.add_argument("--score-sample", action="store_true", help="score the marked spot-check sample")
     parser.add_argument("--round", type=int, default=1, help="spot-check round: a new sample after fixes (default 1)")
     parser.add_argument("--kind", choices=list(KINDS), default="all",
-                        help="hits to sample: all counted (default), sensitive counted, left_out (legal lists), or lead_in (lists after a paragraph-final lead-in)")
+                        help="hits to sample: all counted (default), sensitive counted, left_out (legal lists), lead_in (lists after a "
+                             "paragraph-final lead-in), or missed (items named in a policy but not counted, for recall)")
     args = parser.parse_args()
     if args.score_sample:
         r = score_sample(pd.read_csv(spotcheck_path(args.round, args.kind), keep_default_na=False))
+        if args.kind == "missed":
+            hits = pd.read_csv(HITS_CSV, keep_default_na=False)
+            counted = int((hits["counted"].astype(str) == "True").sum())
+            pool = len(pd.read_csv(MISSED_CSV, keep_default_na=False))
+            est = recall_estimate(counted, pool, r["precision"], r["ci_low"], r["ci_high"])
+            print(f"Marked {r['marked']}: {r['correct']} were real misses -> miss rate {r['precision']:.0%} "
+                  f"(95% CI {r['ci_low']:.0%}-{r['ci_high']:.0%}) among {pool} uncounted mentions")
+            print(f"Recall estimate: {est['recall']:.0%} (95% CI {est['low']:.0%}-{est['high']:.0%}); "
+                  f"about {est['missed']:.0f} real items missed vs {est['true_counted']:.0f} counted correctly")
+            return
         print(f"Marked {r['marked']}: {r['correct']} correct -> precision {r['precision']:.0%} "
               f"(95% CI {r['ci_low']:.0%}-{r['ci_high']:.0%}); by context: {r['by_context']}")
         return
     if args.sample:
-        hits = pd.read_csv(HITS_CSV, keep_default_na=False)
+        hits = pd.read_csv(MISSED_CSV if args.kind == "missed" else HITS_CSV, keep_default_na=False)
         out = spotcheck_path(args.round, args.kind)
         if out.exists() and (pd.read_csv(out, keep_default_na=False)["correct"] != "").any():
             raise SystemExit(f"{out.relative_to(ROOT)} already has marks; not overwriting.")
@@ -605,6 +648,7 @@ def main() -> None:
     metrics, hits = run(args.companies)
     metrics.to_csv(METRICS_CSV, index=False)
     hits.to_csv(HITS_CSV, index=False)
+    run.missed.to_csv(MISSED_CSV, index=False)
     print(f"Measured {len(metrics)} companies -> {METRICS_CSV.relative_to(ROOT)}; {len(hits)} item hits -> "
           f"{HITS_CSV.relative_to(ROOT)}")
     print(metrics.groupby("utility_tier")[["breadth", "sensitive_breadth", "items", "sensitive_items"]].median().to_string())

@@ -16,7 +16,7 @@ All numbers describe what privacy policies **say** a company collects or may col
 * **Two in three offline-product and food brands say they may collect precise geolocation** (61 of 88), no fewer than online services (54%). Precise geolocation was 12/12 correct in the sensitive-data spot-check.
 * **Length and reading level:** the median policy (with its state notice, counted once) runs 6,906 words at a grade 16 reading level, about 35 minutes to read.
 
-The measures were hand-checked on 259 sampled hits; the precision to report is 94% (95% CI 84–98%). See [METHODOLOGY.md](METHODOLOGY.md) §5a.
+The measures were hand-checked on 259 sampled hits; the precision to report is 94% (95% CI 84–98%). See [METHODOLOGY.md](METHODOLOGY.md) §4.
 
 ---
 
@@ -69,27 +69,22 @@ Tier 3 is the comparison group: data use is expected there. The question is how 
 | 1. Build stratified company list | [`src/01_build_companies.py`](src/01_build_companies.py) | ✅ Implemented |
 | 2. Discover privacy policy + state notice URLs (company website via Wikidata, search fallback) | [`src/02_discover_urls.py`](src/02_discover_urls.py) | ✅ Implemented |
 | 3. Scrape policies (Playwright, accordion expansion, Wayback fallback) | [`src/03_scrape_policies.py`](src/03_scrape_policies.py) | ✅ Implemented |
-| 4. Extract features: rule-based baseline (readability, CCPA tables, flags) | [`src/04_extract_rules.py`](src/04_extract_rules.py) | 🧪 Pilot |
-| 4. Extract features: classic NLP + small local models (no LLM) | [`src/04_extract_nlp.py`](src/04_extract_nlp.py) | 🧪 Pilot |
-| 4. Extract features: LLM structured extraction (Claude) | [`src/04_extract_llm.py`](src/04_extract_llm.py) | 🧪 Pilot |
-| 5. How much data is collected (breadth, items, sensitive data) | [`src/05_collection_metrics.py`](src/05_collection_metrics.py) | ✅ Implemented |
-| 4b. Validate extraction against hand labels | [`src/evaluate_extraction.py`](src/evaluate_extraction.py) | 🧪 Labeling |
+| 5. How much data each policy says is collected (breadth, items, sensitive data), with spot-check samples | [`src/05_collection_metrics.py`](src/05_collection_metrics.py) | ✅ Implemented |
 | 6. Analysis & figures (tier models, outliers, category heatmap) | [`src/06_analysis.py`](src/06_analysis.py) | ✅ Implemented |
+
+Stage numbers 4 and 4b belonged to earlier extraction approaches that were dropped; see [METHODOLOGY.md](METHODOLOGY.md#approaches-tried-and-dropped).
 
 For each company the pipeline collects **two documents**, the privacy policy and the state notice, described in [The two documents](#the-two-documents) above.
 
-### How overreach is measured
+### How the amount of data is measured
 
-The project doesn't decide what a product "needs". It extracts what each company **says** it does:
+The project doesn't judge what a product "needs". It counts what each company's own documents **say** it collects:
 
-* **Which data it collects**, using the legal categories in California's privacy law (identifiers, precise geolocation, biometrics, browsing activity, inferences, ...), including the categories the law defines as *sensitive*.
-* **Why it collects each one**, using the purposes the policy itself lists, grouped into **Deliver** (provide the product, process orders, support, security), **Improve** (analytics, research), and **Monetize** (advertising, marketing, sale, sharing with data brokers).
-* **Whether it sells or shares it**, using the legal definitions companies must disclose against.
-* **Specific practices**: session replay (keystroke recording), buying data from data brokers, AI training, sensors on the device.
+* **Breadth:** how many of the 21 categories in California's privacy law (identifiers, precise geolocation, biometrics, browsing activity, inferences…) the policy names as collected, including the 10 the law defines as *sensitive*.
+* **Items:** how many specific kinds of data it names (email address, GPS location, heart rate, voiceprint…), from a lexicon of about 140 items in `data/data_items.csv`. A second count, `items_strict`, leaves out items named only as examples of a legal category.
+* **Collection contexts only:** an item counts when a sentence says the company collects it, when it's listed under a collection heading, or in a CCPA table row that doesn't say "No". Legal definitions copied from the law, refusals ("we do not collect"), rights descriptions and data that other companies collect don't count.
 
-**Overreach = data the company itself says it uses for something other than delivering the product.** Every number is a count, not a weighted score, and every claim links to the sentence in the policy it came from.
-
-See [METHODOLOGY.md](METHODOLOGY.md) for the full extraction design, the purpose mapping, and the validation plan.
+Every number is a count, not a weighted score, and every count links back to the sentence it came from. Spot-checks of random hits measure how often a counted item is real (94% in the latest general sample). See [METHODOLOGY.md](METHODOLOGY.md) §4 for the details.
 
 ---
 
@@ -147,7 +142,7 @@ cd us-privacy-overreach-audit
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 playwright install chromium         # headless browser for JavaScript-built pages
-python -m spacy download en_core_web_sm  # English parser for the non-LLM extractor
+python -m spacy download en_core_web_sm  # English parser for collection sentences
 cp .env.example .env                # optional: add a BRAVE_API_KEY for the search fallback
 
 python src/01_build_companies.py   # -> data/companies_seed_500.csv
@@ -156,6 +151,10 @@ python src/02_discover_urls.py     # -> data/companies_urls_500.csv (resumable; 
 python src/03_scrape_policies.py   # -> data/scrape_manifest.csv + data/policies/*.md (~45 min, resumable)
 python src/03_scrape_policies.py --list-manual   # pages sites refuse to serve: save them by hand (data/manual_pages/README.md)
 python src/03_scrape_policies.py --reextract     # redo text extraction from saved pages, no refetch
+
+python src/05_collection_metrics.py  # -> data/collection_metrics.csv (+ item hits and uncounted mentions, not in git)
+python src/05_collection_metrics.py --sample 50 --kind all   # spot-check sample to mark by hand (see data/MARKING_GUIDE.md)
+python src/06_analysis.py          # -> data/analysis/*.csv + figures/*.png
 
 pytest tests                       # offline tests
 ```
@@ -166,49 +165,41 @@ After stage 2, filter `data/companies_urls_500.csv` for `needs_manual_review == 
 
 ## 6. Roadmap
 
-- [x] Stratified company seed list
-- [x] Automated privacy policy / state notice URL discovery
-- [x] Rebalanced company list: 150 / 193 / 150 across tiers
-- [x] Refined sample for the purpose-based measure: exempt sectors removed, Tier 1 split into offline (1a) and connected (1b), 517 companies
-- [x] Privacy policy URL for all 517 companies (website, browser, archive, Brave Search)
-- [ ] Manually review 15 doubtful URLs in `data/url_review.csv`
-- [ ] Group brands that share one privacy policy after URL discovery
-- [x] Async Playwright scraper with accordion expansion and Wayback Machine fallback
-- [ ] Readability metrics and regex keyword flags
-- [ ] Pydantic schema + LLM extraction with evidence quotes
-- [ ] Hand-labeled validation set (20–25 policies) with precision / recall
-- [x] Overreach measure based on companies' stated purposes (see METHODOLOGY.md §5)
-- [x] Draft purpose map (`data/purpose_map.csv`), 46 patterns with tests
-- [ ] Verify CCPA citations in the purpose map
-- [ ] Figures: heatmap, "what you get vs. what they get" cards
-- [ ] Optional: consumer expectation survey
-- [ ] Interactive lookup table (Streamlit or GitHub Pages)
+- [x] Stratified company list (517 companies, four tiers)
+- [x] Privacy policy and state notice URL discovery, with manual review
+- [x] Scraper with accordion expansion, Wayback fallback and hand-saved pages
+- [x] Collection measures (breadth, items, sensitive data) with spot-checked precision
+- [x] Analysis: tier models under both item measures, outliers, category heatmap
+- [ ] Recall estimate from the uncounted-mentions sample
+- [ ] Check for wrong-company matches (like Bluesky)
+- [ ] Optional: interactive lookup table
 
 ## Repository Layout
 
 ```
 .
 ├── README.md               # This report
-├── METHODOLOGY.md          # Index definition, extraction design, validation
+├── METHODOLOGY.md          # Sampling, discovery, scraping, the collection measures and their validation
 ├── requirements.txt
 ├── data/
 │   ├── DATA_DICTIONARY.md  # Column definitions
+│   ├── MARKING_GUIDE.md    # How to mark spot-check samples
 │   ├── curated_brands.csv  # Hand-curated consumer brands (input)
-│   ├── purpose_map.csv     # Purpose phrase -> Deliver / Improve / Monetize
 │   ├── url_review.csv      # Manual decisions on doubtful policy URLs
-│   └── companies_seed_500.csv  # Stage 1 output
+│   ├── shared_policies.csv # Brands measured through a parent's policy
+│   ├── unavailable_documents.csv # Documents that couldn't be retrieved or were dropped
+│   ├── data_items.csv      # The lexicon of data items and their CCPA categories
+│   ├── collection_metrics.csv    # Stage 5 output: one row per company
+│   └── analysis/           # Stage 6 tables
 ├── src/
 │   ├── common.py           # Shared name and domain helpers
 │   ├── website_discovery.py # Finds policies from company websites (Wikidata + footer links)
-│   ├── purpose_map.py      # Applies purpose_map.csv to purpose phrases
+│   ├── policy_text.py      # Shared text helpers: CCPA categories, tables, sentences, grammar check
 │   ├── 01_build_companies.py
 │   ├── 02_discover_urls.py
-│   └── 03_scrape_policies.py
-├── tests/
-│   ├── test_scoring.py     # Offline tests for search-result scoring
-│   ├── test_website_discovery.py # Offline tests for website discovery
-│   ├── test_purpose_map.py # Tests for purpose classification
-│   └── test_scraper.py     # Tests for text and section extraction
-├── notebooks/              # (unused; analysis is src/06_analysis.py)
+│   ├── 03_scrape_policies.py
+│   ├── 05_collection_metrics.py
+│   └── 06_analysis.py
+├── tests/                  # Offline tests (pytest)
 └── figures/                # Charts embedded in this README
 ```
