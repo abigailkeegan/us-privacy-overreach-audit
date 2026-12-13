@@ -5,7 +5,7 @@ How to mark `correct` in the spot-check files (`data/spotcheck_*.csv`). One ques
 > **Does this sentence say that _this company_ collects (or receives, or infers) _this item_, about its
 > customers?**
 
-**Y** if yes. **N** if no. Leave it blank only if you can't tell even after opening the `url`, and say why
+**Y** if yes. **N** if no. Leave it blank only if you can't tell even after opening the `url` (the live page; when the text was taken from a Wayback copy, `archived_url` has the version that was measured, in case the live page has changed), and say why
 in `note`. Judge the `evidence`, not the whole policy: if the item is collected but this sentence doesn't
 show it, mark N with the note "collected elsewhere".
 
@@ -25,6 +25,8 @@ show it, mark N with the note "collected elsewhere".
 | A category's examples copied **word for word** from the law ("Age (40 years or older), race, color, ancestry, …, genetic information"), even under "we collected" | N (the category counts, not the item) |
 | A category's examples **cut down or reworded** by the company (Allegiant, Rocket Money, Firestone) | Y |
 | About other people: job applicants, employees, franchisees, contractors | N |
+| About the customer's pet ("your pet's name, breed, weight"); only the pet information item counts | N |
+| A "unique identifier" the policy defines as the device identifier, marked for cookie identifier | N |
 | Someone else collects it: advertisers, other users, "someone else that obtained your password" | N |
 | Use, sharing, opt-out, rights requests or security advice, not collection | N |
 | The matched words mean something else ("chat transcript" for school records, "click here") | N |

@@ -127,7 +127,26 @@ def test_draw_sample_links_the_document_the_evidence_came_from(tmp_path, monkeyp
     s = cm.draw_sample(hits, 2, manifest=manifest).set_index("item")
     assert s.loc["email address", "doc"] == "policy" and s.loc["email address", "url"] == "https://a.com/p"
     assert s.loc["precise geolocation", "doc"] == "state_notice"
-    assert s.loc["precise geolocation", "url"].startswith("https://web.archive.org/")
+    # a Wayback copy is replaced by the live page, and kept as archived_url
+    assert s.loc["precise geolocation", "url"] == "https://a.com/s"
+    assert s.loc["precise geolocation", "archived_url"] == "https://web.archive.org/web/2026/https://a.com/s"
+    assert s.loc["email address", "archived_url"] == ""
+    assert cm.live_and_archived("http://web.archive.org/web/20261111201953/https://x.com/p") == \
+        ("https://x.com/p", "http://web.archive.org/web/20261111201953/https://x.com/p")
+
+
+
+def test_draw_sample_places_a_short_bullet_by_its_whole_line(tmp_path, monkeypatch):
+    monkeypatch.setattr(cm, "ROOT", tmp_path)
+    (tmp_path / "p.md").write_text("We collect your name, driver’s license number, and passport number to verify you.")
+    (tmp_path / "s.md").write_text("Government-issued identification numbers, including:\n● Driver’s license number*\n")
+    manifest = pd.DataFrame([
+        {"company": "A", "doc_type": "policy", "quality": "ok", "text_path": "p.md", "url": "https://a.com/p", "final_url": ""},
+        {"company": "A", "doc_type": "state_notice", "quality": "ok", "text_path": "s.md", "url": "https://a.com/s.pdf", "final_url": ""}])
+    hits = pd.DataFrame([{"company": "A", "item": "driver's license", "category": "Government IDs", "context": "section",
+                          "evidence": "● Driver's license number*"}])
+    s = cm.draw_sample(hits, 1, manifest=manifest)
+    assert s.loc[0, "doc"] == "state_notice" and s.loc[0, "url"] == "https://a.com/s.pdf"
 
 
 def test_chat_transcripts_are_not_school_records():
@@ -326,6 +345,9 @@ def test_sample_pools():
     assert list(cm.sample_pool(hits, "left_out")["item"]) == ["religion"]
     assert cm.spotcheck_path(1).name == "spotcheck_collection.csv"
     assert cm.spotcheck_path(1, "sensitive").name == "spotcheck_sensitive.csv"
+    assert cm.spotcheck_path(1, "missed_fixes").name == "spotcheck_missed_fixes.csv"
+    with pytest.raises(SystemExit):
+        cm.sample_pool(hits, "missed_fixes")             # drawn once; can be scored, not redrawn
 
 
 def test_shared_policies_are_found_after_redirects():
@@ -637,3 +659,30 @@ def test_new_item_wordings():
                      "comments you post in online forums, and geodemographic information.")
     assert {"photos", "video recordings", "pages viewed", "user content", "demographic information"} <= found
     assert "product and device usage data" in items_in("We collect data to analyze how the appliance operates.")
+
+
+def test_fixes_after_the_added_hits_sample():
+    # a pet's weight, name or health isn't the customer's; "pet owner" is
+    pets = items_in("We also may collect information about your pet(s), including name, breed, gender, weight, and prescriptions. "
+                    "We collect pet profile details (pet's name, weight, age). We collect pet information that identifies "
+                    "the pet owner, such as the GPS location of your mobile device.")
+    assert "pet information" in pets and "GPS" in pets and not pets & {"weight and height", "gender or sex", "prescriptions and medications"}
+    # "handle" as a verb isn't a username
+    assert "username" not in items_in("Here we describe how we collect, use, and handle your personal data.")
+    assert "username" in items_in("We collect your name and social media handle.")
+    # a parent believing a minor's data was collected
+    assert "age or date of birth" not in items_in("We collect your email address. If a user or their parent or legal guardian "
+                                                  "believes we have collected any Personal Information of a minor (under the age of 18), "
+                                                  "please contact us.")
+    # what is shared with someone else under a sharing lead-in
+    shared = items_in("## Information We Collect\nWe collect your email address.\n\nOnce you give consent, the Data Recipient "
+                      "may get access to the following personal data, such as:\n\nUsage-related and technical data:\n\n"
+                      "1. IP address and high-level location\n")
+    assert "email address" in shared and "IP address" not in shared
+    # a unique identifier defined as the device identifier
+    ids = items_in("We collect your IP address, UDID or other unique identifier (“Device Identifier”).")
+    assert "device identifier" in ids and "cookie identifier" not in ids
+    # content governed by the Terms of Use; sleep stages
+    assert "user content" not in items_in("If you submit content to us (through email), your content is governed by our Terms of Use.")
+    assert "sleep data" in items_in("Your device collects heart rate, sleep stages, and active minutes.")
+

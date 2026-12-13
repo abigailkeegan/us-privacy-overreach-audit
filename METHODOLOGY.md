@@ -363,8 +363,35 @@ of (5) counted any remaining sentence of a rights paragraph ("You can download t
 collection statement. Ticketmaster's disclosure table (categories marked only as disclosed to recipients) still doesn't
 count as collection. Together these added 570 hits and removed 41 (30 from staff notices, 11 boilerplate), changing
 300 companies' item counts (mean +1.0) and 56 companies' breadth; every hit marked correct in the nine samples is still
-counted, 14 of the 35 sampled misses are now counted, and none of the 15 non-misses. The added hits haven't been
-spot-checked, and recall hasn't been re-estimated: the 80% above describes the measures before these fixes.
+counted, 14 of the 35 sampled misses are now counted, and none of the 15 non-misses. Recall hasn't been
+re-estimated: the 80% above describes the measures before these fixes. A random 40 of the 570 added hits (38
+companies) were drawn once from the before/after comparison and marked (`data/spotcheck_missed_fixes.csv`; score
+with `--score-sample --kind missed_fixes`): 33 of 39 correct, 85% (95% CI 70–93%), below the 94% for all counted
+hits. One row was left unmarked: it came from Google's general policy, then measured for Fitbit (see the URL fixes below). By context:
+section 21/24, sentence 3/7, table 4/4, tracking 4/4. The six wrong: a pet's weight (Chewy); a sentence on how parents
+can reach the company about a child's data (Levi's); "content to us" in a Terms of Use sentence (The Weather Channel);
+a "unique identifier" that the policy defines as the device identifier, also counted as a cookie identifier (FanDuel);
+"handle" used as a verb (Dropbox); and a list of what a consenting user shares with an enterprise data recipient,
+counted because the section stayed open (Oura). The added hits are 3% of all counted hits, so at 85% they lower
+overall precision by about 0.3 points.
+
+**Fixes after the added-hits sample (2026-12-13).** Each of the six errors was fixed by a rule, checked against every
+marked sample: (1) an item matched in words about the customer's pet ("information about your pet(s), including name,
+breed, … weight", "pet's name, weight, age", "Pet Information, such as … pet medical information") counts only as pet
+information; (2) "handle" counts as a username only as a noun ("social media handle", "game handle"), not "how we
+handle your data"; (3) the children's-data boilerplate also covers "if a user or their parent … believes we have
+collected … a minor"; (4) after a lead-in to what is shared with someone else ("the Data Recipient may get access to
+the following personal data:", "we may have disclosed … the following categories … to the following categories of
+third parties:"), the lists and labels below don't count, and an open collection section closes; (5) a "unique
+identifier" that the policy defines as the device identifier isn't also a cookie identifier; (6) "content to us" in a
+sentence about the Terms of Use isn't user content. The sleep-data item now also matches "sleep stages", "sleep
+phases", "duration of sleep" and "logs for … sleep". Together these removed 40 hits at 29 companies (mean −0.08
+items) and added 2 (sleep data at Fitbit and iFIT); every hit marked correct in the ten samples is still counted. Rule
+(4) also stopped counting some text that a section had wrongly kept open past a disclosure list: Sam's Club's list of
+categories sold or shared, Ring's categories disclosed for a business purpose, and rights or verification text at
+Kimberly-Clark, The Children's Place and Vitamix. Three cookie descriptions at Shein were lost the same way. When
+spot-check samples are drawn, a short bullet is now traced to the document where it is a whole line, so a state-notice
+bullet isn't credited to a policy sentence with the same words (TurboTax's sample row linked the policy).
 
 ### What a policy says vs. what a company collects
 
@@ -423,7 +450,12 @@ report (round 4, above).
 pages, picked up by the web-search fallback: In-N-Out's was a hellowarrant.com summary of the CCPA regulations,
 Chamberlain MyQ's the regulation text on law.cornell.edu, and Mercari's the California Attorney General's CCPA page.
 They are dropped in `url_review.csv` (state notice `none`); each company's California section is in its own policy.
-Only their word counts changed.
+Only their word counts changed. The recall-fixes spot-check (2026-12-13) found Fitbit measured from Google's general
+privacy policy, the same document as Google's own row (tier 3), with Google's CCPA report as its state notice; that
+policy doesn't describe Fitbit's devices (the sampled hit was a YouTube Studio ID check). Fitbit's privacy link leads to
+its own Fitbit Privacy Policy on Google's help site, which has a California section, so Fitbit is now measured from
+that page alone (45 → 32 items, 10,898 → 5,013 words). Users who sign in with a Google Account are covered by Google's
+policy instead; the Fitbit policy is the one written about the product.
 
 ## 5. Analysis
 

@@ -57,7 +57,9 @@ SPOTCHECK_CSV = ROOT / "data" / "spotcheck_collection.csv"
 
 
 KINDS = {"all": "collection", "sensitive": "sensitive", "left_out": "left_out", "lead_in": "lead_in",
-         "recall_fixes": "recall_fixes", "missed": "missed"}     # scoring only: drawn once from the hits the low-outlier fixes added
+         "recall_fixes": "recall_fixes", "missed": "missed", "missed_fixes": "missed_fixes"}
+# recall_fixes and missed_fixes are scoring only: each was drawn once from a before/after comparison, of the hits the
+# low-outlier fixes (2026-12-04) and the recall-sample fixes (2026-12-13) added.
 
 
 def spotcheck_path(round_: int, kind: str = "all") -> Path:
@@ -73,8 +75,8 @@ def sample_pool(hits: pd.DataFrame, kind: str = "all") -> pd.DataFrame:
     counted = hits["counted"].astype(str) == "True" if "counted" in hits else pd.Series(True, index=hits.index)
     if kind == "left_out":
         return hits[~counted]
-    if kind == "recall_fixes":
-        raise SystemExit("The recall_fixes sample was drawn once from a before/after comparison; it can be scored, not redrawn.")
+    if kind in ("recall_fixes", "missed_fixes"):
+        raise SystemExit(f"The {kind} sample was drawn once from a before/after comparison; it can be scored, not redrawn.")
     if kind == "missed":
         return hits                     # the pool is data/collection_missed.csv itself
     if kind == "lead_in":
@@ -203,9 +205,13 @@ REQUEST_TALK = re.compile(r"\bverify (your|the) request|\bsubmit (a|your) (verif
 # Children's-privacy boilerplate ("If we learn that we have collected a child's personal information, we will delete it",
 # "We require your verifiable consent before collecting any of your child's information") describes what happens if
 # the company collects from a child, not that it does.
-CHILD_BOILERPLATE = re.compile(r"\b(if|when|should|in the event)\b[^.]{0,40}\b(learn|discover|become aware|receive actual knowledge|believe"
-                               r"|find out|have reason to believe|are notified)\b[^.]{0,80}\b(child|children|minors?|(under|younger than) (the age of |age )?1[3-8])\b"
+CHILD_BOILERPLATE = re.compile(r"\b(if|when|should|in the event)\b[^.]{0,60}\b(learns?|discovers?|become(s)? aware|receives? actual knowledge"
+                               r"|believes?|finds? out|ha(ve|s) reason to believe|(are|is) notified)\b[^.]{0,80}\b(child|children|minors?|(under|younger than) (the age of |age )?1[3-8])\b"
                                r"|\b(before|prior to) collecting\b[^.]{0,40}\bchild", re.I)
+# "the Data Recipient may get access to the following personal data, such as:" lists what is shared, not collected:
+# the labels and lists under it ("Automatically collected and generated data:") don't open a collection section.
+SHARE_LEAD = re.compile(r"\b(may|will|can|could) (get|have|gain|be given) access to\b[^.]{0,80}\bfollowing\b"
+                        r"|\b(shar|disclos|transfer)\w*\b[^.]{0,80}\b(with|to)\b[^.]{0,80}\bfollowing\b", re.I)
 # A notice for business contacts embedded in a consumer policy (Harley-Davidson's "B2B Notice") runs until its end marker.
 B2B_START = re.compile(r"\b(this|the) business[- ]to[- ]business (privacy )?notice\b|\(the [“\"]?(\*\*)?B2B (Privacy )?Notice", re.I)
 B2B_END = re.compile(r"\b(return to top|end) of (the )?B2B\b", re.I)
@@ -291,6 +297,7 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
     out, in_section, skip_section, choices, b2b, header = [], False, False, False, False, []
     section_context = "section"                     # "lead_in" when the list was opened by a paragraph-final lead-in
     prose = []
+    shared_list = False                             # under a lead-in to what is shared with someone else (SHARE_LEAD)
     for line in units(text):
         if b2b or B2B_START.search(line):
             b2b = not B2B_END.search(line)
@@ -322,6 +329,14 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
                     out.append(("table", line))
             continue
         header = []
+        if shared_list and not ((is_heading(line) and line.rstrip().endswith(":")) or BULLET.match(line)):
+            shared_list = False                         # the shared list ends at a section heading or the next paragraph
+        if shared_list:
+            continue
+        if line.rstrip().endswith(":") and SHARE_LEAD.search(rules.lines(line)[-1]) and not is_heading(line):
+            shared_list, in_section = True, False
+            prose.append(line)
+            continue
         if is_heading(line):
             # A heading about applicants/employees, or about uses and purposes, ends the collection section;
             # lines under a non-customer heading are skipped until the next heading.
@@ -490,6 +505,20 @@ def drop_generic(line: str) -> str:
     return " ".join(s for s in rules.lines(line) if not (GENERIC_TECH.search(s) and not OUR.search(s)))
 
 
+# Words about the customer's pet ("information about your pet(s), including name, breed, ... weight", "pet's name, weight,
+# age"): items matched there describe the animal, so only "pet information" counts from them.
+PET_SCOPE = re.compile(r"\b(about|regarding|on|of) (your |their |the )?pets?(\(s\))?(?![-\w]|\s+owners?\b)[^.;]*"
+                       r"|\bpet(s|\(s\))?['’]s?(?=\s)[^.;)]*|\bpet information\**,? (such as|including)[^|]*", re.I)
+
+
+def item_match(pattern: re.Pattern, line: str, item: str, pet_spans: list[tuple[int, int]]) -> re.Match | None:
+    """The first match of an item's pattern that isn't about a pet."""
+    for m in pattern.finditer(line):
+        if item == "pet information" or not any(a <= m.start() < b for a, b in pet_spans):
+            return m
+    return None
+
+
 def measure(text: str, items, nlp) -> tuple[dict, list[dict]]:
     """Company-level measures and item-level hits for one company's text.
 
@@ -513,10 +542,11 @@ def measure(text: str, items, nlp) -> tuple[dict, list[dict]]:
             category_led = any(rules._CAT_RE[c].search(head) for c in CATEGORIES)
             cells = rules.table_cells(line) if line.startswith("|") else [line]
             legal = [c for c in cells if legal_list(c)]
+            pets = [m.span() for m in PET_SCOPE.finditer(line)]
             for item, cat, pattern in items:
                 if context == "tracking" and item not in TRACKING_ITEMS:
                     continue
-                if not (m := pattern.search(line)) or (item in found and found[item][3] == "statement"):
+                if not (m := item_match(pattern, line, item, pets)) or (item in found and found[item][3] == "statement"):
                     continue
                 in_head = bool(pattern.search(head))
                 cell = next((c for c in cells if pattern.search(c)), line)
@@ -629,39 +659,61 @@ def _norm(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", text.lower())
 
 
-def source_links(sample: pd.DataFrame, manifest: pd.DataFrame) -> tuple[list[str], list[str]]:
-    """For each hit, the document its evidence came from (policy or state_notice) and that
-    document's URL as fetched (a Wayback copy when the live page was not used)."""
+WAYBACK = re.compile(r"^https?://web\.archive\.org/web/[^/]+/(.+)$")
+
+
+def live_and_archived(url: str, requested: str = "") -> tuple[str, str]:
+    """(live URL, Wayback URL) for a document: a Wayback copy is replaced by the live page it archived (the page as
+    requested, with any #section, when known) and kept second, in case the live page has changed since."""
+    m = WAYBACK.match(url or "")
+    if not m:
+        return url, ""
+    live = requested or m.group(1)
+    return (live if re.match(r"https?://", live) else "https://" + live), url
+
+
+def source_links(sample: pd.DataFrame, manifest: pd.DataFrame) -> tuple[list[str], list[str], list[str]]:
+    """For each hit, the document its evidence came from (policy or state_notice), that document's live URL, and
+    the Wayback copy the text was taken from when the live page couldn't be fetched (else "")."""
     docs = manifest[(manifest["quality"] == "ok") & (manifest["text_path"] != "")]
     texts = {}
-    kinds, urls = [], []
+    kinds, urls, archived = [], [], []
     for company, evidence in zip(sample["company"], sample["evidence"]):
         words = _norm(evidence).split()
         snippet = " ".join(words[3:13] if len(words) >= 8 else words)   # short bullets: match them whole
-        kind, url = "", ""
-        for d in docs[docs["company"] == company].to_dict("records"):
+        kind, url, arch = "", "", ""
+        company_docs = docs[docs["company"] == company].to_dict("records")
+        for d in company_docs:
             if d["text_path"] not in texts:
                 path = ROOT / d["text_path"]
-                texts[d["text_path"]] = _norm(path.read_text(encoding="utf-8")) if path.exists() else ""
-            if snippet and snippet in texts[d["text_path"]]:
-                kind, url = d["doc_type"], d["final_url"] or d["url"]
+                raw = path.read_text(encoding="utf-8") if path.exists() else ""
+                texts[d["text_path"]] = (_norm(raw), {_norm(x).strip() for x in raw.splitlines()})
+        # A short bullet ("● Driver's license number*") is placed by a whole line, so the same words inside a sentence
+        # of the other document don't claim it.
+        whole = [d for d in company_docs if len(words) < 8 and " ".join(words) in texts[d["text_path"]][1]]
+        for d in whole or company_docs:
+            if snippet and snippet in texts[d["text_path"]][0]:
+                kind = d["doc_type"]
+                url, arch = live_and_archived(d["final_url"] or d["url"], d["url"] if WAYBACK.match(d["final_url"] or "") else "")
                 break
         kinds.append(kind)
         urls.append(url)
-    return kinds, urls
+        archived.append(arch)
+    return kinds, urls, archived
 
 
 def draw_sample(hits: pd.DataFrame, n: int, seed: int = SEED, manifest: pd.DataFrame | None = None) -> pd.DataFrame:
     """A random sample of hits to mark by hand. `matched` shows the exact words that triggered the item;
-    `doc` and `url` say where the evidence came from, to read it in context."""
+    `doc` and `url` say where the evidence came from, to read it in context (`archived_url`: the Wayback copy the text
+    was taken from, when the live page couldn't be fetched)."""
     patterns = {item: pattern for item, _, pattern in load_items()}
     sample = hits.sample(n=min(n, len(hits)), random_state=seed).reset_index(drop=True)
     sample["matched"] = [(m.group(0) if (m := patterns[i].search(e)) else "") if i in patterns else ""
                          for i, e in zip(sample["item"], sample["evidence"])]
-    sample["doc"], sample["url"] = source_links(sample, manifest) if manifest is not None else ("", "")
+    sample["doc"], sample["url"], sample["archived_url"] = source_links(sample, manifest) if manifest is not None else ("", "", "")
     sample["correct"] = ""      # fill Y if the evidence says the company collects this item, else N
     sample["note"] = ""
-    return sample[["company", "item", "matched", "category", "context", "evidence", "doc", "url", "correct", "note"]]
+    return sample[["company", "item", "matched", "category", "context", "evidence", "doc", "url", "archived_url", "correct", "note"]]
 
 
 def recall_estimate(counted: int, pool: int, miss_rate: float, low: float, high: float,
