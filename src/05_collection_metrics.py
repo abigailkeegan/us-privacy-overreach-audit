@@ -8,7 +8,9 @@ categories or "Other"). An item or category counts only in a *collection context
   confirms a collection verb that isn't negated and whose subject isn't the reader or a third party;
 * a line under a collection heading ("Information we collect", "What data do we gather?") — bullet
   lists there often have no verb;
-* a row of a CCPA disclosure table, unless its "collected?" column says No.
+* a row of a CCPA disclosure table, unless its "collected?" column says No, or a company's own table row under a
+  collection heading whose first cell names a kind of data;
+* "we use cookies / pixel tags / web beacons ...", for the tracking items only.
 
 Rights descriptions ("you can ask which categories we collected") and negations ("we do not collect")
 don't count.
@@ -98,10 +100,11 @@ COLLECTION_HEADING = re.compile(
     r"(information|data)\b.{0,25}\b(we|that we|you|is) (may |might |also )?(collect|gather|receive|obtain|provide|give)"
     r"|what (personal )?(information|data)\b.{0,20}\b(collect|gather)|categories of (personal )?(information|data)\b.{0,20}collect"
     r"|\bcollection of (personal )?(information|data)|\bautomatically collect|\b(information|data) (collected|gathered)\b"
-    r"|^\W*(personal )?(information|data) (collection|collected)\W*$"
+    r"|^\W*(\d+\W*)?(personal )?(information|data) (collection|collected)\W*$"     # "**1. Personal Information Collection**"
     r"|\bwe (may |might |also )?(collect|gather|obtain|receive|process|hold)\b|(information|data)\b.{0,25}\b(we|that we) (process|hold)\b", re.I)
-HEADING = re.compile(r"^(\d+\.\s*)?(#{1,6}\s|\*\*[^*]{2,120}\*\*:?$|__[^_]+__$)")
-BULLET = re.compile(r"^\s*([-*•▪◦·]|\d+[.)]\s|\(?[a-z]\)\s)")
+HEADING = re.compile(r"^(\d+\.\s*)?(#{1,6}(\s|$)|\*\*[^*]{2,120}\*\*:?$|__[^_]+__$)")   # a bare "#####" starts a new section too
+# PDF bullets: "" (a Wingdings bullet) and "o " sub-bullets ("o Government IDs. Identifiers such as ...").
+BULLET = re.compile(r"^\s*([-*•▪◦·]|o\s+(?=[A-Z])|\d+[.)]\s|\(?[a-z]\)\s)")
 # Information the reader gives the company is collection too ("you may provide your name ...").
 YOU_PROVIDE = re.compile(r"\byou (may |can |might |choose to |will |also )?(provide|give|submit|enter|upload)\b|\byou (may |can )?share\b[^.]{0,60}\bwith us\b", re.I)
 TO_OTHERS = re.compile(r"\b(third[- ]part|advertis|other users|friends|the public|publicly|partners)", re.I)
@@ -178,7 +181,7 @@ def unwrap(text: str) -> str:
     out = []
     for line in text.splitlines():
         s = line.strip()
-        if out and out[-1] and not out[-1].startswith("|") and s[:1].islower() \
+        if out and out[-1] and not out[-1].startswith("|") and s[:1].islower() and not BULLET.match(s) \
                 and not out[-1].rstrip().endswith((".", ":", ";", "!", "?")):
             out[-1] = out[-1].rstrip() + " " + s
         else:
@@ -187,7 +190,7 @@ def unwrap(text: str) -> str:
 # Descriptions of the reader's rights mention what a company "collected" without stating that it does.
 YOUR_RIGHTS = re.compile(r"\byou (may|can|might|have the right to|are entitled to|also have the right to)\b[^.]{0,30}"
                          r"\b(ask|request|know|access|obtain|receive a copy|find out)", re.I)
-NEGATED_COLLECTION = re.compile(r"\b(do|does|will|did)\s+not\s+((knowingly|intentionally|purposely|deliberately|actively)\s+)?(collect|gather|obtain|receive)|\bnever (collect|gather)"
+NEGATED_COLLECTION = re.compile(r"\b(do|does|will|did)\s+not\s+((knowingly|intentionally|purposely|deliberately|actively)\s+)?((solicit|request) (or|and) )?(collect|gather|obtain|receive)|\bnever (collect|gather)"
                                 r"|\bnot collected\b|\bno (personal )?(information|data) is collected"
                                 # refusals: "does not intend to collect", "we ask that you not send us sensitive data"
                                 r"|\b(do|does|will) not (intend|seek|wish|want|aim) to (collect|gather|obtain|receive|process)"
@@ -197,6 +200,12 @@ NEGATED_COLLECTION = re.compile(r"\b(do|does|will|did)\s+not\s+((knowingly|inten
 # Instructions for making a privacy request mention credentials and identity without describing collection.
 REQUEST_TALK = re.compile(r"\bverify (your|the) request|\bsubmit (a|your) (verifiable )?request|\btoll[- ]free\b"
                           r"|\bto exercise (these|your|any of these|this) rights?\b|\bauthorized agent", re.I)
+# Children's-privacy boilerplate ("If we learn that we have collected a child's personal information, we will delete it",
+# "We require your verifiable consent before collecting any of your child's information") describes what happens if
+# the company collects from a child, not that it does.
+CHILD_BOILERPLATE = re.compile(r"\b(if|when|should|in the event)\b[^.]{0,40}\b(learn|discover|become aware|receive actual knowledge|believe"
+                               r"|find out|have reason to believe|are notified)\b[^.]{0,80}\b(child|children|minors?|(under|younger than) (the age of |age )?1[3-8])\b"
+                               r"|\b(before|prior to) collecting\b[^.]{0,40}\bchild", re.I)
 # A notice for business contacts embedded in a consumer policy (Harley-Davidson's "B2B Notice") runs until its end marker.
 B2B_START = re.compile(r"\b(this|the) business[- ]to[- ]business (privacy )?notice\b|\(the [“\"]?(\*\*)?B2B (Privacy )?Notice", re.I)
 B2B_END = re.compile(r"\b(return to top|end) of (the )?B2B\b", re.I)
@@ -223,7 +232,29 @@ def load_items(path: Path = ITEMS_CSV) -> list[tuple[str, str, re.Pattern]]:
 
 
 LEAD_IN = re.compile(r"\b(we|has|have|may have|had)\b[^.]{0,40}\b(collect|obtain|gather|receiv)\w*\b[^.]{0,30}\bfollowing\b"
-                     r"|\bfollowing (categories|types|kinds) of (personal )?(information|data)\b[^.]{0,60}\b(collect|obtain|gather)", re.I)
+                     r"|\bfollowing (categories|types|kinds) of (personal )?(information|data)\b[^.]{0,60}\b(collect|obtain|gather)"
+                     r"|\b(we|that we)\b[^.]{0,20}\b(collect|obtain|gather|receiv)\w*\b[^.:]{0,60}\b(includes?|consists? of)\s*:\s*$", re.I)
+# A short line that only introduces a list ("Examples include:", "This includes:") continues what came before it:
+# the collection section it sits in, or the collection sentence just before it.
+LIST_INTRO = re.compile(r"^\W*((for )?examples?( of [^:]{0,40})?|this|these|they|it|such (information|data)|this (information|data))"
+                        r"\b[^.:]{0,30}\b(includes?|including|may include|can include|are|is|consists? of)( the following)?\s*:\s*$", re.I)
+WE_COLLECT = re.compile(r"\bwe\b[^.]{0,30}\b(collect|obtain|gather|receive)\w*", re.I)
+# A short sub-heading inside a collection section that names a kind of data ("**Device Information**", "**Information
+# Shared in Communication With Us**") keeps the section open and counts like the lines under it; one about sharing,
+# selling, keeping, protecting or another topic ends it.
+DATA_LABEL = re.compile(r"\b(information|data|details|identifiers?|content|records?|history|preferences)\b", re.I)
+OTHER_TOPIC = re.compile(r"\b(shar\w*|disclos\w*|sell|sale|sold|retain|retention|keep|secur\w*|protect\w*|transfer\w*|children|"
+                         r"minors|contact us|changes?|updates?|cookies?|how we|why we|sources?|third[- ]part\w*|rights?|choices?|"
+                         r"purposes?|use of|uses|request|deletion|access|international|storage|store|"
+                         # uses and processing ("How do we use personal information?"), data that isn't about you, and
+                         # policy sections that aren't about kinds of data ("Additional Information for California Residents")
+                         r"use|used|using|process\w*|how|what|why|when|where|de-?identified|non-personal|aggregated?|anonymi[sz]ed|"
+                         r"additional|other important|value|relationship|safeguards?|residents?|california|notice|policy|franchis\w*|others)\b", re.I)
+# "We use cookies and pixel tags to ...": the company stating it uses tracking technologies collects through them. Counts
+# for the tracking items only, with the company as subject.
+USES_TRACKING = re.compile(r"\bwe( and our [^.]{0,40})?,? (may |also |may also )?use\b[^.]{0,40}"
+                           r"\b(cookies|pixels?|pixel tags|web beacons|tracking technologies|clear gifs)\b", re.I)
+TRACKING_ITEMS = {"cookies", "pixels and web beacons", "cookie identifier"}
 
 
 # A line that starts a rights or choices item ("- **Right to Delete** ...", "Your Choices: ...").
@@ -240,12 +271,19 @@ def units(text: str) -> list[str]:
     into sentences first, so a check that skips a line (a refusal, request instructions) skips only its
     sentence."""
     out = []
-    for raw in unwrap(text).splitlines():
+    for raw in unwrap(text.replace("\u2019", "'")).splitlines():     # "driver’s license" matches like "driver's license"
         line = raw.strip()
         if not line:
             continue
         out.extend(rules.lines(line) if len(line) > 800 and not line.startswith("|") else [line])
     return [u.strip() for u in out if u.strip()]
+
+
+def off_practice(line: str) -> bool:
+    """Rights descriptions, request instructions and refusals ("we do not collect"): not a statement of collection.
+    "Subject to your choices, we collect ..." is a practice, not a description of choices."""
+    rights = rules.RIGHTS_TALK.search(re.sub(r"\bsubject to your (privacy )?choices\b", "", line, flags=re.I))
+    return bool(rights or YOUR_RIGHTS.search(line) or NEGATED_COLLECTION.search(line) or REQUEST_TALK.search(line))
 
 
 def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
@@ -257,6 +295,10 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
         if b2b or B2B_START.search(line):
             b2b = not B2B_END.search(line)
             continue
+        if CHILD_BOILERPLATE.search(line):             # drop only those sentences, not the paragraph
+            line = " ".join(x for x in rules.lines(line) if not CHILD_BOILERPLATE.search(x))
+            if not line:
+                continue
         if (neg := NEGATED_COLLECTION.search(line)) and (rest := DESPITE.search(line, neg.end())):
             line = line[rest.end():].strip()            # keep only what follows "however" / "but"
         if line.startswith("|"):
@@ -268,7 +310,12 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
                 header = cells
                 continue
             rights_row = rules.RIGHTS_TALK.search(line) or YOUR_RIGHTS.search(line) or REQUEST_TALK.search(line)
-            if has_cat and not rights_row and not about_non_customers(line):
+            # A company's own table under a collection heading ("| Preference data | ... your allergies ... |") names data
+            # without a CCPA category name: it counts when its first cell is a kind of data.
+            first = cells[0] if cells else ""
+            own_row = in_section and len(first.split()) <= 6 and bool(DATA_LABEL.search(first)) and not OTHER_TOPIC.search(first) \
+                and not PURPOSE_PHRASE.search(first)
+            if (has_cat or own_row) and not rights_row and not about_non_customers(line):
                 said_no = any(i < len(header) and "collected" in rules.column_kind(header[i]) and rules.NO_VALUE.match(cell)
                               for i, cell in enumerate(cells))
                 if not said_no and not NEGATED_COLLECTION.search(line):
@@ -282,6 +329,17 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
                 or bool(APPLYING.search(line) or APPLY_ANY.search(line))     # "When you apply for employment, we may collect:"
             category_sub = in_section and len(line.split()) <= 12 and any(rules._CAT_RE[c].search(line) for c in CATEGORIES) \
                 and not purpose_heading(line) and not CHOICES_HEADING.search(line) and not RIGHTS_LABEL.match(line)
+            topic = re.sub(r"\bshar\w*\b[^.]{0,30}\b(with|to) us\b", "", line, flags=re.I)   # "Information Shared in Communication With Us"
+            data_sub = in_section and len(line.split()) <= 6 and "?" not in line and bool(DATA_LABEL.search(line)) and not OTHER_TOPIC.search(topic) \
+                and not off_topic and not CHOICES_HEADING.search(line) and not RIGHTS_LABEL.match(line)
+            if LIST_INTRO.match(line) and not off_topic and not COLLECTION_HEADING.search(line):
+                # "Examples include:" keeps the section open, or opens a list after a collection sentence.
+                if not in_section and prose and WE_COLLECT.search(rules.lines(prose[-1])[-1]) and not purpose_heading(prose[-1]):
+                    in_section, section_context = True, "lead_in"
+                continue
+            if data_sub:            # "**Device Information**" under "Information we collect" names data and keeps it open
+                out.append((section_context, line))
+                continue
             if not category_sub:    # "Commercial information, including:" inside a collection section keeps it open
                 in_section = bool(COLLECTION_HEADING.search(line)) and not off_topic and not purpose_heading(line) \
                     and not USED_FOR.search(line)
@@ -294,9 +352,15 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
         if section_context == "lead_in" and (YOUR_RIGHTS.search(line) or REQUEST_TALK.search(line)
                                              or RIGHTS_LABEL.match(line)):
             in_section = False                          # a lead-in's list ends where the policy turns to rights or choices
-        if rules.RIGHTS_TALK.search(line) or YOUR_RIGHTS.search(line) or NEGATED_COLLECTION.search(line) \
-                or REQUEST_TALK.search(line):
-            continue
+        if off_practice(line):
+            # In a paragraph, only the sentences about rights, requests or refusals are skipped: "We use cookies and
+            # pixel tags to ... You can opt out ..." still says the company uses cookies.
+            # A kept sentence must state collection itself: the rest of a rights paragraph ("You can download the
+            # AppChoices app ...", "we will verify ... the email address you provide") stays skipped.
+            kept = [x for x in rules.lines(line) if not off_practice(x) and (WE_COLLECT.search(x) or USES_TRACKING.search(x))]
+            if not kept or not any(off_practice(x) for x in rules.lines(line)):
+                continue
+            line = " ".join(kept)
         if skip_section or about_non_customers(line):
             continue
         # A line ending in a collection lead-in ("... In particular, Weber has collected the following categories of
@@ -333,6 +397,9 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
     for sent in sentences:
         if YOU_PROVIDE.search(sent) and not COLLECT_RE.search(sent) and not TO_OTHERS.search(sent):
             out.append(("sentence", sent))
+        elif sent not in accepted and USES_TRACKING.search(sent) and not NEGATED_COLLECTION.search(sent) \
+                and not re.search(r"\bdo(es)? not use\b", sent, re.I):
+            out.append(("tracking", sent))      # counts for the tracking items only (see measure)
     return out
 
 
@@ -447,6 +514,8 @@ def measure(text: str, items, nlp) -> tuple[dict, list[dict]]:
             cells = rules.table_cells(line) if line.startswith("|") else [line]
             legal = [c for c in cells if legal_list(c)]
             for item, cat, pattern in items:
+                if context == "tracking" and item not in TRACKING_ITEMS:
+                    continue
                 if not (m := pattern.search(line)) or (item in found and found[item][3] == "statement"):
                     continue
                 in_head = bool(pattern.search(head))
@@ -460,6 +529,8 @@ def measure(text: str, items, nlp) -> tuple[dict, list[dict]]:
                 elif kind == "statement":               # upgrade an example to a statement
                     found[item] = [cat, context, evidence_window(line, m), kind]
             scope = " | ".join(head_phrase(c) if c in legal else c for c in cells)
+            if context == "tracking":       # "we use cookies to remember your location" names no location data
+                continue
             for cat in CATEGORIES:
                 if rules._CAT_RE[cat].search(scope):
                     found_cats.add(cat)
@@ -603,6 +674,8 @@ def recall_estimate(counted: int, pool: int, miss_rate: float, low: float, high:
 
 
 def score_sample(sample: pd.DataFrame) -> dict:
+    if "correct" not in sample and "policy_says_collected" in sample:   # the recall sample's clearer column name
+        sample = sample.rename(columns={"policy_says_collected": "correct"})
     marked = sample["correct"].astype(str).str.strip().str.upper().isin(["Y", "N"])
     s = sample[marked]
     k, n = int((s["correct"].str.strip().str.upper() == "Y").sum()), len(s)

@@ -564,3 +564,76 @@ def test_recall_estimate():
     est = cm.recall_estimate(counted=1000, pool=500, miss_rate=0.2, low=0.1, high=0.3, precision=0.9)
     assert round(est["recall"], 3) == round(900 / (900 + 100), 3)
     assert est["low"] < est["recall"] < est["high"]
+
+
+def test_score_sample_accepts_the_recall_column_name():
+    s = pd.DataFrame({"context": ["missed"] * 3, "policy_says_collected": ["Y", "N", "N"]})
+    assert cm.score_sample(s)["correct"] == 1
+
+
+def items_in(text):
+    return {h["item"] for h in measure(text)[1]}
+
+
+def test_numbered_collection_headings_pdf_bullets_and_curly_apostrophes():
+    assert "search history" in items_in("**1. Personal Information Collection**\nPersonal Information includes:\n- your search history\n")
+    pdf = ("Categories of Personal Data We Collect\nWe collect the following types of personal data:\n"
+           "o Government IDs. Identifiers such as driver’s license and passport information\n")
+    assert "driver's license" in items_in(pdf)
+
+
+def test_examples_include_continues_a_collection_sentence():
+    text = ("Information Collected Automatically\nWe may automatically collect information about your device and usage.\n"
+            "Examples include:\n- IP address\n- Device identifiers\n")
+    assert {"IP address", "device identifier"} <= items_in(text)
+    prose = "We collect information when you use the app.\n\nExamples include:\n- IP address\n"
+    assert "IP address" in items_in(prose)
+    purpose = "We use your information for many reasons.\n\nExamples include:\n- IP address\n"
+    assert "IP address" not in items_in(purpose)
+
+
+def test_data_subheadings_keep_a_collection_section_open():
+    text = ("## What Information Do We Collect?\n**Information Shared in Communication With Us**\n- Contents of chats\n"
+            "**Device Information**\nIP address, unique device identifiers\n")
+    found = items_in(text)
+    assert {"device information", "IP address", "device identifier"} <= found
+    uses = "## Information We Collect\n- Your email address\n**How We Use Your Information**\n- your phone number for reminders\n"
+    assert "phone number" not in items_in(uses)
+
+
+def test_company_tables_under_a_collection_heading():
+    text = ("The personal data that we process about you will mainly fall into one of the following categories:\n"
+            "| Preference data |  | Information such as your allergies and interests |\n")
+    assert "allergies and dietary needs" in items_in(text)
+    assert "allergies and dietary needs" not in items_in("## Contact us\n| Preference data | your allergies |\n")
+
+
+def test_we_use_cookies_counts_for_tracking_items_only():
+    found = items_in("We use technologies like cookies and pixel tags to remember your location and improve our Services.")
+    assert {"cookies", "pixels and web beacons"} <= found and "location" not in found
+    assert "cookies" not in items_in("Third parties use cookies on their own sites.")
+    assert "cookies" not in items_in("We do not use cookies.")
+
+
+def test_rights_sentences_skip_only_themselves_in_a_paragraph():
+    para = ("Cookies and other technologies. We use technologies like cookies to provide our Services. "
+            "You can opt out of some cookies in your browser.")
+    assert "cookies" in items_in(para)
+    assert "demographic information" in items_in("Subject to your choices, we collect geodemographic information about you.")
+    rights = ("You can opt out of interest-based ads. Ads may then be less relevant to your interests. "
+              "We will verify the email address you provide.")
+    assert not items_in(rights) & {"interests", "email address"}
+
+
+def test_childrens_privacy_boilerplate_is_not_collection():
+    text = ("We collect your name. If we learn that we have collected personal information from a child under 13, "
+            "we will delete it. We do not knowingly solicit or collect information from children under the age of 13.")
+    found = items_in(text)
+    assert "name" in found and not found & {"age or date of birth", "children's information"}
+
+
+def test_new_item_wordings():
+    found = items_in("We collect content you contribute such as images, text, and videos, the URLs of any pages you visit, "
+                     "comments you post in online forums, and geodemographic information.")
+    assert {"photos", "video recordings", "pages viewed", "user content", "demographic information"} <= found
+    assert "product and device usage data" in items_in("We collect data to analyze how the appliance operates.")

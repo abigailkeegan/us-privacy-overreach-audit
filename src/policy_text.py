@@ -2,7 +2,8 @@
 assembly, and the grammar check that a collection verb's subject is the company.
 
 These were first written for earlier extraction approaches (see METHODOLOGY.md, "Approaches tried and dropped") and
-moved here unchanged when those were removed.
+moved here unchanged when those were removed. The cut of embedded employee/applicant notices (drop_staff_notices) was
+added after the recall sample.
 """
 
 import re
@@ -109,6 +110,47 @@ def _mostly_inside(text: str, other: str, share: float = 0.8) -> bool:
     return bool(a) and len(a & _shingles(other)) >= share * len(a)
 
 
+# A notice for the company's employees, contractors or job applicants embedded in a consumer page (KinderCare's legal page
+# ends with its "Employee and Contractor Privacy Policy"; Driven Brands' privacy center holds a "Privacy Notice for U.S.
+# Applicants and Employees") describes data about staff, not customers, and is cut from the company's text.
+_WORKFORCE = r"\b(employees?|employment|(job )?applicants?|candidates?|contractors?|personnel|workforce|staff|workers?|human resources)\b"
+STAFF_NOTICE = re.compile(_WORKFORCE + r"[^\n]{0,50}\b(privacy )?(notice|policy|addendum|statement)\b"
+                          r"|\b(notice|policy|addendum|statement) for\b[^\n]{0,30}" + _WORKFORCE, re.I)
+_STAFF_WORDS = re.compile(_WORKFORCE, re.I)
+_CUSTOMERS = re.compile(r"\b(customers?|consumers?|users?|visitors?|guests?|members?|patients?|shoppers?)\b", re.I)
+_DOC_TITLE = re.compile(r"\b(notice|policy|addendum|terms|statement)\b", re.I)     # not "Privacy Rights and Choices"
+
+
+def _heading_level(line: str) -> int | None:
+    """Markdown headings 1-6; a bold-only or all-caps title line is 7 (below every markdown level); None if not a heading."""
+    if m := re.match(r"^(#{1,6})\s*\S", line):
+        return len(m.group(1))
+    words = line.split()
+    if re.fullmatch(r"\*\*[^*]{2,150}\*\*:?", line) or (line.isupper() and 2 <= len(words) <= 15 and not line.startswith(("-", "*", "|"))):
+        return 7
+    return None
+
+
+def drop_staff_notices(text: str) -> str:
+    """The text without notices for employees, contractors or applicants: each runs from its title heading to the next
+    heading at the same or a higher level that titles another (non-staff) document, or to the end."""
+    out, cut_level = [], None
+    for line in text.splitlines():
+        s = line.strip()
+        level = _heading_level(s)
+        if level is not None:
+            title = s.strip("#* :")
+            staff = bool(STAFF_NOTICE.search(title)) and not _CUSTOMERS.search(title)
+            if cut_level is None and staff:
+                cut_level = level
+                continue
+            if cut_level is not None and level <= cut_level and _DOC_TITLE.search(title) and not _STAFF_WORDS.search(title):
+                cut_level = None
+        if cut_level is None:
+            out.append(line)
+    return "\n".join(out)
+
+
 def company_texts(manifest: pd.DataFrame, companies: list[str] | None = None) -> dict[str, str]:
     """Policy + state notice text per company (quality ok only)."""
     ok = manifest[(manifest["quality"] == "ok") & (manifest["text_path"] != "")]
@@ -118,7 +160,7 @@ def company_texts(manifest: pd.DataFrame, companies: list[str] | None = None) ->
     for company, docs in ok.groupby("company", sort=False):
         parts = []
         for path in dict.fromkeys(docs.sort_values("doc_type")["text_path"]):   # policy first; no duplicates
-            text = (ROOT / path).read_text(errors="replace")
+            text = drop_staff_notices((ROOT / path).read_text(errors="replace"))
             # A state notice that is the policy itself, or a section of it (a "#california" link whose section
             # wasn't extracted separately), would count the same words twice.
             if any(_mostly_inside(text, p) for p in parts):

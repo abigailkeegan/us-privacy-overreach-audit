@@ -38,3 +38,17 @@ def test_company_texts_counts_a_duplicate_state_notice_once(tmp_path, monkeypatc
     texts = pt.company_texts(m)
     assert texts["A"].count("We collect identifiers") == 1
     assert "different text" in texts["B"]
+
+
+def test_staff_notices_are_cut_to_the_next_document():
+    text = ("## Privacy Policy for Customers\nWe collect your email.\n## Privacy Notice for U.S. Applicants and Employees\n"
+            "## 1. Personal Data We Collect\nYour salary.\n## Privacy Rights and Choices\nMore staff text.\n"
+            "## Terms of Use\nTerms text.\n")
+    out = pt.drop_staff_notices(text)
+    assert "We collect your email." in out and "Terms text." in out
+    assert "salary" not in out and "More staff text" not in out
+    # a title that covers customers too is not cut, nor is a bullet linking to a staff notice
+    both = "## Privacy Policy for U.S. Customers & Privacy Notice for U.S. Applicants and Employees\nIntro.\n- Applicant Privacy Notice\n"
+    assert pt.drop_staff_notices(both) == both.rstrip("\n")
+    sub = "### Job Applicant Privacy Addendum\n**Personal Information We Collect**\nResume.\n**Your Privacy Rights**\nStaff rights.\n"
+    assert "Resume" not in pt.drop_staff_notices(sub) and "Staff rights" not in pt.drop_staff_notices(sub)

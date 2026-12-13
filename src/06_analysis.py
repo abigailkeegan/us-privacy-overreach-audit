@@ -22,6 +22,10 @@ Models: ordinary least squares with heteroskedasticity-robust (HC3) standard err
     measure ~ tier + log(words) + has_state_notice + partly_exempt,
 Tier 1a (offline products and food) is the reference. A Poisson model gives the same comparison as a
 robustness check. Companies that are partly exempt under GLBA/HIPAA are also dropped in a sensitivity run.
+
+A further sensitivity run counts the items stage 5 leaves out as legal lists (California's protected-classes list,
+the sensitive-information definition and similar text pasted from a law; kind `legal_list` in
+data/collection_items.csv), to check that the legal-list rule doesn't drive the tier comparison.
 """
 
 import argparse
@@ -40,6 +44,7 @@ from statsmodels.stats.multitest import multipletests
 ROOT = Path(__file__).resolve().parent.parent
 METRICS_CSV = ROOT / "data" / "collection_metrics.csv"
 URLS_CSV = ROOT / "data" / "companies_urls_500.csv"
+ITEMS_CSV = ROOT / "data" / "collection_items.csv"      # item-level hits from stage 5 (quotes policy text; not in git)
 OUT = ROOT / "data" / "analysis"
 FIG = ROOT / "figures"
 SEED = 20261203
@@ -98,11 +103,11 @@ def tier_summary(d: pd.DataFrame) -> pd.DataFrame:
 FORMULA = "{y} ~ C(tier, Treatment('Tier 1a')) + log_words + has_state_notice + partly_exempt"
 
 
-def tier_models(d: pd.DataFrame, sample: str = "all") -> pd.DataFrame:
+def tier_models(d: pd.DataFrame, sample: str = "all", measures: list[str] = MEASURES) -> pd.DataFrame:
     """Tier effects (vs Tier 1a) for every measure, OLS with HC3 errors, plus a Poisson check and a joint
     test that all tier effects are zero."""
     rows = []
-    for y in MEASURES:
+    for y in measures:
         formula = FORMULA.format(y=y)
         if d["partly_exempt"].nunique() == 1:           # the sensitivity run without partly exempt companies
             formula = formula.replace(" + partly_exempt", "")
@@ -122,6 +127,22 @@ def tier_models(d: pd.DataFrame, sample: str = "all") -> pd.DataFrame:
                          "joint_tier_p": float(joint.pvalue), "log_words_coef": ols.params["log_words"],
                          "r2": ols.rsquared, "n": int(ols.nobs)})
     return pd.DataFrame(rows)
+
+
+LEGAL_MEASURES = ["items", "sensitive_items"]
+
+
+def with_legal_lists(d: pd.DataFrame, hits: pd.DataFrame) -> pd.DataFrame:
+    """`items` and `sensitive_items` with the items left out as legal lists added back. Stage 5 records a legal_list
+    hit only for an item the company doesn't otherwise name, so adding them never counts an item twice."""
+    from policy_text import SENSITIVE
+    legal = hits[hits["kind"] == "legal_list"]
+    extra = legal.groupby("company").size()
+    extra_sensitive = legal[legal["category"].isin(SENSITIVE)].groupby("company").size()
+    out = d.copy()
+    out["items"] = out["items"] + out["company"].map(extra).fillna(0).astype(int)
+    out["sensitive_items"] = out["sensitive_items"] + out["company"].map(extra_sensitive).fillna(0).astype(int)
+    return out
 
 
 def category_by_tier(d: pd.DataFrame) -> pd.DataFrame:
@@ -257,6 +278,12 @@ def main() -> None:
     summary = tier_summary(d)
     models = pd.concat([tier_models(d), tier_models(d[d["partly_exempt"] == 0], sample="excluding partly exempt"),
                         tier_models(d[~borderline(d)], sample="tier 1a without borderline connected brands")])
+    legal = None
+    if ITEMS_CSV.exists():
+        legal = with_legal_lists(d, pd.read_csv(ITEMS_CSV, usecols=["company", "category", "kind"]))
+        models = pd.concat([models, tier_models(legal, sample="counting legal-list items", measures=LEGAL_MEASURES)])
+    else:
+        print(f"{ITEMS_CSV.relative_to(ROOT)} not found (run stage 5): skipping the legal-list sensitivity run.")
     cats = category_by_tier(d)
     outs = outliers(d)
     summary.to_csv(OUT / "tier_summary.csv", index=False)
@@ -273,6 +300,12 @@ def main() -> None:
     print("\nDifference vs Tier 1a after controlling for length (OLS, HC3):")
     show = models[models["sample"] == "all"][["measure", "tier", "difference_vs_1a", "ci_low", "ci_high", "p", "joint_tier_p"]]
     print(show.round(3).to_string(index=False))
+    if legal is not None:
+        added = int((legal["items"] - d["items"]).sum())
+        print(f"\nCounting legal-list items ({added} items added across {int((legal['items'] > d['items']).sum())} companies):")
+        show = models[models["sample"].isin(["all", "counting legal-list items"]) & models["measure"].isin(LEGAL_MEASURES)]
+        print(show[["sample", "measure", "tier", "difference_vs_1a", "ci_low", "ci_high", "p", "joint_tier_p"]]
+              .round(3).to_string(index=False))
     print(f"\nWrote {OUT.relative_to(ROOT)}/ and figures/.")
 
 

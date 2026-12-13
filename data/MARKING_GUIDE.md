@@ -105,6 +105,11 @@ Physical or mental health, including health data inferred from other data.
 ### Identifiers
 - **username:** user name, screen name, handle, account name/number or ID.
 
+### Website activity
+- **mouse movements and keystrokes:** mouse movements, clicks, scrolling or typing on the site. Y if the
+  company says it uses **session replay** on its own site: session replay tools record exactly these, so
+  naming the tool is enough. N if session replay is only described in general.
+
 ## Saving and scoring
 
 Save as CSV ("Use Text CSV Format"). Then:

@@ -52,7 +52,7 @@ Wingstop,Fast Food,Tier 1a,,curated,none,https://www.wingstop.com/,Q8025339,wiki
 Raising Cane's,Fast Food,Tier 1a,,curated,none,https://www.raisingcanes.com/,Q7285144,wikidata,403,https://www.raisingcanes.com/privacy-policy/,https://www.raisingcanes.com/privacy-policy/#California-Notice-At-Collection,wayback,strong,False,True,,
 Whataburger,Fast Food,Tier 1a,,curated,none,https://whataburger.com/,Q376627,wikidata,200,https://whataburger.com/home/privacypolicy,,website_rendered,strong,False,True,,
 Culver's,Fast Food,Tier 1a,,curated,none,https://www.culvers.com/,Q1143589,wikidata,200,https://www.culvers.com/legal/privacy-policy,,search,strong,False,True,80,
-In-N-Out Burger,Fast Food,Tier 1a,,curated,none,https://www.innoutburger.com,,guessed,unreachable,https://www.in-n-out.com/privacy-policy,https://www.hellowarrant.com/regulations/california-privacy-protection-agency-cppa-cal-civ-code-1798-100-a,search,none,True,True,20,
+In-N-Out Burger,Fast Food,Tier 1a,,curated,none,https://www.innoutburger.com,,guessed,unreachable,https://www.in-n-out.com/privacy-policy,,search,none,False,True,20,True
 Zaxby's,Fast Food,Tier 1a,,curated,none,http://www.zaxbys.com,Q8067525,wikidata,403,https://zaxbys.com/legal/privacy-policy,,search,strong,False,True,80,
 Jersey Mike's,Fast Food,Tier 1a,,curated,none,https://www.jerseymikes.com,,guessed,403,https://www.jerseymikes.com/privacy-policy,https://www.jerseymikes.com/privacy-policy#special-information-for-california-residents,wayback,strong,True,True,,
 Jimmy John's,Fast Food,Tier 1a,,curated,none,https://www.jimmyjohns.com/,Q1689380,wikidata,200,https://www.jimmyjohns.com/privacy-policy,,website_rendered,strong,False,True,,
@@ -101,7 +101,7 @@ Philips Hue,Smart Home,Tier 1b,,curated,none,https://www.philips-hue.com/en-us,Q
 Ring,Smart Home Security,Tier 1b,ring.com,curated,none,https://ring.com/,Q5297222,wikidata,200,https://ring.com/privacy-notice,https://ring.com/ccpa-disclosures?srsltid=AfmBOorVUPMFwFNqTElDKS-,manual,strong,False,,,True
 Nest (Google),Smart Home,Tier 1b,google.com,curated,none,https://www.google.com/,,official_domain,200,https://www.google.com/intl/en/policies/privacy/,,website,strong,False,,,
 Ecobee,Smart Home,Tier 1b,,curated,none,https://www.ecobee.com/en-us/,,guessed,200,https://www.ecobee.com/en-us/privacy-policy/,,website,strong,True,,,
-Chamberlain MyQ,Smart Home,Tier 1b,,curated,none,https://www.chamberlainmyq.com,,guessed,unreachable,https://www.chamberlain.com/privacy-notice,https://www.law.cornell.edu/regulations/california/11-CCR-7012,search,strong,True,True,80,
+Chamberlain MyQ,Smart Home,Tier 1b,,curated,none,https://www.chamberlainmyq.com,,guessed,unreachable,https://www.chamberlain.com/privacy-notice,,search,strong,False,True,80,True
 Yale Home,Smart Locks,Tier 1b,,curated,none,https://shopyalehome.com/,,guessed,200,https://shopyalehome.com/pages/privacy-center,,website,strong,True,,,
 Wyze,Smart Home Security,Tier 1b,,curated,none,https://www.wyze.com/,Q66068428,wikidata,200,https://www.wyze.com/policies/privacy-policy,https://www.wyze.com/policies/privacy-policy#g,website,strong,False,,,
 Arlo,Smart Home Security,Tier 1b,arlo.com,curated,none,https://www.arlo.com/en-us,,official_domain,200,https://us.arlo.com/pages/privacy-notice,,website_common_path,strong,False,,,True
@@ -443,7 +443,7 @@ Etsy,Online Marketplace,Tier 3,,curated,none,https://www.etsy.com,,guessed,403,h
 Temu,Online Marketplace,Tier 3,,curated,none,https://www.temu.com/,Q114258161,wikidata,200,https://www.temu.com/privacy-and-cookie-policy.html?title=Privacy%20%26%20Cookie%20Policy&_bg_fs=0,,website_rendered,strong,False,True,,True
 Shein,Online Marketplace,Tier 3,,curated,none,https://us.shein.com/?cdn_rsite=cf&ref=www&rep=dir&ret=us,Q107377209,wikidata,200,https://us.shein.com/Privacy-Security-Policy-a-282.html,,website_rendered,strong,False,True,,
 Poshmark,Online Marketplace,Tier 3,,curated,none,https://poshmark.com/,Q17051868,wikidata,200,https://poshmark.com/privacy#privacy-policy,https://poshmark.com/privacy#california-privacy-notice,manual,strong,False,,,True
-Mercari,Online Marketplace,Tier 3,,curated,none,https://www.mercari.com,,guessed,403,https://www.mercari.com/us/help_center/topics/account/policies/mercari-privacy-policy/,https://oag.ca.gov/privacy/ccpa,search,strong,True,True,85,
+Mercari,Online Marketplace,Tier 3,,curated,none,https://www.mercari.com,,guessed,403,https://www.mercari.com/us/help_center/topics/account/policies/mercari-privacy-policy/,,search,strong,False,True,85,True
 OfferUp,Online Marketplace,Tier 3,,curated,none,https://offerup.com/,Q22907444,wikidata,200,https://offerup.com/privacy,https://about.offerup.com/state-privacy,website_common_path,strong,False,,,
 Fetch Rewards,Shopping Rewards,Tier 3,,curated,none,https://fetch.com/,,guessed,200,https://fetch.com/privacy-policy,https://fetch.com/privacy-policy#privacy-disclosure,website,strong,True,,,
 Ibotta,Shopping Rewards,Tier 3,,curated,none,https://ibotta.com/,Q28133993,wikidata_low_notability,200,https://legal.ibotta.com/policies?name=ibotta-privacy-policy,,manual,strong,False,,,True

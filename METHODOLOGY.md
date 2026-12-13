@@ -220,6 +220,7 @@ Spot-check results:
 | 2 (2026-12-02) | 50 new hits, 46 companies, after the round-1 fixes | 43/50 = 86% (74–93%) | table 7/12, section 25/26, sentence 8/12 | 7 errors: job-applicant sentences the round-1 filter missed (2); "device information" counted as device model; a "Collected? NO" row counted (bold table header not recognised); bare "click" ("click here"); web server "log files" counted as crash data; "if you wish to receive notifications" read as collection |
 | 3 (2026-12-02) | 50 new hits, 47 companies, after the round-2 fixes | 49/50 = 98% (90–100%) | table 15/15, section 21/22, sentence 13/13 | 1 error: "please review" (a verb) counted as user content |
 | 4 (2026-12-03) | 50 new hits, 47 companies, after the rebuild (statement / example / legal list) | 47/50 = 94% (84–98%); statements 40/42, examples 6/7 | table 10/11, section 30/32, sentence 7/7 | 3 errors: Hertz "preferences and usage information" (rental usage) counted as app usage; "Ancestry" (the company's name) counted as national origin; Rivian's vehicle "thermal information" counted as thermal sensory data. One more row was the wrong company: bluesky.com is a planner shop, not the Bluesky social network |
+| Recall (2026-12-13) | 50 uncounted company–item pairs (`--kind missed`), marked "does the policy say anywhere that the company collects this?" | recall 80% (78–83%); 35/50 = 70% (56–81%) of uncounted pairs were real misses | — | see **Recall** below; about 81% without two implied-holding calls (Arlo, Washington Post) |
 
 Fixes after round 1: the school-records pattern needs an education context for "transcript"; the
 "smart home device data" item became "connected device data" and needs data from connected devices,
@@ -317,6 +318,54 @@ needs wording about using, redeeming, clipping or saving them ("whether you used
 associated with your account"). A first, narrower coupon pattern dropped about 60 hits, a third of them real records of
 coupon use; it was widened before rerunning. All hits marked correct in the eight samples are still counted.
 
+**Recall (2026-12-13).** Precision says nothing about items the measures miss. To estimate those, stage 5 also lists
+every lexicon item whose words appear somewhere in a company's documents but which wasn't counted for that company
+(`data/collection_missed.csv`, 5,400 company–item pairs, against 16,060 counted hits). A random 50 of them
+(`--sample 50 --kind missed`) were marked Y if the policy says *anywhere* that the company collects the item (a real
+miss), N if it doesn't (the words appear only in a heading, a definition, the law's own list, a setting the reader
+changes, or a page that isn't the company's). **35/50 were real misses (70%, 95% CI 56–81%), so recall is about 80%
+(95% CI 78–83%)**: roughly 3,800 real items missed against about 15,100 counted correctly (precision 94%). Two of the
+35 are implied rather than stated (Arlo lets you designate emergency contacts; the Washington Post sends newsletters
+based on your preferences); without them, 33/50 = 66% and recall is 81% (78–84%). The interval reflects only the
+sample of misses (precision is held at 94%), and recall is relative to the lexicon: data a policy names in words no
+lexicon item matches is outside the pool. The misses had many small causes rather than one — wording a pattern lacked
+("pages you visit", "images" you contribute, "geodemographic"), collection stated with a verb that isn't a collection
+verb ("we use cookies"), sentences skipped whole because another sentence in the paragraph mentioned opting out or
+"your choices", headings with a section number ("**1. Personal Information
+Collection**"), company-style tables without CCPA category names, sub-headings that name an item, PDF "o " bullets,
+and "Examples include:" lists — and each was fixed separately (below). Two more were implied, not stated, and are
+left as misses. The N's were mostly first mentions in headings
+or definitions where the item is collected nowhere, and three state notices taken from third-party sites (below).
+
+**Fixes after the recall sample (2026-12-13).** One at a time, each compared with the marked samples and the run
+before it: (1) notices for employees, contractors or job applicants inside a consumer page are cut from the company's
+text, from their title heading to the next document title at the same level (or the end): KinderCare's legal page ends
+with its "Employee and Contractor Privacy Policy" (the sample's KinderCare row came from it), and Whisker, Victoria's
+Secret, Stater Bros, Massage Envy's state notice and Driven Brands' privacy center (Take 5 Oil Change, whose second half
+is a notice for applicants and employees) hold similar notices; a scan of every saved document found no others. Their
+word counts fall by 120–3,500. (2) Collection headings may carry a section number ("**1. Personal Information
+Collection**"); PDF bullets ("o ", "") and curly apostrophes ("driver’s license") read like their plain forms.
+(3) A line that only introduces a list ("Examples include:") continues the collection section, or the collection
+sentence, before it; a short sub-heading naming a kind of data ("**Device Information**", "**Information Shared in
+Communication With Us**") keeps a collection section open and counts like the lines under it, unless it is about use,
+sharing, keeping, rights, sources or another topic; and a company's own table under a collection heading counts when
+its first cell names a kind of data ("| Preference data | … your allergies … |"), without a CCPA category name.
+(4) "We use cookies / pixel tags / web beacons …" counts, for the tracking items only. (5) In a paragraph, a sentence
+about rights, requests or refusals skips only itself; the paragraph's other sentences still count when they say the
+company collects or uses tracking technologies ("We use technologies like cookies and pixel tags … You can opt out …"),
+and "subject to your choices, we collect …" isn't rights talk. (6) Item wording: "pages you visit" and "URLs of any
+pages", images and videos you contribute or upload, "photos, videos", "commenting on" and online forums, how an
+appliance operates, "geodemographic". (7) Children's-privacy boilerplate ("If we learn that we have collected personal
+information from a child under 13, we will delete it", "we do not knowingly solicit or collect …") no longer counts; it
+had counted "age or date of birth" for 11 companies. A first version of (3) kept sections open through headings about
+use ("How do we use personal information?", "We use your personal information to:") and was narrowed; a first version
+of (5) counted any remaining sentence of a rights paragraph ("You can download the AppChoices app …") and now needs a
+collection statement. Ticketmaster's disclosure table (categories marked only as disclosed to recipients) still doesn't
+count as collection. Together these added 570 hits and removed 41 (30 from staff notices, 11 boilerplate), changing
+300 companies' item counts (mean +1.0) and 56 companies' breadth; every hit marked correct in the nine samples is still
+counted, 14 of the 35 sampled misses are now counted, and none of the 15 non-misses. The added hits haven't been
+spot-checked, and recall hasn't been re-estimated: the 80% above describes the measures before these fixes.
+
 ### What a policy says vs. what a company collects
 
 A policy can show only what a company **says** it collects or may collect, never what it actually collects
@@ -370,7 +419,11 @@ Brunswick). Because these changes
 added about 1,200 hits that no sample has checked, a fresh spot-check of the rebuilt measures is the precision to
 report (round 4, above).
 
-**Data quality.** Companies with almost no items flagged documents that weren't privacy policies but had passed the text-quality check (a parked domain's policy for Sony PlayStation, Vimeo's Seller Addendum, a Rivian blog post, Booking.com's terms). Those are corrected before analysis.
+**Data quality.** Companies with almost no items flagged documents that weren't privacy policies but had passed the text-quality check (a parked domain's policy for Sony PlayStation, Vimeo's Seller Addendum, a Rivian blog post, Booking.com's terms). Those are corrected before analysis. The recall sample (2026-12-09) found three "state notices" that were third-party
+pages, picked up by the web-search fallback: In-N-Out's was a hellowarrant.com summary of the CCPA regulations,
+Chamberlain MyQ's the regulation text on law.cornell.edu, and Mercari's the California Attorney General's CCPA page.
+They are dropped in `url_review.csv` (state notice `none`); each company's California section is in its own policy.
+Only their word counts changed.
 
 ## 5. Analysis
 
@@ -378,7 +431,9 @@ report (round 4, above).
 reference), log policy length, whether the company has a state notice, and partial GLBA/HIPAA exemption, by ordinary least
 squares with robust (HC3) errors, with a joint test of all tier differences and a Poisson model as a check. The same models
 are rerun without partly exempt companies and without tier 1a's borderline brands (smart kitchen, appliances, audio,
-personal care and fitness devices), and both item measures (`items`, `items_strict`) are analysed side by side. Category
+personal care and fitness devices), and `items` and `sensitive_items` are rerun counting the items left out as legal
+lists (the law's own lists pasted into a policy, §4), so the legal-list rule's effect on the tier comparison is visible;
+both item measures (`items`, `items_strict`) are analysed side by side. Category
 prevalence by tier is tested with chi-square tests, adjusted for 21 comparisons (Benjamini–Hochberg). Companies furthest
 above or below what their policy length predicts are listed as outliers. Outputs are in `data/analysis/` and `figures/`.
 

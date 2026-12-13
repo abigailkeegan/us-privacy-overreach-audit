@@ -55,3 +55,20 @@ def test_category_by_tier_flags_only_real_differences():
 def test_median_ci_brackets_the_median():
     med, lo, hi = an.median_ci(pd.Series(range(101)))
     assert med == 50 and lo < 50 < hi
+
+
+def test_legal_list_sensitivity_adds_only_left_out_items():
+    d = synthetic(0, n=5)
+    first, second = d["company"].iloc[0], d["company"].iloc[1]
+    hits = pd.DataFrame({"company": [first, first, first, second],
+                         "category": ["Protected classifications", "Genetic data", "Identifiers", "Genetic data"],
+                         "kind": ["legal_list", "legal_list", "statement", "legal_list"]})
+    out = an.with_legal_lists(d, hits).set_index("company")
+    base = d.set_index("company")
+    assert out.loc[first, "items"] == base.loc[first, "items"] + 2
+    assert out.loc[first, "sensitive_items"] == base.loc[first, "sensitive_items"] + 1
+    assert out.loc[second, "items"] == base.loc[second, "items"] + 1
+    rest = base.index.difference([first, second])
+    assert (out.loc[rest, "items"] == base.loc[rest, "items"]).all()
+    models = an.tier_models(an.with_legal_lists(d, hits), sample="counting legal-list items", measures=an.LEGAL_MEASURES)
+    assert set(models["measure"]) == set(an.LEGAL_MEASURES)
