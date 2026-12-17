@@ -197,10 +197,10 @@ PDFs are downloaded and converted to text (`pypdf`). Scanned, image-only PDFs yi
 | :--- | :--- |
 | `breadth` | CCPA categories collected (0–21) |
 | `sensitive_breadth` | of the 10 sensitive (CPRA) categories |
-| `items` | distinct specific data items the policy names as collected (granularity) |
-| `items_strict` | of those, items named in a direct statement, not only as an example of a CCPA category |
+| `items` | distinct specific data items the policy lists as collected, i.e. says the company collects or may collect (granularity) |
+| `items_strict` | of those, items listed in a direct statement, not only as an example of a CCPA category |
 | `sensitive_items` | items in sensitive categories |
-| `sensitive_items_strict` | sensitive items named in a direct statement |
+| `sensitive_items_strict` | sensitive items listed in a direct statement |
 | `other_items` | items outside the CCPA categories (vehicle telemetry, appliance usage…) |
 | `source_*` | whether data comes from you, automatically, from third parties, from data brokers |
 
@@ -275,7 +275,7 @@ Frigidaire's and Vimeo's old state-notice URLs now redirect to their policies or
 once. Dyson's new save was complete, but its whole page sits inside one ASP.NET `<form>`, and the extractor removed forms (meant
 for search boxes and sign-up popups); it now keeps a form that holds at least half the page's text, which changed no other
 document. Weber's main privacy page says nothing about collection, so Weber is measured from its California notice. That notice
-was counted as naming 0 items because its list follows a long paragraph that ends "Weber has collected the following
+was counted as listing 0 items because its list follows a long paragraph that ends "Weber has collected the following
 categories of personal information …:". A paragraph whose last sentence is such a lead-in now opens the list below it
 (unless the lead-in is about job applicants, employees or the application process, or introduces purposes). This added
 190 hits at 30 companies (Verizon, Monster Beverage, Best Buy, Texas Roadhouse, Trader Joe's, …). Hits from these
@@ -292,7 +292,7 @@ counts as a list item stopped lines like "A. Information We Collect" from openin
 (`shared_policies.csv`). The tier comparison was rerun with and without these companies and without tier 1a's borderline
 brands (`data/analysis/tier_models.csv`); the item results don't change.
 
-**Low-outlier check (2026-12-04).** The companies naming far fewer items than their policy length predicts were
+**Low-outlier check (2026-12-04).** The companies listing far fewer items than their policy length predicts were
 checked by hand. Fixes: (1) 78 companies had their state notice counted twice in the length control, because the notice
 was the policy itself or a section of it (a "#california" link); a document whose 8-word sequences are at least 80%
 inside one already counted is now skipped. Item counts were unaffected; word counts fell (median 7,260 → 6,906).
@@ -303,7 +303,7 @@ as a sub-heading inside a collection section ("Commercial information, including
 and headings that introduce purposes ("We collect and use personal data for the following purposes:") no longer open a
 collection list (Expedia, eBay and Adobe had purpose bullets counted as data). Together these added 482 hits at 116
 companies and removed 61; every hit marked correct in the seven spot-check samples is still counted. These additions
-have not been spot-checked as a group. They change one result: counting examples, tiers 1b and 3 now name about 2 fewer
+have not been spot-checked as a group. They change one result: counting examples, tiers 1b and 3 now list about 2 fewer
 items than tier 1a (borderline significant), while counting direct statements only there is still no difference.
 Remaining low outliers are mostly real (Polestar's and Dyson's policies point to separate product notices) or a known
 limit (Audi's California notice is a PDF table).
@@ -327,7 +327,7 @@ changes, or a page that isn't the company's). **35/50 were real misses (70%, 95%
 (95% CI 78–83%)**: roughly 3,800 real items missed against about 15,100 counted correctly (precision 94%). Two of the
 35 are implied rather than stated (Arlo lets you designate emergency contacts; the Washington Post sends newsletters
 based on your preferences); without them, 33/50 = 66% and recall is 81% (78–84%). The interval reflects only the
-sample of misses (precision is held at 94%), and recall is relative to the lexicon: data a policy names in words no
+sample of misses (precision is held at 94%), and recall is relative to the lexicon: data a policy mentions in words no
 lexicon item matches is outside the pool. The misses had many small causes rather than one — wording a pattern lacked
 ("pages you visit", "images" you contribute, "geodemographic"), collection stated with a verb that isn't a collection
 verb ("we use cookies"), sentences skipped whole because another sentence in the paragraph mentioned opting out or
@@ -391,7 +391,9 @@ items) and added 2 (sleep data at Fitbit and iFIT); every hit marked correct in 
 categories sold or shared, Ring's categories disclosed for a business purpose, and rights or verification text at
 Kimberly-Clark, The Children's Place and Vitamix. Three cookie descriptions at Shein were lost the same way. When
 spot-check samples are drawn, a short bullet is now traced to the document where it is a whole line, so a state-notice
-bullet isn't credited to a policy sentence with the same words (TurboTax's sample row linked the policy).
+bullet isn't credited to a policy sentence with the same words (TurboTax's sample row linked the policy). All 42 changed hits (40 removed, 2 added) were put in
+one spot-check file (`data/spotcheck_sample_fixes.csv`, column `change`; score with `--score-sample --kind
+sample_fixes`): Y on an added hit means it's correct, Y on a removed hit means the fixes dropped a real statement.
 
 ### What a policy says vs. what a company collects
 

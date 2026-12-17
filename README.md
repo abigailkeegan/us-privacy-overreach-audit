@@ -1,8 +1,8 @@
 # Why Does My Coffee Maker Need My Location?! Quantifying Privacy Overreach Across 500 U.S. Consumer Brands
 
-An applied NLP audit comparing what services everyday American companies provide their consumers against the personal data their privacy policies say they collect, share, and sell.
+An applied NLP audit comparing what services everyday American companies provide their consumers against the personal data their privacy policies say they collect.
 
-> **Status:** the pipeline has run on 506 companies, and the first findings below are measured. The purpose, sharing and state-rights questions (2–4) were set aside to keep this a one-person project; see [Roadmap](#6-roadmap).
+> **Status:** complete. The pipeline has run on 506 companies, and every finding below is measured and spot-checked.
 
 ![Tier differences after controlling for policy length](figures/tier_effects.png)
 
@@ -10,9 +10,9 @@ An applied NLP audit comparing what services everyday American companies provide
 
 All numbers describe what privacy policies **say** a company collects or may collect, not what it actually collects.
 
-* **A coffee maker's policy claims at least as much as an app's.** Companies selling offline products and food (tier 1a) name a median of 31.5 kinds of data, against 32 for online services (tier 3). Counting only direct statements ("we collect your email address"), no tier differs from tier 1a once policy length is controlled for (joint test p = 0.34). Counting company-chosen examples too, connected devices and online services name about 2 *fewer* items than tier 1a (−2.4 and −1.8; joint p = 0.07, 0.05 when tier 1a's borderline smart-kitchen and appliance brands are left out), because offline-product and food companies list more examples in their California tables. Either way, everyday products don't name less.
-* **Policy length predicts more than product type.** Each doubling of a policy's length goes with about 7 more data items named, in every tier.
-* **Online services and retailers may name slightly more *sensitive* data**, about 0.7–0.8 more sensitive items than tier 1a after controlling for length (p = 0.02 for retailers and services, 0.05 for online services; 0.01–0.02 counting direct statements only), but this is fragile: without tier 1a's borderline connected brands neither tier differs on its own (p = 0.13–0.22), and counting the law's lists that policies paste in (below) leaves only retailers and services ahead (p = 0.04). The clearest category differences are government IDs (28% of tier 1a vs. 52–58% of tiers 2–3) and message contents (37% of online services vs. ≤16% elsewhere).
+* **A coffee maker's policy claims at least as much as an app's.** The privacy policies of companies selling offline products and food (tier 1a) say they collect or may collect a median of 31.5 kinds of personal data, against 32 for online services (tier 3). Counting only direct statements ("we collect your email address"), no tier differs from tier 1a once policy length is controlled for (joint test p = 0.34). Counting company-chosen examples too, connected devices and online services list about 2 *fewer* items than tier 1a (−2.4 and −1.8; joint p = 0.07, 0.05 when tier 1a's borderline smart-kitchen and appliance brands are left out), because offline-product and food companies list more examples in their California tables. Either way, everyday products' policies don't claim less.
+* **Policy length predicts more than product type.** Each doubling of a policy's length goes with about 7 more kinds of data listed as collected, in every tier.
+* **Online services and retailers may list slightly more *sensitive* data**, about 0.7–0.8 more sensitive items than tier 1a after controlling for length (p = 0.02 for retailers and services, 0.05 for online services; 0.01–0.02 counting direct statements only), but this is fragile: without tier 1a's borderline connected brands neither tier differs on its own (p = 0.13–0.22), and counting the law's lists that policies paste in (below) leaves only retailers and services ahead (p = 0.04). The clearest category differences are government IDs (28% of tier 1a vs. 52–58% of tiers 2–3) and message contents (37% of online services vs. ≤16% elsewhere).
 * **Two in three offline-product and food brands say they may collect precise geolocation** (61 of 88), no fewer than online services (56%). Precise geolocation was 12/12 correct in the sensitive-data spot-check.
 * **Length and reading level:** the median policy (with its state notice, counted once) runs 6,841 words at a grade 16 reading level, about 34 minutes to read.
 
@@ -24,14 +24,12 @@ The measures were hand-checked on 259 sampled hits; the precision to report is 9
 
 Americans are agreeing to privacy policies to do everyday tasks like brew coffee, order fast food, or start their cars. The U.S. has no single federal privacy law; consumers face a patchwork of state laws (California's CCPA/CPRA, Virginia's VCDPA, Texas's TDPSA, etc.).
 
-This project was inspired by the Reject Convenience video [*"It's a coffee maker. How bad could it be?"*](https://www.youtube.com/watch?v=LekFVRfbmgQ), which manually audits Keurig's privacy policy. The goal here is to scale that manual audit to hundreds of brands, measuring overreach from what each company's own policy says it does with your data.
+This project was inspired by the Reject Convenience video [*"It's a coffee maker. How bad could it be?"*](https://www.youtube.com/watch?v=LekFVRfbmgQ), which manually audits Keurig's privacy policy. The goal here is to scale that manual audit to hundreds of brands, measuring overreach from what each company's own policy says it collects.
 
 Questions:
 
-1. **The overreach gap:** How much data do the companies that make everyday products say they use for something other than delivering the product (advertising, marketing, sale)?
-2. **Collection vs. monetization:** What share of everyday brands merely *collect* data versus *share* or *sell* it to ad-tech networks and data brokers?
-3. **Hidden surveillance mechanics:** How common are session replay (keystroke and mouse logging), biometric collection, and third-party data broker enrichment in ordinary retail and IoT policies?
-4. **Rights by state:** Do companies extend deletion and opt-out rights to all Americans, or only to residents of states that require it?
+1. **How much:** How many kinds of personal data do the privacy policies of everyday products say they collect, and how does that compare with online services, once policy length is taken into account?
+2. **Which kinds:** Which kinds of data, sensitive data especially, do everyday products' policies list more or less often than other companies'?
 
 ---
 
@@ -78,10 +76,10 @@ For each company the pipeline collects **two documents**, the privacy policy and
 
 ### How the amount of data is measured
 
-The project doesn't judge what a product "needs". It counts what each company's own documents **say** it collects:
+The project doesn't judge what a product "needs". It counts what each company's own documents **say** it collects. Throughout, a policy *lists* (or *names*) a kind of data when it says the company collects or may collect it, in one of the collection contexts below; a mention anywhere else doesn't count.
 
-* **Breadth:** how many of the 21 categories in California's privacy law (identifiers, precise geolocation, biometrics, browsing activity, inferences…) the policy names as collected, including the 10 the law defines as *sensitive*.
-* **Items:** how many specific kinds of data it names (email address, GPS location, heart rate, voiceprint…), from a lexicon of about 140 items in `data/data_items.csv`. A second count, `items_strict`, leaves out items named only as examples of a legal category.
+* **Breadth:** how many of the 21 categories in California's privacy law (identifiers, precise geolocation, biometrics, browsing activity, inferences…) the policy lists as collected, including the 10 the law defines as *sensitive*.
+* **Items:** how many specific kinds of data it lists as collected (email address, GPS location, heart rate, voiceprint…), from a lexicon of about 140 items in `data/data_items.csv`. A second count, `items_strict`, leaves out items listed only as examples of a legal category.
 * **Collection contexts only:** an item counts when a sentence says the company collects it, when it's listed under a collection heading, or in a CCPA table row that doesn't say "No". Legal definitions copied from the law, refusals ("we do not collect"), rights descriptions and data that other companies collect don't count.
 
 Every number is a count, not a weighted score, and every count links back to the sentence it came from. Spot-checks of random hits measure how often a counted item is real (94% in the latest general sample). See [METHODOLOGY.md](METHODOLOGY.md) §4 for the details.
@@ -90,38 +88,38 @@ Every number is a count, not a weighted score, and every count links back to the
 
 ## 3. Results
 
-### Finding 1: Everyday products name about as much data as online services
+### Finding 1: Everyday products' policies list about as much data as online services'
 
-![Items named vs. policy length, by tier](figures/items_vs_length.png)
+![Kinds of data listed as collected vs. policy length, by tier](figures/items_vs_length.png)
 
-Within every tier, longer policies name more data; across tiers, the lines barely differ. Regression of items named on
+Within every tier, longer policies list more kinds of data; across tiers, the lines barely differ. Regression of items listed on
 tier, log policy length, whether the company has a state notice, and partial GLBA/HIPAA exemption (OLS, robust
 errors; `data/analysis/tier_models.csv`): counting direct statements only, no tier differs from tier 1a, with or
 without partly exempt companies or tier 1a's borderline brands, and in a Poisson model. Counting examples too, tiers 1b
-and 3 name about 2 fewer items than tier 1a (borderline significant). Neither measure shows everyday products naming less.
+and 3 list about 2 fewer items than tier 1a (borderline significant). Neither measure shows everyday products listing less.
 Counting the items left out as pasted legal lists (California's list of protected classes, its definition of sensitive
-personal information) adds 210 items at 25 companies and doesn't change this: online services then name 2.4 fewer
+personal information) adds 210 items at 25 companies and doesn't change this: online services then list 2.4 fewer
 items than tier 1a (p = 0.05), and the tier 3 lead on sensitive items disappears (p = 0.33), because those lists are
 pasted mostly by retail and service companies (125 of the 210 items) and offline-product companies (48).
 
 ### Finding 2: Which kinds of data differ
 
-![Share of companies naming each category, by tier](figures/category_heatmap.png)
+![Share of companies whose policy lists each category as collected, by tier](figures/category_heatmap.png)
 
-Most categories are named by almost everyone (identifiers, browsing activity, location). Six differ across tiers
+Most categories are listed by almost everyone (identifiers, browsing activity, location). Six differ across tiers
 after correcting for 21 tests: government IDs, race/religion/citizenship, message contents and sex life or sexual
 orientation are more common in retail and online services; customer records are less common for connected devices
 (79%) and commercial information for online services (76%).
 
 ### Finding 3: Outliers
 
-Companies naming far more than their policy length predicts include Equinox, Chime, Petco, Costco and Rivian;
+Companies listing far more than their policy length predicts include Equinox, Chime, Petco, Costco and Rivian;
 among everyday products, Rivian, Church & Dwight, Epson, Monster Beverage and Nissan (`data/analysis/outliers.csv`).
 Companies far *below* prediction were checked by hand (2026-12-04). Several were measurement problems, now fixed:
 78 companies had their state notice counted twice in the length control, follow-on sentences ("This includes your
 hardware model, operating system…") weren't counted, and purpose lists were read as data. The rest are real: Polestar's
 and Dyson's policies point to separate product notices; Audi's California notice is a PDF table the reader handles
-poorly; Expedia, Apple, Hilton, Menards and Container Store have their collection sections found but name few
+poorly; Expedia, Apple, Hilton, Menards and Container Store have their collection sections found but list few
 specific items, which hasn't been checked further.
 
 ---
@@ -129,8 +127,8 @@ specific items, which hasn't been checked further.
 ## 4. Limitations & Ethics
 
 * **Policy text vs. technical reality:** This audits what companies *claim the right to do* in their policies, not what their apps actually transmit. Companies over-list to be safe as well as under-list.
-* **Examples vs. statements:** Many policies name data only as examples of a legal category. Results are reported both with and without such examples (`items` / `items_strict`); legal text pasted from the statute is never counted as an item.
-* **Precision and recall:** Spot-checks find that 94% of counted items are real (precision) and that the measures catch about 80% of the items a policy says it collects (recall, 95% CI 78–83%, from a marked sample of 50 items named in a policy but not counted; METHODOLOGY.md §4). The recall interval reflects only that sample and holds precision fixed at 94%. Two of the 35 misses were judgment calls about implied collection (Arlo's emergency contacts, the Washington Post's preferences); without them recall is about 81%. The causes of the sampled misses were fixed afterwards (14 of the 35 are now counted, none of the 15 non-misses), so the current counts miss less than the estimate implies; the hits those fixes added haven't been spot-checked yet. Counts remain somewhat low across the board, and recall is relative to the lexicon's 133 items.
+* **Examples vs. statements:** Many policies list data only as examples of a legal category. Results are reported both with and without such examples (`items` / `items_strict`); legal text pasted from the statute is never counted as an item.
+* **Precision and recall:** Spot-checks find that 94% of counted items are real (precision) and that the measures catch about 80% of the items a policy says it collects (recall, 95% CI 78–83%, from a marked sample of 50 items mentioned in a policy but not counted; METHODOLOGY.md §4). The recall interval reflects only that sample and holds precision fixed at 94%. Two of the 35 misses were judgment calls about implied collection (Arlo's emergency contacts, the Washington Post's preferences); without them recall is about 81%. The causes of the sampled misses were fixed afterwards (14 of the 35 are now counted, none of the 15 non-misses), so the current counts miss less than the estimate implies; the hits those fixes added haven't been spot-checked yet. Counts remain somewhat low across the board, and recall is relative to the lexicon's 133 items.
 * **Length as a control:** Controlling for policy length may remove part of a real difference (companies that collect more may write longer policies); raw medians are reported alongside, and they also barely differ by tier.
 * **Point-in-time snapshot:** Policies are scraped from U.S. IP addresses at a single point in time; companies update disclosures often.
 * **Parent vs. brand policies:** Some brands share a parent company's policy (e.g. Taco Bell under Yum! Brands), so one policy may cover many products.

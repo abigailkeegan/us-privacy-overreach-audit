@@ -5,12 +5,12 @@ writes:
 
   data/analysis/tier_summary.csv        medians (with bootstrap 95% CIs) per tier, every measure
   data/analysis/tier_models.csv         regression of each measure on tier, controlling for policy length
-  data/analysis/category_by_tier.csv    share of companies naming each CCPA category, per tier, with a
+  data/analysis/category_by_tier.csv    share of companies whose policy lists each CCPA category as collected, per tier, with a
                                         chi-square test per category (Benjamini-Hochberg adjusted)
-  data/analysis/outliers.csv            companies naming far more (or fewer) items than their policy length predicts
+  data/analysis/outliers.csv            companies listing far more (or fewer) items than their policy length predicts
   figures/tier_effects.png              tier differences after controlling for length, under both item measures
   figures/items_vs_length.png           items against policy length, one panel per tier
-  figures/category_heatmap.png          share of companies naming each category, per tier
+  figures/category_heatmap.png          share of companies listing each category as collected, per tier
 
 Everything describes what policies *say* companies collect or may collect, not what they collect.
 
@@ -50,8 +50,18 @@ FIG = ROOT / "figures"
 SEED = 20261203
 
 TIERS = ["Tier 1a", "Tier 1b", "Tier 2", "Tier 3"]
-TIER_NAMES = {"Tier 1a": "1a offline products & food", "Tier 1b": "1b connected devices",
-              "Tier 2": "2 retail & services", "Tier 3": "3 online services"}
+TIER_NAMES = {"Tier 1a": "1a Offline Products & Food", "Tier 1b": "1b Connected Devices",
+              "Tier 2": "2 Retail & Services", "Tier 3": "3 Online Services"}
+SMALL_WORDS = {"a", "an", "and", "as", "at", "by", "for", "in", "of", "on", "or", "the", "to", "vs."}
+
+
+def title_case(label: str) -> str:
+    """Chart labels in title case: "Account log-in and password" -> "Account Log-In and Password"."""
+    def cap(word, first):
+        if word.lower() in SMALL_WORDS and not first:
+            return word.lower()
+        return "-".join(part[:1].upper() + part[1:] for part in word.split("-"))
+    return " ".join(cap(w, i == 0) for i, w in enumerate(label.split(" ")))
 MEASURES = ["breadth", "sensitive_breadth", "items", "items_strict", "sensitive_items", "sensitive_items_strict"]
 
 # Reference palette (dataviz skill, light mode).
@@ -194,7 +204,7 @@ def plot_tier_effects(models: pd.DataFrame, path: Path) -> None:
     tiers = ["Tier 1b", "Tier 2", "Tier 3"]
     fig, ax = plt.subplots(figsize=(7.5, 3.6), facecolor=SURFACE)
     _style(ax)
-    labels = {"items": "All items named", "items_strict": "Direct statements only"}
+    labels = {"items": "All Items Listed", "items_strict": "Direct Statements Only"}
     for k, (measure, color) in enumerate(zip(["items", "items_strict"], SERIES)):
         g = m[m["measure"] == measure].set_index("tier").loc[tiers]
         ys = np.arange(len(tiers)) + (k - 0.5) * 0.28
@@ -204,8 +214,8 @@ def plot_tier_effects(models: pd.DataFrame, path: Path) -> None:
     ax.axvline(0, color=INK_MUTED, linewidth=1)
     ax.set_yticks(range(len(tiers)), [TIER_NAMES[t] for t in tiers], color=INK)
     ax.invert_yaxis()
-    ax.set_xlabel("Difference in data items named vs. tier 1a (offline products & food), 95% CI", color=INK_2, fontsize=9)
-    ax.set_title("Controlling for policy length, tiers name about as much data as tier 1a",
+    ax.set_xlabel("Kinds of Data Listed as Collected: Difference vs. Tier 1a (Offline Products & Food), 95% CI", color=INK_2, fontsize=9)
+    ax.set_title("Controlling for Length, Each Tier Lists About as Much Data as Tier 1a",
                  loc="left", color=INK, fontsize=11, pad=26)
     ax.legend(frameon=False, fontsize=9, labelcolor=INK_2, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2,
               borderaxespad=0.2, handletextpad=0.3, columnspacing=1.2)
@@ -229,9 +239,9 @@ def plot_items_vs_length(d: pd.DataFrame, path: Path) -> None:
         ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v / 1000:g}k"))
         ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
         ax.set_title(TIER_NAMES[tier], loc="left", color=INK, fontsize=9.5)
-        ax.set_xlabel("Policy length (words, log scale)", color=INK_2, fontsize=8.5)
-    axes[0].set_ylabel("Data items named", color=INK_2, fontsize=9)
-    fig.suptitle("Longer policies name more data, in every tier (gray line: all companies)", x=0.01, ha="left",
+        ax.set_xlabel("Policy Length (Words, Log Scale)", color=INK_2, fontsize=8.5)
+    axes[0].set_ylabel("Kinds of Data Listed as Collected", color=INK_2, fontsize=9)
+    fig.suptitle("Longer Policies List More Kinds of Data as Collected, in Every Tier (Gray Line: All Companies)", x=0.01, ha="left",
                  color=INK, fontsize=11)
     fig.tight_layout()
     fig.savefig(path, dpi=200, facecolor=SURFACE)
@@ -250,10 +260,10 @@ def plot_category_heatmap(cats: pd.DataFrame, path: Path) -> None:
     ax.set_yticks(np.arange(-0.5, len(cats)), minor=True)
     ax.grid(which="minor", color=SURFACE, linewidth=2)
     ax.tick_params(which="minor", length=0)
-    heads = ["1a\noffline products\n& food", "1b\nconnected\ndevices", "2\nretail &\nservices", "3\nonline\nservices"]
+    heads = ["1a\nOffline Products\n& Food", "1b\nConnected\nDevices", "2\nRetail &\nServices", "3\nOnline\nServices"]
     ax.set_xticks(range(len(TIERS)), heads, color=INK, fontsize=8.5)
     ax.xaxis.tick_top()
-    labels = [f"{c}{' *' if p < 0.05 else ''}" for c, p in zip(cats["category"], cats["p_adjusted"])]
+    labels = [f"{title_case(c)}{' *' if p < 0.05 else ''}" for c, p in zip(cats["category"], cats["p_adjusted"])]
     ax.set_yticks(range(len(cats)), labels, color=INK, fontsize=8.5)
     ax.tick_params(length=0)
     for s in ax.spines.values():
@@ -262,8 +272,8 @@ def plot_category_heatmap(cats: pd.DataFrame, path: Path) -> None:
         for j in range(values.shape[1]):
             v = values[i, j]
             ax.text(j, i, f"{v:.0f}%", ha="center", va="center", fontsize=8, color=INK if v < 55 else SURFACE)
-    ax.set_title("Share of companies whose policy names each data category\n"
-                 "* tiers differ (chi-square, Benjamini-Hochberg adjusted p < 0.05)",
+    ax.set_title("Share of Companies Whose Policy Lists Each Data Category\n"
+                 "* Tiers differ (chi-square, Benjamini-Hochberg adjusted p < 0.05)",
                  loc="left", color=INK, fontsize=10, pad=48)
     fig.tight_layout()
     fig.savefig(path, dpi=200, facecolor=SURFACE)
