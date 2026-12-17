@@ -348,6 +348,14 @@ def test_sample_pools():
     assert cm.spotcheck_path(1, "missed_fixes").name == "spotcheck_missed_fixes.csv"
     with pytest.raises(SystemExit):
         cm.sample_pool(hits, "missed_fixes")             # drawn once; can be scored, not redrawn
+    with pytest.raises(SystemExit):
+        cm.sample_pool(hits, "sample_fixes")
+
+
+def test_score_sample_splits_added_and_removed_hits():
+    sample = pd.DataFrame({"context": ["section"] * 4, "change": ["added", "added", "removed", "removed"],
+                           "correct": ["Y", "N", "N", "Y"]})
+    assert cm.score_sample(sample)["by_change"] == {"added": "1/2", "removed": "1/2"}
 
 
 def test_shared_policies_are_found_after_redirects():
