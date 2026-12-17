@@ -1,6 +1,6 @@
-# It's Just a Coffee Maker: Quantifying "Privacy Overreach" Across 500 U.S. Consumer Brands
+# Why Does My Coffee Maker Need My Location?! Quantifying Privacy Overreach Across 500 U.S. Consumer Brands
 
-An applied NLP audit comparing what everyday American products actually do for consumers against the personal data their privacy policies say they collect, share, and sell.
+An applied NLP audit comparing what services everyday American companies provide their consumers against the personal data their privacy policies say they collect, share, and sell.
 
 > **Status:** the pipeline has run on 506 companies, and the first findings below are measured. The purpose, sharing and state-rights questions (2–4) were set aside to keep this a one-person project; see [Roadmap](#6-roadmap).
 
@@ -22,13 +22,13 @@ The measures were hand-checked on 259 sampled hits; the precision to report is 9
 
 ## 1. Motivation & Research Questions
 
-Americans agree to privacy policies not just for social media, but to brew coffee, order fast food, or start their cars. The U.S. has no single federal privacy law; consumers face a patchwork of state laws (California's CCPA/CPRA, Virginia's VCDPA, Texas's TDPSA, and others).
+Americans are agreeing to privacy policies to do everyday tasks like brew coffee, order fast food, or start their cars. The U.S. has no single federal privacy law; consumers face a patchwork of state laws (California's CCPA/CPRA, Virginia's VCDPA, Texas's TDPSA, etc.).
 
 This project was inspired by the Reject Convenience video [*"It's a coffee maker. How bad could it be?"*](https://www.youtube.com/watch?v=LekFVRfbmgQ), which manually audits Keurig's privacy policy. The goal here is to scale that manual audit to hundreds of brands, measuring overreach from what each company's own policy says it does with your data.
 
 Questions:
 
-1. **The overreach gap:** How much data do everyday products say they use for something other than delivering the product (advertising, marketing, sale), and how does that compare across simple products and digital platforms?
+1. **The overreach gap:** How much data do the companies that make everyday products say they use for something other than delivering the product (advertising, marketing, sale)?
 2. **Collection vs. monetization:** What share of everyday brands merely *collect* data versus *share* or *sell* it to ad-tech networks and data brokers?
 3. **Hidden surveillance mechanics:** How common are session replay (keystroke and mouse logging), biometric collection, and third-party data broker enrichment in ordinary retail and IoT policies?
 4. **Rights by state:** Do companies extend deletion and opt-out rights to all Americans, or only to residents of states that require it?
