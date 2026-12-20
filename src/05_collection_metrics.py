@@ -58,10 +58,12 @@ SPOTCHECK_CSV = ROOT / "data" / "spotcheck_collection.csv"
 
 KINDS = {"all": "collection", "sensitive": "sensitive", "left_out": "left_out", "lead_in": "lead_in",
          "recall_fixes": "recall_fixes", "missed": "missed", "missed_fixes": "missed_fixes",
-         "sample_fixes": "sample_fixes"}
+         "sample_fixes": "sample_fixes", "changes": "changes"}
 # recall_fixes, missed_fixes and sample_fixes are scoring only: each was drawn once from a before/after comparison, of
 # the hits the low-outlier fixes (2026-12-04) and the recall-sample fixes (2026-12-13) added, and every hit the
 # added-hits-sample fixes (2026-12-13) removed or added (`change`; Y on a removed hit means it was wrongly removed).
+# changes is 30 added and 30 removed company-items, drawn once from the 405 that the sensitive-category fixes and the
+# trafilatura fix (both 2026-12-19) changed; `round` says which.
 
 
 def spotcheck_path(round_: int, kind: str = "all") -> Path:
@@ -77,7 +79,7 @@ def sample_pool(hits: pd.DataFrame, kind: str = "all") -> pd.DataFrame:
     counted = hits["counted"].astype(str) == "True" if "counted" in hits else pd.Series(True, index=hits.index)
     if kind == "left_out":
         return hits[~counted]
-    if kind in ("recall_fixes", "missed_fixes", "sample_fixes"):
+    if kind in ("recall_fixes", "missed_fixes", "sample_fixes", "changes"):
         raise SystemExit(f"The {kind} sample was drawn once from a before/after comparison; it can be scored, not redrawn.")
     if kind == "missed":
         return hits                     # the pool is data/collection_missed.csv itself
@@ -808,7 +810,7 @@ def main() -> None:
             return
         print(f"Marked {r['marked']}: {r['correct']} correct -> precision {r['precision']:.0%} "
               f"(95% CI {r['ci_low']:.0%}-{r['ci_high']:.0%}); by context: {r['by_context']}")
-        if r["by_change"]:      # sample_fixes: Y on a removed hit is a real statement the fixes dropped
+        if r["by_change"]:      # sample_fixes, changes: Y on a removed hit is a real statement the fixes dropped
             print(f"Y by change (added: correct; removed: wrongly removed): {r['by_change']}")
         return
     if args.sample:

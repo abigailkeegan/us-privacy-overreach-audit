@@ -113,6 +113,18 @@ Physical or mental health, including health data inferred from other data.
   company says it uses **session replay** on its own site: session replay tools record exactly these, so
   naming the tool is enough. N if session replay is only described in general.
 
+## Changed hits (`spotcheck_changes.csv`)
+
+Mark `correct` exactly as for any hit: Y if the evidence says the company collects the item, else N (the
+rules above apply, including "collected elsewhere"). The `change` column says what the latest fixes did to it:
+**added** rows are new hits (Y means the fix was right to add it), **removed** rows are hits the fixes stopped
+counting (Y means the fix wrongly dropped a real statement). For a removed row the evidence is the text that
+used to count. `round` says which fix changed it: the sensitive-category fixes or the extraction fix. Score with:
+
+```bash
+.venv/bin/python src/05_collection_metrics.py --score-sample --kind changes
+```
+
 ## App and rewards flag (`spotcheck_app_loyalty.csv`)
 
 This file is different from the others: it records a fact about the company, not whether a hit is right.

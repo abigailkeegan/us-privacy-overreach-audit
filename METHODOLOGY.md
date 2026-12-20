@@ -179,6 +179,14 @@ Caesars 12) and removed 27: 9 from Main Event's policy, rewritten since it was f
 are hits from sharing or minors sections the old text had run together. Every hit marked correct in a spot-check is
 still counted (LinkedIn's calendar data needed "calendar meeting information" added to its pattern).
 
+**Spot-check of changed hits (2026-12-20).** Together the sensitive-category fixes and the extraction fix changed 405
+company–items. A sample of 30 added and 30 removed (`spotcheck_changes.csv`, kind `changes`) was hand-marked: 26 of
+the 30 added are correct (87%, 95% CI 70–95%), and 28 of the 30 removed were rightly removed (93%, 79–98%). The two
+wrongly removed are LinkedIn's approximate location and password, lost when the page body's line breaks split its
+registration sentence. The four wrong additions: an erasure-request sentence (BetterHelp), user-to-user chats
+(Glassdoor), a payment processor's collection (Niantic) and California's legal list of customer records
+(Orangetheory).
+
 **What isn't the policy is removed before extraction.** An audit of every document found that about 15% of "successfully scraped" pages weren't the privacy text they claimed to be, so the extractor now strips:
 
 - cookie-consent pop-ups (Cookiebot, OneTrust and others), which can hold thousands of words of cookie tables (8,681 on Ninja's page; OkCupid's entire "policy" was its cookie banner);
