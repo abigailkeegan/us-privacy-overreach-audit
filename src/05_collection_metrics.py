@@ -284,6 +284,10 @@ LEAD_IN = re.compile(r"\b(we|has|have|may have|had)\b[^.]{0,40}\b(collect|obtain
 LIST_INTRO = re.compile(r"^\W*((for )?examples?( of [^:]{0,40})?|this|these|they|it|such (information|data)|this (information|data))"
                         r"\b[^.:]{0,30}\b(includes?|including|may include|can include|are|is|consists? of)( the following)?\s*:\s*$", re.I)
 WE_COLLECT = re.compile(r"\bwe\b[^.]{0,30}\b(collect|obtain|gather|receive)\w*", re.I)
+# A table cell that says what the company collects, not what it does with "information we collect from you".
+CELL_COLLECTS = re.compile(r"(?<!\binformation )(?<!\bdata )(?<!\bthat )" + WE_COLLECT.pattern, re.I)
+COLLECT_LABEL = re.compile(r"\W*(specific )?(personal )?(information|data) we collect\W*$", re.I)    # a row's label (Canon)
+BUSINESS_OWNER = re.compile(r"^\W*if you (represent|own|are the owner of|are a representative of) a business\b", re.I)
 BELOW_LEAD = re.compile(r"\bwe\b[^.]{0,30}\b(collect|obtain|gather|receiv)\w*\b[^.]{0,60}\b(listed|described|set out|set forth|shown) below\b", re.I)
 HELP_US = re.compile(r"\bhelp us (to )?(collect|obtain|gather|receive)\b", re.I)
 # "Our Site uses cookies to help keep track of items you put into your shopping cart", "We use cookies to remember your
@@ -340,6 +344,10 @@ THIRD_PARTY_COLLECTS = re.compile(r"\b(service providers?|third[- ]part(y|ies)|p
                                   r"|\b(third[- ]party|external)\b[^.]{0,40}\bdoes not share\b", re.I)
 
 
+def is_rights_talk(text: str) -> bool:
+    return bool(rules.RIGHTS_TALK.search(text) or YOUR_RIGHTS.search(text) or REQUEST_TALK.search(text))
+
+
 def off_practice(line: str) -> bool:
     """Rights descriptions, request instructions and refusals ("we do not collect"): not a statement of collection.
     "Subject to your choices, we collect ..." is a practice, not a description of choices."""
@@ -379,11 +387,19 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
             answers = any(c.strip() and (rules.NO_VALUE.match(c) or re.match(r"\s*yes\b", c, re.I)) for c in cells)
             # "| Rewards | We collect your ... |" (a sentence, not a header's "Have we collected this category?")
             says_collect = len(cells) > 1 and len(cells[1].split()) >= 8 and "?" not in cells[1] \
-                and bool(WE_COLLECT.search(cells[1])) and not NON_CUSTOMER.search(cells[1])   # "... if you apply to be a franchisee"
+                and bool(CELL_COLLECTS.search(cells[1]) or COLLECT_LABEL.match(cells[0]))
             if not has_cat and not answers and not says_collect and any(rules.column_kind(c) for c in cells):
                 header = cells
                 continue
-            rights_row = rules.RIGHTS_TALK.search(line) or YOUR_RIGHTS.search(line) or REQUEST_TALK.search(line)
+            rights_row = is_rights_talk(line)
+            if rights_row and says_collect and not is_rights_talk(cells[0]):
+                # "| Account Information | ... we collect ... Such information may include: ... gender ... you can request its
+                # removal |" (Yelp): only the sentences about rights and requests are skipped, not the row. Later cells
+                # are dropped: in these rows they say what the data is used for.
+                cells = [" ".join(x for x in rules.lines(c) if not is_rights_talk(x)) for c in cells[:2]]
+                says_collect = bool(CELL_COLLECTS.search(cells[1]))
+                rights_row = not says_collect
+                line = "| " + " | ".join(cells) + " |"
             # A company's own table under a collection heading ("| Preference data | ... your allergies ... |") names data
             # without a CCPA category name: it counts when its first cell is a kind of data.
             first = cells[0] if cells else ""
@@ -392,10 +408,16 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
             # "| Best Western Rewards | ... We collect your contact information, ..., redemption details ... | We use ... |":
             # a row whose second cell says what the company collects, even under a heading about uses ("Use and processing
             # of the information we collect").
-            own_row = own_row or says_collect
-            if (has_cat or own_row) and not rights_row and not about_non_customers(line):
-                said_no = any(i < len(header) and "collected" in rules.column_kind(header[i]) and rules.NO_VALUE.match(cell)
-                              for i, cell in enumerate(cells))
+            said_no = any(i < len(header) and "collected" in rules.column_kind(header[i]) and rules.NO_VALUE.match(cell)
+                          for i, cell in enumerate(cells))
+            # Only the cells that say it count: the next one can be a purpose ("we use the information to allow you to earn
+            # and redeem rewards"). Rows about franchisees are left out.
+            if says_collect and not has_cat and not own_row:
+                own_row = not NON_CUSTOMER.search(cells[1])
+                cells = cells[:2] + [c if CELL_COLLECTS.search(c) else "" for c in cells[2:]]
+                line = "| " + " | ".join(cells) + " |"
+            owner_row = any(BUSINESS_OWNER.search(c) for c in cells)       # "If you represent a business, we may collect ..."
+            if (has_cat or own_row) and not rights_row and not owner_row and not about_non_customers(line):
                 if not said_no and not NEGATED_COLLECTION.search(line) and not PART_DENIAL.search(line):
                     out.append(("table", line))
             continue
@@ -591,11 +613,23 @@ PET_SCOPE = re.compile(r"\b(about|regarding|on|of) (your |their |the )?pets?(\(s
                        r"|\bpet(s|\(s\))?['’]s?(?=\s)[^.;)]*|\bpet information\**,? (such as|including)[^|]*", re.I)
 
 
+# "Your interactions with the customer care team, including your comments, emails ...": messages to the company, not
+# content the reader posts.
+CARE_COMMENTS = re.compile(r"\bcustomer (care|service|support)\b[^.|]{0,20}\bincluding (your )?comments\b", re.I)
+# "Your feedback provided through surveys" is a survey response, not also feedback.
+SURVEY_FEEDBACK = re.compile(r"\b(surveys?|questionnaires?|polls?)\b[^.|]{0,120}\bfeedback\b"
+                             r"|\bfeedback\b[^.|]{0,120}\b(surveys?|questionnaires?|polls?)\b", re.I)
+NOT_THIS_ITEM = {"user content": CARE_COMMENTS, "feedback": SURVEY_FEEDBACK}
+
+
 def item_match(pattern: re.Pattern, line: str, item: str, pet_spans: list[tuple[int, int]]) -> re.Match | None:
-    """The first match of an item's pattern that isn't about a pet."""
+    """The first match of an item's pattern that isn't about a pet or another item's words (NOT_THIS_ITEM)."""
     for m in pattern.finditer(line):
-        if item == "pet information" or not any(a <= m.start() < b for a, b in pet_spans):
-            return m
+        if item != "pet information" and any(a <= m.start() < b for a, b in pet_spans):
+            continue
+        if item in NOT_THIS_ITEM and any(c.start() <= m.start() < c.end() for c in NOT_THIS_ITEM[item].finditer(line)):
+            continue
+        return m
     return None
 
 

@@ -201,6 +201,24 @@ account adds "checking/savings account"; loyalty and rewards activity adds "rede
 wording); no spot-check hit marked correct was lost, and the two wrong additions they target (Niantic, Orangetheory)
 are gone.
 
+**Spot-check of the hits those fixes added, and its fixes (2026-12-20).** A random 30 of the 63 added hits
+(`spotcheck_14_2026-12-20_rule_fixes.csv`, kind `rule_fixes`) scored **21/30 = 70% (95% CI 52–83%)**, below the 94% for
+all counted hits. The nine wrong: purposes read as data (Macy's coupons and sweepstakes, Best Western's coupons), patterns
+that were too broad (Valve's card "security code", Amazon's "redemption information", Meijer's comments to customer care,
+Dillard's and Cinemark's feedback counted as survey responses) and a business owner's address (Yelp). The fixes: (1) in a
+"we collect" table row only the cells that say so count, and "information we collect" used for a purpose doesn't make a
+row a collection row; (2) rows that begin "If you represent a business" are left out; (3) a sentence about requests or
+rights in such a row drops itself, not the row (Yelp's account row lists gender, birth date and ZIP code); (4)
+"redeem rewards" and "redemption information" need to be about rewards used, not a purpose or an unnamed redemption;
+(5) a payment card's security code isn't a security question or code for an account; (6) comments to customer care are
+messages to the company; (7) **feedback is now its own item**, and survey responses need a survey, questionnaire or poll
+in the same sentence. Earlier rounds marked feedback correct under "survey responses" (Stop & Shop, OpenAI, Shipt); those
+marks and scores stand as scored then. Counted company–items went from 16,736 to 16,768: 162 added (144 of them feedback)
+and 130 removed (98 survey responses, 23 security questions). All 217 companies counted for the old item are counted for
+feedback, survey responses or both (46). One hit marked correct is lost: Foot Locker's "redemption information", whose
+sentence doesn't name rewards. Fix 3 alone added 18 hits at six companies; two at Build-A-Bear look like purposes and
+remain. The new hits have not been spot-checked.
+
 **What isn't the policy is removed before extraction.** An audit of every document found that about 15% of "successfully scraped" pages weren't the privacy text they claimed to be, so the extractor now strips:
 
 - cookie-consent pop-ups (Cookiebot, OneTrust and others), which can hold thousands of words of cookie tables (8,681 on Ninja's page; OkCupid's entire "policy" was its cookie banner);

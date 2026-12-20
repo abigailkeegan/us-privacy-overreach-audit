@@ -786,3 +786,40 @@ def test_spotcheck_files_are_numbered_and_dated(tmp_path, monkeypatch):
     (tmp_path / "spotcheck_05_2026-12-20_missed.csv").touch()
     with pytest.raises(SystemExit):
         cm.spotcheck_path(1, "missed")
+
+
+def test_feedback_and_survey_responses_are_separate_items():
+    head = "## Information We Collect\n"
+    assert items_in(head + "- Your feedback about our stores.") == {"feedback"}
+    assert items_in(head + "- Your feedback provided through surveys.") == {"survey responses"}
+
+
+def test_purposes_in_a_we_collect_row_are_not_collected():
+    def row(*cells):
+        return items_in("| Context | Information | Use |\n|---|---|---|\n| " + " | ".join(cells) + " |\n")
+    # Best Western and Macy's: the words come from what the information is used for.
+    found = row("Web logs", "We collect information about your visit, including your browser type and operating system.",
+                "We use the information to administer sweepstakes and let you redeem offers.")
+    assert "browser type" in found and not found & {"sweepstakes and contest entries", "coupons and offers used"}
+    assert row("Marketing", "Administer contests, sweepstakes and surveys using information we collect from you.", "") == set()
+    # Yelp: a business owner's details are not customer data.
+    assert row("Business Information", "If you represent a business, we may collect your home address and phone number.", "") == set()
+
+
+def test_request_sentence_drops_itself_not_the_whole_row():
+    text = ("| Account Information | When your account is created, we collect certain information, including your gender and "
+            "birth date. If someone created an account in your name, you can request its removal. | We show ads based on "
+            "your interests. |\n")
+    assert {"gender or sex", "age or date of birth"} <= items_in(text) and "interests" not in items_in(text)
+    assert items_in("| Right to know | You can request the categories we collected, such as your gender. | Email us. |") == set()
+
+
+def test_narrowed_patterns_after_the_rule_fixes_sample():
+    head = "## Information We Collect\n"
+    assert "security questions" not in items_in(head + "- Your credit card number, expiration date and security code.")
+    assert "security questions" in items_in(head + "- Your password and security questions.")
+    assert "loyalty and rewards activity" not in items_in(head + "- Purchase or redemption information from some merchants.")
+    assert "loyalty and rewards activity" in items_in(head + "- Rewards program data, such as your redemption history.")
+    assert "coupons and offers used" not in items_in(head + "- Your phone number, to earn and redeem rewards.")
+    care = items_in(head + "- Your interactions with the customer care team, including your comments.")
+    assert "messages to the company" in care and "user content" not in care

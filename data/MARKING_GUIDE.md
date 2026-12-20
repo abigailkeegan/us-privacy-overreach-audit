@@ -39,7 +39,8 @@ show it, mark N with the note "collected elsewhere".
   company's own accounts count: there is no exception for logins to the company itself.
 - **password:** passwords or passcodes. Y: "we collect your username and password". N: "keep your password
   confidential", "we will never ask for your password".
-- **security questions:** security questions/answers, PINs, security codes.
+- **security questions:** security questions/answers, PINs, account security codes. N: a payment card's security
+  code (CVV).
 
 ### Contents of messages (sensitive)
 California's definition covers mail, email and texts **unless the company is the intended recipient**.
@@ -113,6 +114,11 @@ Physical or mental health, including health data inferred from other data.
 - **mouse movements and keystrokes:** mouse movements, clicks, scrolling or typing on the site. Y if the
   company says it uses **session replay** on its own site: session replay tools record exactly these, so
   naming the tool is enough. N if session replay is only described in general.
+
+### Feedback and surveys
+- **survey responses:** the evidence must mention a survey, questionnaire or poll.
+- **feedback:** feedback given any other way (a form, a call, "feedback you provide"). N: "to ask for your
+  feedback" as a purpose. Before 2026-12-20 both were one item, "survey responses".
 
 ## Changed hits (`spotcheck_13_2026-12-19_changes.csv`)
 
