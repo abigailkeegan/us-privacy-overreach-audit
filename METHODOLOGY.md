@@ -267,6 +267,16 @@ interactions…") to fix one error, so Hertz's rental "usage information" stays 
 measured from bluesky.com, an unrelated planner company (a wrong Wikidata match); it is now measured from
 bsky.social's policy (`url_review.csv`).
 
+**Wrong-company check (2026-12-19).** Every measured company's text was searched for the company's name, and the
+entity each policy calls "we" was compared with it. 14 policies never name the company and 10 name a different entity
+as "we"; all 24 are the company's own policy under a parent or operating company's name (Conair for Cuisinart, Tractive
+for Whistle, Apption Labs for Meater, Fitness International for LA Fitness, NBCUniversal for Peacock, Sony Pictures for
+Crunchyroll, Feit Electric for LIFX, Wakefern for ShopRite, FCA US for Stellantis, and similar), or a name the search
+missed (HP, LG, AMC, X). The brand's own site links or redirects to the parent's policy in the doubtful cases
+(crunchyroll.com/privacy, whistle.com, rachio.com's policy at Rain Bird). The 166 companies whose homepage came from a
+guessed, low-notability or weak Wikidata match were also read by their policy's opening sentence against their
+sub-sector, which is how Bluesky had been found; none was another company with the same name.
+
 **Stale and duplicate documents (2026-12-03).** Twenty documents had come from archived copies older than 2026
 (Lululemon's from 2015, Hy-Vee's from 2017), because the stored policy URLs had moved. The project owner saved the
 current pages by hand; they replaced the archived copies for 16 companies, plus Vimeo's long-missing policy. Adidas's

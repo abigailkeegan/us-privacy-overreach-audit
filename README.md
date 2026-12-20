@@ -123,7 +123,7 @@ After stage 2, filter `data/companies_urls_500.csv` for `needs_manual_review == 
 - [ ] Refine the counting rules for sensitive categories and spot-check the changes
 - [ ] Report results
 - [x] Recall estimate from the uncounted-mentions sample
-- [ ] Check for wrong-company matches (like Bluesky)
+- [x] Check for wrong-company matches (like Bluesky): none found beyond Bluesky
 - [ ] Optional: interactive lookup table
 
 ## Repository Layout
