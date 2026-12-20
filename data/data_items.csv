@@ -93,7 +93,8 @@ lifestyle information,Inferences / profiles,\blifestyle\b
 Social Security number,Government IDs,\bsocial security (numbers?)?|\bSSN\b
 driver's license,Government IDs,\bdriver'?s'? licen[cs]e
 passport,Government IDs,\bpassports?\b
-state ID,Government IDs,\b(state|government)[- ](issued )?(id|identification)
+state ID,Government IDs,\bstate[- ](issued )?(id|identification)
+government ID,Government IDs,\bgovernment[- ](issued )?(id|identification)
 tax ID,Government IDs,\b(tax|taxpayer) (id|identification)|\bTIN\b|\bITIN\b
 password,Account log-in and password,\bpasswords?\b|\bpasscodes?
 login credentials,Account log-in and password,\b(log-?in|sign-?in|account) credentials|\blog-?in (information|details|data)
@@ -130,7 +131,7 @@ survey responses,Other,"\bsurvey (responses?|answers?|information)|\b(surveys?|q
 feedback,Other,\bfeedback\b
 sweepstakes and contest entries,Other,\bsweepstakes|\bcontest entr(y|ies)
 pet information,Other,\bpet('?s)? (information|name|breed|health)|\binformation about your pets?
-children's information,Other,\b(children|child|kids)('?s)? (information|names?|ages?|birthdays?)
+children's information,Children's information,\b(children|child|kids)('?s)? (information|names?|ages?|birthdays?)
 emergency contact,Other,\bemergency contacts?
 friend referral information,Other,\b(refer a friend|friend'?s (name|email|contact))
 messages to the company,Other,"\bcontents? of (your )?(communications?|correspondence|messages?|e-?mails?|inquir\w+|requests?)|\bcustomer (service|support|care) (communications|chats?|messages|interactions|calls)|\b(chat|call) (transcripts?|logs?|recordings?)|\bcommunications (with|to) us\b|\bmessages? (you send|sent) (to )?us\b|\bcustomer (care|service|support)\b[^.|]{0,20}\bincluding (your )?comments\b"

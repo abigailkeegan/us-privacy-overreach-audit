@@ -1,6 +1,6 @@
-"""Stage 6: how much data do everyday products say they collect, compared with online services?
+"""Stage 5: how much data do everyday products say they collect, compared with online services?
 
-Reads data/collection_metrics.csv (stage 5) and data/companies_urls_500.csv (sector, partial exemptions) and
+Reads data/collection_metrics.csv (stage 4) and data/companies_urls_500.csv (sector, partial exemptions) and
 writes:
 
   data/analysis/tier_summary.csv        medians (with bootstrap 95% CIs) per tier, every measure
@@ -15,7 +15,7 @@ writes:
 
 Everything describes what policies *say* companies collect or may collect, not what they collect.
 
-Item counts are analysed two ways (METHODOLOGY.md §5a): `items` counts every data item a company names,
+Item counts are analysed two ways (METHODOLOGY.md, "Statements, Examples and Copied Law"): `items` counts every data item a company names,
 including examples it chose for a CCPA category; `items_strict` counts only items named in a direct statement.
 Results are reported under both, so a conclusion that holds under one but not the other is visible.
 
@@ -29,7 +29,7 @@ has_loyalty: whether the company runs its own consumer app and rewards program. 
 product needs; these say how the company sells it, so the run shows how much of a tier difference an app
 or rewards program accounts for (McDonald's food needs no data; its app collects plenty).
 
-A further sensitivity run counts the items stage 5 leaves out as legal lists (California's protected-classes list,
+A further sensitivity run counts the items stage 4 leaves out as legal lists (California's protected-classes list,
 the sensitive-information definition and similar text pasted from a law; kind `legal_list` in
 data/collection_items.csv), to check that the legal-list rule doesn't drive the tier comparison.
 """
@@ -51,7 +51,7 @@ ROOT = Path(__file__).resolve().parent.parent
 METRICS_CSV = ROOT / "data" / "collection_metrics.csv"
 URLS_CSV = ROOT / "data" / "companies_urls_500.csv"
 APP_LOYALTY_CSV = ROOT / "data" / "app_loyalty.csv"   # hand-marked: the company runs its own app / rewards program
-ITEMS_CSV = ROOT / "data" / "collection_items.csv"      # item-level hits from stage 5 (quotes policy text; not in git)
+ITEMS_CSV = ROOT / "data" / "collection_items.csv"      # item-level hits from stage 4 (quotes policy text; not in git)
 OUT = ROOT / "data" / "analysis"
 FIG = ROOT / "figures"
 SEED = 20261203
@@ -166,7 +166,7 @@ LEGAL_MEASURES = ["items", "sensitive_items"]
 
 
 def with_legal_lists(d: pd.DataFrame, hits: pd.DataFrame) -> pd.DataFrame:
-    """`items` and `sensitive_items` with the items left out as legal lists added back. Stage 5 records a legal_list
+    """`items` and `sensitive_items` with the items left out as legal lists added back. Stage 4 records a legal_list
     hit only for an item the company doesn't otherwise name, so adding them never counts an item twice."""
     from policy_text import SENSITIVE
     legal = hits[hits["kind"] == "legal_list"]
@@ -413,7 +413,7 @@ def main() -> None:
         legal = with_legal_lists(d, pd.read_csv(ITEMS_CSV, usecols=["company", "category", "kind"]))
         models = pd.concat([models, tier_models(legal, sample="counting legal-list items", measures=LEGAL_MEASURES)])
     else:
-        print(f"{ITEMS_CSV.relative_to(ROOT)} not found (run stage 5): skipping the legal-list sensitivity run.")
+        print(f"{ITEMS_CSV.relative_to(ROOT)} not found (run stage 4): skipping the legal-list sensitivity run.")
     apps = with_app_loyalty(d)
     if apps is not None:
         models = pd.concat([models, tier_models(apps, sample="with app and rewards flags",

@@ -1,4 +1,4 @@
-"""Tests for src/policy_text.py (shared text helpers used by stage 5)."""
+"""Tests for src/policy_text.py (shared text helpers used by stage 4)."""
 
 import importlib.util
 import sys

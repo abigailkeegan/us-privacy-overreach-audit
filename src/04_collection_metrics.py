@@ -1,7 +1,7 @@
-"""Stage 5: how much data each company says it collects — measured, not judged.
+"""Stage 4: how much data each company says it collects — measured, not judged.
 
 For every company's privacy policy + state notice, counts what the company says it collects, using a
-published lexicon (data/data_items.csv: 133 specific data items, each mapped to one of the 21 CCPA
+published lexicon (data/data_items.csv: 136 specific data items, each mapped to one of the 22 CCPA
 categories or "Other"). An item or category counts only in a *collection context*:
 
 * a sentence where the company collects it ("we collect / obtain / receive / gather ..."): spaCy
@@ -16,8 +16,8 @@ Rights descriptions ("you can ask which categories we collected") and negations 
 don't count.
 
 Measures per company (kept separate, never combined into a weighted score):
-* breadth             — CCPA categories collected (0-21)
-* sensitive_breadth   — of the 10 sensitive (CPRA) categories
+* breadth             — CCPA categories collected (0-22, with children's information)
+* sensitive_breadth   — of the 11 sensitive categories (10 CPRA, and children's information)
 * items               — distinct specific data items named (granularity)
 * sensitive_items     — distinct items in sensitive categories
 * other_items         — items outside the CCPA categories (vehicle telemetry, appliance usage, ...)
@@ -30,8 +30,8 @@ Outputs:
   data/collection_items.csv    one row per company x item with the sentence it came from (not in git)
 
 Measurement error is estimated by a spot-check:
-  python src/05_collection_metrics.py --sample 50      writes data/spotcheck_<number>_<date>_collection_round1.csv to mark
-  python src/05_collection_metrics.py --score-sample   precision with a 95% Wilson interval
+  python src/04_collection_metrics.py --sample 50      writes data/spotcheck_<number>_<date>_collection_round1.csv to mark
+  python src/04_collection_metrics.py --score-sample   precision with a 95% Wilson interval
   add --round 2 (3, ...) for a fresh sample after fixes, in its own file
   add --kind sensitive for counted sensitive-category hits only, --kind left_out for items left out as
   legal definition lists (to check that the rule leaves out boilerplate, not real claims)
@@ -53,7 +53,7 @@ ITEMS_CSV = ROOT / "data" / "data_items.csv"
 METRICS_CSV = ROOT / "data" / "collection_metrics.csv"
 HITS_CSV = ROOT / "data" / "collection_items.csv"
 MISSED_CSV = ROOT / "data" / "collection_missed.csv"     # items named in a policy but not counted (for recall)
-PRECISION = 0.88                                         # spot-check round 5, used in the recall estimate
+PRECISION = 0.86                                         # spot-check round 6, used in the recall estimate
 SPOTCHECK_DIR = ROOT / "data"
 SPOTCHECK_NAME = re.compile(r"spotcheck_(?P<number>\d{2,})_\d{4}-\d{2}-\d{2}_(?P<label>\w+)\.csv")
 
@@ -554,7 +554,7 @@ def evidence_window(line: str, m: re.Match, width: int = 400) -> str:
 # company chose to name, so it counts only toward its category ("protected classifications"), not toward
 # the example items (religion, genetic data, ...). A list the company cut down or reworded (Allegiant's
 # "Age, race, color, national origin, citizenship, marital status, gender, disability, veteran status")
-# is the company's own and counts. The test (checked against 20 hand-marked rows, METHODOLOGY.md 5a):
+# is the company's own and counts. The test (checked against 20 hand-marked rows, see SPOTCHECK_LOG.md):
 #   * coverage: the text names at least 75% of one of the legal lists below, or
 #   * explicit definition wording ("means", "the law defines ... to include", "may include ... etc.")
 #     with at least five protected or sensitive terms, unless it's the company's own list ("we collect the
@@ -618,8 +618,14 @@ GENERIC_TECH = re.compile(r"\b(cookies|tracking technologies|pixels?|web beacons
 OUR = re.compile(r"\b(we|our|us)\b", re.I)
 
 
+# Nevada's 'The term "Covered Information" is defined to include ... (5) social security number' (DoorDash).
+TERM_DEFINED = re.compile(r"\bterm\b[^.|]{0,60}\bis defined (to include|as)\b", re.I)
+
+
 def drop_generic(line: str) -> str:
-    """The line without glossary entries and without sentences that describe tracking technology in general."""
+    """The line without definitions of terms and without sentences that describe tracking technology in general."""
+    if not line.startswith("|") and TERM_DEFINED.search(line):
+        line = " ".join(s for s in rules.lines(line) if not TERM_DEFINED.search(s))
     if GLOSSARY.match(line):
         return ""
     if not GENERIC_TECH.search(line):
@@ -633,24 +639,61 @@ PET_SCOPE = re.compile(r"\b(about|regarding|on|of) (your |their |the )?pets?(\(s
                        r"|\bpet(s|\(s\))?['’]s?(?=\s)[^.;)]*|\bpet information\**,? (such as|including)[^|]*", re.I)
 
 
+# The same for the customer's child: "your child's name, birthday, height" and "information about your child, including
+# allergies" describe the child, so they count only as "children's information" (its own sensitive category). The words run
+# on through a list but stop where the customer's own data starts again ("your baby's birth date, your return-to-work
+# plan"). "Information about yourself or your baby" is about both and stays the customer's.
+CHILD_ITEM = "children's information"
+_CHILD = r"(child(ren)?|kid|bab(y|ies)|infant|toddler)"
+_CHILD_END = r"(?:(?!\byours?\b|\bcredit\b|\bdebit\b|\bbilling\b|\bpayment\b|\bpregnan|\bveteran|\bor information\b)(?:e\.g\.|i\.e\.|[^.;|)]))*"
+_NOT_CHILD_DATA = r"(?!\s*(rooms?|environment|parents?|guardians?|place|privacy|online privacy|use|request|behalf|registration|camps?|clubs?)\b)"
+CHILD_SCOPE = re.compile(
+    rf"\b{_CHILD}(['’]s|s['’])(?=\s){_NOT_CHILD_DATA}{_CHILD_END}"
+    rf"|\b(?<!\bor )(?<!\band )(about|regarding|related to) (your |the |a |any )?(minor )?{_CHILD}\b(?!['’])"
+    rf"(?! (and|or) (you|your|parents?)\b){_CHILD_END}"
+    rf"|\b(baby|child) (name|profile|gender|date|birth ?date|age|photos?|picture|sleep|weight|height)\b[^.;,|)]*(\([^)]*\))?"
+    rf"|\b(of|from) (your |the |a |any )?(minor )?{_CHILD}\b(?!['’])([^.;,|]*\b(such as|like|including)\b{_CHILD_END}|[^.;,|]*)"
+    rf"|\bfor children attending\b[^.|]*"
+    rf"|^\|[\s*_]*(your )?(baby|child(ren)?)(['’]s)?\b(?!-| (is|are)\b).*"          # a table row about the child
+    rf"|^\|.*\bto (track|monitor) your (baby|child)\b.*", re.I)
+# Statements that the site isn't for children, or what happens if it is, collect nothing from them.
+NOT_FOR_CHILDREN = re.compile(r"\bknowingly\b|\b(do|does|did|will|is|are|must) not\b|n['’]t\b|\bnor\b|\bintended for adults\b"
+                              r"|\bif\b[^.]{0,80}\b(collect(ed)?|received|processed|informed|aware)\b|\binadvertently\b|\bmay not (know|provide)\b", re.I)
+
+
 # "Your interactions with the customer care team, including your comments, emails ...": messages to the company, not
 # content the reader posts.
 CARE_COMMENTS = re.compile(r"\bcustomer (care|service|support)\b[^.|]{0,20}\bincluding (your )?comments\b", re.I)
 # "Your feedback provided through surveys" is a survey response, not also feedback.
 SURVEY_FEEDBACK = re.compile(r"\b(surveys?|questionnaires?|polls?)\b[^.|]{0,120}\bfeedback\b"
                              r"|\bfeedback\b[^.|]{0,120}\b(surveys?|questionnaires?|polls?)\b", re.I)
-NOT_THIS_ITEM = {"user content": CARE_COMMENTS, "feedback": SURVEY_FEEDBACK}
+# "Non-precise location", "not precise GPS"; but "precise or non-precise geolocation" says both.
+NOT_PRECISE = re.compile(r"(?<!precise or )(?<!precise and )\b(non[- ]?precise|not (your |a |the )?(precise|exact)( (?=GPS))?(GPS)?)", re.I)
+NOT_THIS_ITEM = {"user content": CARE_COMMENTS, "feedback": SURVEY_FEEDBACK, "precise location": NOT_PRECISE, "GPS": NOT_PRECISE,
+                 "message contents": re.compile(r"\bpublicly posted\b[^.|]{0,60}", re.I)}   # public chat is user content
 
 
-def item_match(pattern: re.Pattern, line: str, item: str, pet_spans: list[tuple[int, int]]) -> re.Match | None:
-    """The first match of an item's pattern that isn't about a pet or another item's words (NOT_THIS_ITEM)."""
+def item_match(pattern: re.Pattern, line: str, item: str, pet_spans: list[tuple[int, int]],
+               child_spans: list[tuple[int, int]] = ()) -> re.Match | None:
+    """The first match of an item's pattern that isn't about a pet, a child or another item's words (NOT_THIS_ITEM)."""
     for m in pattern.finditer(line):
         if item != "pet information" and any(a <= m.start() < b for a, b in pet_spans):
+            continue
+        if item != CHILD_ITEM and any(a <= m.start() < b for a, b in child_spans):
             continue
         if item in NOT_THIS_ITEM and any(c.start() <= m.start() < c.end() for c in NOT_THIS_ITEM[item].finditer(line)):
             continue
         return m
     return None
+
+
+def child_data(line: str, items, child_spans: list[tuple[int, int]]) -> re.Match | None:
+    """The first item named as the child's ("your child's name"), unless the line says the site isn't for children."""
+    if not child_spans or NOT_FOR_CHILDREN.search(line):
+        return None
+    hits = [m for item, _, pattern in items if item != CHILD_ITEM for m in pattern.finditer(line)
+            if any(a <= m.start() < b for a, b in child_spans)]
+    return min(hits, key=lambda m: m.start(), default=None)
 
 
 def measure(text: str, items, nlp) -> tuple[dict, list[dict]]:
@@ -677,13 +720,17 @@ def measure(text: str, items, nlp) -> tuple[dict, list[dict]]:
             cells = rules.table_cells(line) if line.startswith("|") else [line]
             legal = [c for c in cells if legal_list(c)]
             pets = [m.span() for m in PET_SCOPE.finditer(line)]
+            children = [m.span() for m in CHILD_SCOPE.finditer(line)]
             for item, cat, pattern in items:
                 if context == "tracking" and item not in TRACKING_ITEMS:
                     continue
-                if not (m := item_match(pattern, line, item, pets)) or (item in found and found[item][3] == "statement"):
+                m = item_match(pattern, line, item, pets, children)
+                if item == CHILD_ITEM:
+                    m = child_data(line, items, children) or (None if NOT_FOR_CHILDREN.search(line) else m)
+                if not m or (item in found and found[item][3] == "statement"):
                     continue
                 in_head = bool(pattern.search(head))
-                cell = next((c for c in cells if pattern.search(c)), line)
+                cell = next((c for c in cells if pattern.search(c) or (item == CHILD_ITEM and m.group(0) in c)), line)
                 if cell in legal and not in_head:
                     left_out.setdefault(item, (cat, "legal_list", evidence_window(line, m)))
                     continue
@@ -695,6 +742,9 @@ def measure(text: str, items, nlp) -> tuple[dict, list[dict]]:
             scope = " | ".join(head_phrase(c) if c in legal else c for c in cells)
             if context == "tracking":       # "we use cookies to remember your location" names no location data
                 continue
+            scope = NOT_PRECISE.sub(" ", scope)
+            if children:                   # the child's details count through the item, not as the customer's categories
+                scope = CHILD_SCOPE.sub(" ", scope)
             for cat in CATEGORIES:
                 if rules._CAT_RE[cat].search(scope):
                     found_cats.add(cat)

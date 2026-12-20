@@ -1,8 +1,8 @@
-"""Shared text helpers for stage 5: CCPA category patterns, table and sentence splitting, the company text
+"""Shared text helpers for stage 4: CCPA category patterns, table and sentence splitting, the company text
 assembly, and the grammar check that a collection verb's subject is the company.
 
-These were first written for earlier extraction approaches (see METHODOLOGY.md, "Approaches tried and dropped") and
-moved here unchanged when those were removed. The cut of embedded employee/applicant notices (drop_staff_notices) was
+These were first written for earlier extraction approaches and moved here unchanged when those were removed (they're in
+the git history). The cut of embedded employee/applicant notices (drop_staff_notices) was
 added after the recall sample.
 """
 
@@ -13,7 +13,9 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# The CCPA's personal-information categories (11) and sensitive categories (10), as regex patterns.
+# The CCPA's personal-information categories (11) and sensitive categories (10), as regex patterns, plus children's
+# information, which this project counts as sensitive. That one never matches a line by itself ("children's privacy" is
+# in almost every policy); it counts only through the "children's information" item.
 CATEGORY_PATTERNS = {
     "Identifiers": r"\bidentifiers?\b|\bemail address|\bphone number|\bpostal address|\bIP address|\bdevice (id|identifier)|\badvertising (id|identifier)",
     "Customer records": r"customer records|1798\.80|personal records|\bsignature\b|\b(credit|debit) card|\bbank account|\binsurance (policy|number|information)",
@@ -36,6 +38,7 @@ CATEGORY_PATTERNS = {
     "Health information": r"\bhealth\b|\bmedical\b|\bprescriptions?\b|\bpregnan|\bfitness (data|information)|\bheart rate",
     "Sex life or sexual orientation": r"sex life|sexual orientation",
     "Neural data": r"neural data",
+    "Children's information": r"(?!)",
 }
 CATEGORIES = list(CATEGORY_PATTERNS)
 SENSITIVE = set(CATEGORIES[11:])

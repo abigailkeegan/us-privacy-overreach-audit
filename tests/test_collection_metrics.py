@@ -1,4 +1,4 @@
-"""Tests for src/05_collection_metrics.py on synthetic policy text (real spaCy, no network)."""
+"""Tests for src/04_collection_metrics.py on synthetic policy text (real spaCy, no network)."""
 
 import importlib.util
 import sys
@@ -9,7 +9,7 @@ import pytest
 
 SRC = Path(__file__).resolve().parent.parent / "src"
 sys.path.insert(0, str(SRC))
-spec = importlib.util.spec_from_file_location("cm", SRC / "05_collection_metrics.py")
+spec = importlib.util.spec_from_file_location("cm", SRC / "04_collection_metrics.py")
 cm = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cm)
 
@@ -852,3 +852,45 @@ def test_use_list_inside_a_collection_section_is_not_collection():
     # Withings: "we process the ... following categories" introduces what is collected.
     assert "postal address" in items_in("## Information We Collect\nWe process the same Personal Information as mentioned in the "
                                         "Policy, in the following categories of Personal Information:\n- Your postal address.")
+
+
+def test_non_precise_location_is_not_precise():
+    head = "## Information We Collect\n"
+    row, hits = measure(head + "- Non-precise location data, such as your city.")
+    assert "precise location" not in {h["item"] for h in hits} and not row["cat_Precise geolocation"]
+    assert "GPS" not in items_in(head + "- General location information, not precise GPS.")
+    for both in ("Precise or non-precise geolocation data.", "Your precise geolocation."):
+        assert "precise location" in items_in(head + "- " + both), both
+
+
+def test_childs_details_count_only_as_childrens_information():
+    head = "## Information We Collect\n"
+    child = {"children's information"}
+    assert items_in(head + "- Your child's first name, date of birth, height and allergies.") == child
+    assert items_in(head + "- Identifiers of the child like IP address, Epic account ID and device IDs.") == child
+    assert items_in(head + "- Your child's personal data that you choose to provide (e.g. height, weight).") == child
+    row, _ = measure(head + "- Your child's health information.")
+    assert row["cat_Children's information"] and not row["cat_Health information"]
+    assert row["sensitive_items"] == row["sensitive_breadth"] == 1
+    # the customer's own data starts again after the child's, and words about both stay the customer's
+    assert items_in(head + "- Your baby's birth date, your email address.") == child | {"email address"}
+    assert "health information" in items_in(head + "- Information about yourself or your baby, including health information.")
+    assert "precise location" in items_in(head + "- Information from children, and precise geolocation data.")
+    # the site isn't for children, or what happens if it is
+    for none in ("We do not collect the date of birth of children under the age of 13.",
+                 "If we are informed that we have collected the name of a child, we will delete it."):
+        assert items_in(head + "- " + none) == set(), none
+
+
+def test_government_id_is_its_own_item():
+    head = "## Information We Collect\n"
+    assert items_in(head + "- Government identifiers.") == {"government ID"}
+    assert items_in(head + "- Your state identification card.") == {"state ID"}
+
+
+def test_a_defined_term_and_public_chat():
+    head = "## Information We Collect\n"
+    assert "Social Security number" not in items_in(
+        head + 'The term "Covered Information" is defined to include (1) first and last name and (2) social security number.')
+    assert "message contents" not in items_in(head + "- Content publicly posted on the Service (such as in chat messages).")
+    assert "message contents" in items_in(head + "- Your chat messages with other users.")

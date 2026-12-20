@@ -1,4 +1,4 @@
-"""Tests for src/06_analysis.py on synthetic data (no real policies)."""
+"""Tests for src/05_analysis.py on synthetic data (no real policies)."""
 
 import importlib.util
 import sys
@@ -9,7 +9,7 @@ import pandas as pd
 
 SRC = Path(__file__).resolve().parent.parent / "src"
 sys.path.insert(0, str(SRC))
-spec = importlib.util.spec_from_file_location("analysis", SRC / "06_analysis.py")
+spec = importlib.util.spec_from_file_location("analysis", SRC / "05_analysis.py")
 an = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(an)
 

@@ -226,7 +226,7 @@ def policy_text_left_out(text: str, body: str, min_words: int = 150, min_share: 
 def html_to_markdown(node, formatting: bool = False) -> str:
     """Simple HTML -> Markdown for sections: headings, paragraphs, lists, tables. With formatting,
     bold and italic text is marked as trafilatura marks it (**bold**, *italic*): many policies use
-    a bold or italic line as a heading ("**Information you provide**", "*CCTV*"), which stage 5
+    a bold or italic line as a heading ("**Information you provide**", "*CCTV*"), which stage 4
     reads as the start of a section."""
     out: list[str] = []
 
