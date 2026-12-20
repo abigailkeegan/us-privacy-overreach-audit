@@ -2,21 +2,7 @@
 
 An applied NLP audit comparing what services everyday American companies provide their consumers against the personal data their privacy policies say they collect.
 
-> **Status:** complete. The pipeline has run on 506 companies, and every finding below is measured and spot-checked.
-
-![Tier differences after controlling for policy length](figures/tier_effects.png)
-
-## Summary of findings
-
-All numbers describe what privacy policies **say** a company collects or may collect, not what it actually collects.
-
-* **A coffee maker's policy claims at least as much as an app's.** The privacy policies of companies selling offline products and food (tier 1a) say they collect or may collect a median of 31.5 kinds of personal data, against 32 for online services (tier 3). Counting only direct statements ("we collect your email address"), no tier differs from tier 1a once policy length is controlled for (joint test p = 0.34). Counting company-chosen examples too, connected devices and online services list about 2 *fewer* items than tier 1a (−2.4 and −1.8; joint p = 0.07, 0.05 when tier 1a's borderline smart-kitchen and appliance brands are left out), because offline-product and food companies list more examples in their California tables. Either way, everyday products' policies don't claim less.
-* **Policy length predicts more than product type.** Each doubling of a policy's length goes with about 7 more kinds of data listed as collected, in every tier.
-* **Online services and retailers may list slightly more *sensitive* data**, about 0.7–0.8 more sensitive items than tier 1a after controlling for length (p = 0.02 for retailers and services, 0.05 for online services; 0.01–0.02 counting direct statements only), but this is fragile: without tier 1a's borderline connected brands neither tier differs on its own (p = 0.13–0.22), and counting the law's lists that policies paste in (below) leaves only retailers and services ahead (p = 0.04). The clearest category differences are government IDs (28% of tier 1a vs. 52–58% of tiers 2–3) and message contents (37% of online services vs. ≤16% elsewhere).
-* **Two in three offline-product and food brands say they may collect precise geolocation** (61 of 88), no fewer than online services (56%). Precise geolocation was 12/12 correct in the sensitive-data spot-check.
-* **Length and reading level:** the median policy (with its state notice, counted once) runs 6,841 words at a grade 16 reading level, about 34 minutes to read.
-
-The measures were hand-checked on 259 sampled hits; the precision to report is 94% (95% CI 84–98%). A marked sample of uncounted mentions puts recall at about 80% (95% CI 78–83%). See [METHODOLOGY.md](METHODOLOGY.md) §4.
+> **Status:** in progress. The pipeline runs on 506 companies, but the rules that count what each policy says it collects are still being refined and spot-checked, so no results are reported yet.
 
 ---
 
@@ -86,57 +72,19 @@ Every number is a count, not a weighted score, and every count links back to the
 
 ---
 
-## 3. Results
-
-### Finding 1: Everyday products' policies list about as much data as online services'
-
-![Kinds of data listed as collected vs. policy length, by tier](figures/items_vs_length.png)
-
-Within every tier, longer policies list more kinds of data; across tiers, the lines barely differ. Regression of items listed on
-tier, log policy length, whether the company has a state notice, and partial GLBA/HIPAA exemption (OLS, robust
-errors; `data/analysis/tier_models.csv`): counting direct statements only, no tier differs from tier 1a, with or
-without partly exempt companies or tier 1a's borderline brands, and in a Poisson model. Counting examples too, tiers 1b
-and 3 list about 2 fewer items than tier 1a (borderline significant). Neither measure shows everyday products listing less.
-Counting the items left out as pasted legal lists (California's list of protected classes, its definition of sensitive
-personal information) adds 210 items at 25 companies and doesn't change this: online services then list 2.4 fewer
-items than tier 1a (p = 0.05), and the tier 3 lead on sensitive items disappears (p = 0.33), because those lists are
-pasted mostly by retail and service companies (125 of the 210 items) and offline-product companies (48).
-
-### Finding 2: Which kinds of data differ
-
-![Share of companies whose policy lists each category as collected, by tier](figures/category_heatmap.png)
-
-Most categories are listed by almost everyone (identifiers, browsing activity, location). Six differ across tiers
-after correcting for 21 tests: government IDs, race/religion/citizenship, message contents and sex life or sexual
-orientation are more common in retail and online services; customer records are less common for connected devices
-(79%) and commercial information for online services (76%).
-
-### Finding 3: Outliers
-
-Companies listing far more than their policy length predicts include Equinox, Chime, Petco, Costco and Rivian;
-among everyday products, Rivian, Church & Dwight, Epson, Monster Beverage and Nissan (`data/analysis/outliers.csv`).
-Companies far *below* prediction were checked by hand (2026-12-04). Several were measurement problems, now fixed:
-78 companies had their state notice counted twice in the length control, follow-on sentences ("This includes your
-hardware model, operating system…") weren't counted, and purpose lists were read as data. The rest are real: Polestar's
-and Dyson's policies point to separate product notices; Audi's California notice is a PDF table the reader handles
-poorly; Expedia, Apple, Hilton, Menards and Container Store have their collection sections found but list few
-specific items, which hasn't been checked further.
-
----
-
-## 4. Limitations & Ethics
+## 3. Limitations & Ethics
 
 * **Policy text vs. technical reality:** This audits what companies *claim the right to do* in their policies, not what their apps actually transmit. Companies over-list to be safe as well as under-list.
-* **Examples vs. statements:** Many policies list data only as examples of a legal category. Results are reported both with and without such examples (`items` / `items_strict`); legal text pasted from the statute is never counted as an item.
+* **Examples vs. statements:** Many policies list data only as examples of a legal category. Both measures are computed, with and without such examples (`items` / `items_strict`); legal text pasted from the statute is never counted as an item.
 * **Precision and recall:** Spot-checks find that 94% of counted items are real (precision) and that the measures catch about 80% of the items a policy says it collects (recall, 95% CI 78–83%, from a marked sample of 50 items mentioned in a policy but not counted; METHODOLOGY.md §4). The recall interval reflects only that sample and holds precision fixed at 94%. Two of the 35 misses were judgment calls about implied collection (Arlo's emergency contacts, the Washington Post's preferences); without them recall is about 81%. The causes of the sampled misses were fixed afterwards (14 of the 35 are now counted, none of the 15 non-misses), so the current counts miss less than the estimate implies; the hits those fixes added haven't been spot-checked yet. Counts remain somewhat low across the board, and recall is relative to the lexicon's 133 items.
-* **Length as a control:** Controlling for policy length may remove part of a real difference (companies that collect more may write longer policies); raw medians are reported alongside, and they also barely differ by tier.
+* **Length as a control:** Controlling for policy length may remove part of a real difference (companies that collect more may write longer policies); raw medians are computed alongside.
 * **Point-in-time snapshot:** Policies are scraped from U.S. IP addresses at a single point in time; companies update disclosures often.
 * **Parent vs. brand policies:** Some brands share a parent company's policy (e.g. Taco Bell under Yum! Brands), so one policy may cover many products.
 * **Polite scraping:** Requests are rate-limited, and archived snapshots are used where sites block automated access.
 
 ---
 
-## 5. Reproducing This Project
+## 4. Reproducing This Project
 
 ```bash
 git clone https://github.com/abigailkeegan/us-privacy-overreach-audit.git
@@ -165,13 +113,15 @@ After stage 2, filter `data/companies_urls_500.csv` for `needs_manual_review == 
 
 ---
 
-## 6. Roadmap
+## 5. Roadmap
 
 - [x] Stratified company list (517 companies, four tiers)
 - [x] Privacy policy and state notice URL discovery, with manual review
 - [x] Scraper with accordion expansion, Wayback fallback and hand-saved pages
 - [x] Collection measures (breadth, items, sensitive data) with spot-checked precision
-- [x] Analysis: tier models under both item measures, outliers, category heatmap
+- [x] Analysis code: tier models under both item measures, outliers, category heatmap
+- [ ] Refine the counting rules for sensitive categories and spot-check the changes
+- [ ] Report results
 - [x] Recall estimate from the uncounted-mentions sample
 - [ ] Check for wrong-company matches (like Bluesky)
 - [ ] Optional: interactive lookup table
@@ -191,8 +141,8 @@ After stage 2, filter `data/companies_urls_500.csv` for `needs_manual_review == 
 │   ├── shared_policies.csv # Brands measured through a parent's policy
 │   ├── unavailable_documents.csv # Documents that couldn't be retrieved or were dropped
 │   ├── data_items.csv      # The lexicon of data items and their CCPA categories
-│   ├── collection_metrics.csv    # Stage 5 output: one row per company
-│   └── analysis/           # Stage 6 tables
+│   ├── collection_metrics.csv    # Stage 5 output: one row per company (generated, not in git)
+│   └── analysis/           # Stage 6 tables (generated, not in git)
 ├── src/
 │   ├── common.py           # Shared name and domain helpers
 │   ├── website_discovery.py # Finds policies from company websites (Wikidata + footer links)
@@ -203,5 +153,5 @@ After stage 2, filter `data/companies_urls_500.csv` for `needs_manual_review == 
 │   ├── 05_collection_metrics.py
 │   └── 06_analysis.py
 ├── tests/                  # Offline tests (pytest)
-└── figures/                # Charts embedded in this README
+└── figures/                # Stage 6 charts (generated, not in git)
 ```

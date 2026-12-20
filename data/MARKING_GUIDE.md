@@ -59,7 +59,8 @@ Location precise enough to place you within about a city block (California uses 
 - **precise location:** "precise location", "exact location".
 - **GPS:** location from your device's GPS.
 - **latitude and longitude:** coordinates.
-- **real-time location:** live location, location services.
+- **real-time location:** live or real-time location. N for "location services" or "location data" alone: a
+  device setting or general location, not a claim that location is tracked in real time.
 
 Not precise: city, state, ZIP code, or location estimated from an IP address. If a sentence matched an
 item above but only means approximate location, mark N.

@@ -105,7 +105,8 @@ COLLECTION_HEADING = re.compile(
     r"|what (personal )?(information|data)\b.{0,20}\b(collect|gather)|categories of (personal )?(information|data)\b.{0,20}collect"
     r"|\bcollection of (personal )?(information|data)|\bautomatically collect|\b(information|data) (collected|gathered)\b"
     r"|^\W*(\d+\W*)?(personal )?(information|data) (collection|collected)\W*$"     # "**1. Personal Information Collection**"
-    r"|\bwe (may |might |also )?(collect|gather|obtain|receive|process|hold)\b|(information|data)\b.{0,25}\b(we|that we) (process|hold)\b", re.I)
+    r"|\bwe (may |might |also )?(collect|gather|obtain|receive|process|hold)\b|(information|data)\b.{0,25}\b(we|that we) (process|hold)\b"
+    r"|\bprocess(es)? the following\b[^.]{0,20}\b(information|data)\b(?![^.]{0,60}\bpurposes\b)", re.I)
 HEADING = re.compile(r"^(\d+\.\s*)?(#{1,6}(\s|$)|\*\*[^*]{2,120}\*\*:?$|__[^_]+__$)")   # a bare "#####" starts a new section too
 # PDF bullets: "" (a Wingdings bullet) and "o " sub-bullets ("o Government IDs. Identifiers such as ...").
 BULLET = re.compile(r"^\s*([-*•▪◦·]|o\s+(?=[A-Z])|\d+[.)]\s|\(?[a-z]\)\s)")
@@ -192,10 +193,28 @@ def unwrap(text: str) -> str:
             out.append(s)
     return "\n".join(out)
 # Descriptions of the reader's rights mention what a company "collected" without stating that it does.
-YOUR_RIGHTS = re.compile(r"\byou (may|can|might|have the right to|are entitled to|also have the right to)\b[^.]{0,30}"
-                         r"\b(ask|request|know|access|obtain|receive a copy|find out)", re.I)
+YOUR_RIGHTS = re.compile(r"\byou (may|can|might|have (a|the) right to|are entitled to|also have (a|the) right to)\b[^.]{0,30}"
+                         r"\b(ask|request|know|access|obtain|receive a copy|find out)"
+                         r"|\byou (also )?have (a|the) right to (consent|limit|opt|delete|correct)\b", re.I)
+# Denials that cover only part of a sentence: "we do not have access to the fingerprint or facial data", "we do not
+# generate voiceprints", "the biometric template ... never leaves your device". The clause from "although"/"but" on is
+# dropped ("... and your transaction history, although WHOOP does not have access to payment card ..."); a sentence
+# that is the denial is dropped whole, and so is a table row that holds one.
+PART_DENIAL = re.compile(r"\b(do|does|will) not (have access to|generate|create|derive)\b|\bnever leaves? (your|the) device", re.I)
+CONJUNCTION = re.compile(r"\b(although|though|but|however|while|whereas)\b", re.I)
+
+
+def drop_denials(line: str) -> str:
+    keep = []
+    for sent in rules.lines(line):
+        if not (m := PART_DENIAL.search(sent)):
+            keep.append(sent)
+        elif conj := [c for c in CONJUNCTION.finditer(sent, 0, m.start())]:
+            keep.append(sent[:conj[-1].start()].rstrip(" ,;(—-"))
+    return " ".join(k for k in keep if k)
 NEGATED_COLLECTION = re.compile(r"\b(do|does|will|did)\s+not\s+((knowingly|intentionally|purposely|deliberately|actively)\s+)?((solicit|request) (or|and) )?(collect|gather|obtain|receive)|\bnever (collect|gather)"
                                 r"|\bnot collected\b|\bno (personal )?(information|data) is collected"
+
                                 # refusals: "does not intend to collect", "we ask that you not send us sensitive data"
                                 r"|\b(do|does|will) not (intend|seek|wish|want|aim) to (collect|gather|obtain|receive|process)"
                                 r"|\b(ask|request|encourage|require) (that )?you (do )?(not|to not|refrain from)\b"
@@ -240,6 +259,8 @@ def load_items(path: Path = ITEMS_CSV) -> list[tuple[str, str, re.Pattern]]:
 
 
 LEAD_IN = re.compile(r"\b(we|has|have|may have|had)\b[^.]{0,40}\b(collect|obtain|gather|receiv)\w*\b[^.]{0,30}\bfollowing\b"
+                     # "Oura processes the following personal data categories when you use our Services:"
+                     r"|\bprocess(es)? the following (categories|types|kinds)?\b[^.]{0,20}\b(personal )?(information|data)\b(?![^.]{0,60}\bpurposes\b)"
                      r"|\bfollowing (categories|types|kinds) of (personal )?(information|data)\b[^.]{0,60}\b(collect|obtain|gather)"
                      r"|\b(we|that we)\b[^.]{0,20}\b(collect|obtain|gather|receiv)\w*\b[^.:]{0,60}\b(includes?|consists? of)\s*:\s*$", re.I)
 # A short line that only introduces a list ("Examples include:", "This includes:") continues what came before it:
@@ -247,6 +268,13 @@ LEAD_IN = re.compile(r"\b(we|has|have|may have|had)\b[^.]{0,40}\b(collect|obtain
 LIST_INTRO = re.compile(r"^\W*((for )?examples?( of [^:]{0,40})?|this|these|they|it|such (information|data)|this (information|data))"
                         r"\b[^.:]{0,30}\b(includes?|including|may include|can include|are|is|consists? of)( the following)?\s*:\s*$", re.I)
 WE_COLLECT = re.compile(r"\bwe\b[^.]{0,30}\b(collect|obtain|gather|receive)\w*", re.I)
+BELOW_LEAD = re.compile(r"\bwe\b[^.]{0,30}\b(collect|obtain|gather|receiv)\w*\b[^.]{0,60}\b(listed|described|set out|set forth|shown) below\b", re.I)
+HELP_US = re.compile(r"\bhelp us (to )?(collect|obtain|gather|receive)\b", re.I)
+# "Our Site uses cookies to help keep track of items you put into your shopping cart", "We use cookies to remember your
+# language": what the company's own cookies record counts for every item, not only the tracking items.
+COOKIE_PURPOSE = re.compile(r"\b(we|our (site|sites|website|websites|app|apps|services?))\b,? (may |also |may also )?uses?\b[^.]{0,60}"
+                            r"\b(cookies|pixels?|tracking technologies|similar technologies)\b[^.]{0,40}\bto (help )?(us )?"
+                            r"(remember|keep track of|track|store|save|record|recognize|collect)\b", re.I)
 # A short sub-heading inside a collection section that names a kind of data ("**Device Information**", "**Information
 # Shared in Communication With Us**") keeps the section open and counts like the lines under it; one about sharing,
 # selling, keeping, protecting or another topic ends it.
@@ -291,7 +319,8 @@ def off_practice(line: str) -> bool:
     """Rights descriptions, request instructions and refusals ("we do not collect"): not a statement of collection.
     "Subject to your choices, we collect ..." is a practice, not a description of choices."""
     rights = rules.RIGHTS_TALK.search(re.sub(r"\bsubject to your (privacy )?choices\b", "", line, flags=re.I))
-    return bool(rights or YOUR_RIGHTS.search(line) or NEGATED_COLLECTION.search(line) or REQUEST_TALK.search(line))
+    return bool(rights or YOUR_RIGHTS.search(line) or NEGATED_COLLECTION.search(line) or REQUEST_TALK.search(line)
+                or RIGHTS_LABEL.match(line))      # "- **Right to consent to our collection of ...**: ... genetic data ..."
 
 
 def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
@@ -308,6 +337,10 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
             line = " ".join(x for x in rules.lines(line) if not CHILD_BOILERPLATE.search(x))
             if not line:
                 continue
+        if not line.startswith("|") and PART_DENIAL.search(line):
+            line = drop_denials(line)
+            if not line:
+                continue
         if (neg := NEGATED_COLLECTION.search(line)) and (rest := DESPITE.search(line, neg.end())):
             line = line[rest.end():].strip()            # keep only what follows "however" / "but"
         if line.startswith("|"):
@@ -315,7 +348,10 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
             if all(re.fullmatch(r":?-{2,}:?", c) for c in cells if c):
                 continue
             has_cat = any(rules._CAT_RE[c].search(line) for c in CATEGORIES)
-            if not has_cat and any(rules.column_kind(c) for c in cells):
+            # A data row ("| A consumer's account log-in ... | Yes, from ... | Yes, to our service providers ... |") isn't a
+            # header, even when a cell mentions service providers: it would hide the real header's "Did we collect?" column.
+            answers = any(c.strip() and (rules.NO_VALUE.match(c) or re.match(r"\s*yes\b", c, re.I)) for c in cells)
+            if not has_cat and not answers and any(rules.column_kind(c) for c in cells):
                 header = cells
                 continue
             rights_row = rules.RIGHTS_TALK.search(line) or YOUR_RIGHTS.search(line) or REQUEST_TALK.search(line)
@@ -327,13 +363,15 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
             if (has_cat or own_row) and not rights_row and not about_non_customers(line):
                 said_no = any(i < len(header) and "collected" in rules.column_kind(header[i]) and rules.NO_VALUE.match(cell)
                               for i, cell in enumerate(cells))
-                if not said_no and not NEGATED_COLLECTION.search(line):
+                if not said_no and not NEGATED_COLLECTION.search(line) and not PART_DENIAL.search(line):
                     out.append(("table", line))
             continue
         header = []
         if shared_list and not ((is_heading(line) and line.rstrip().endswith(":")) or BULLET.match(line)):
             shared_list = False                         # the shared list ends at a section heading or the next paragraph
         if shared_list:
+            if WE_COLLECT.search(line) or HELP_US.search(line):     # "... if we use a service provider to help us gather crash reports"
+                prose.append(line)
             continue
         if line.rstrip().endswith(":") and SHARE_LEAD.search(rules.lines(line)[-1]) and not is_heading(line):
             shared_list, in_section = True, False
@@ -383,7 +421,9 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
         # A line ending in a collection lead-in ("... In particular, Weber has collected the following categories of
         # personal information ...:") introduces the list below it; one about job applicants or employees skips it.
         last = rules.lines(line)[-1] if line.rstrip().endswith(":") else ""
-        if last and LEAD_IN.search(last) and not USED_FOR.search(last):
+        if not last:        # "We may collect or receive the categories of personal information listed below, which ..."
+            last = next((x for x in rules.lines(line) if BELOW_LEAD.search(x)), "")
+        if last and (LEAD_IN.search(last) or BELOW_LEAD.search(last)) and not USED_FOR.search(last):
             if APPLYING.search(last) or NON_CUSTOMER.search(last.replace("*", "")) or APPLY_ANY.search(last):
                 skip_section, in_section = True, False  # "When you apply for employment with Whisker, we may collect ...:"
                 continue
@@ -413,6 +453,9 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
             accepted.add(sent)
     for sent in sentences:
         if YOU_PROVIDE.search(sent) and not COLLECT_RE.search(sent) and not TO_OTHERS.search(sent):
+            out.append(("sentence", sent))
+        elif sent not in accepted and COOKIE_PURPOSE.search(sent) and not NEGATED_COLLECTION.search(sent) \
+                and not re.search(r"\bdo(es)? not use\b", sent, re.I):
             out.append(("sentence", sent))
         elif sent not in accepted and USES_TRACKING.search(sent) and not NEGATED_COLLECTION.search(sent) \
                 and not re.search(r"\bdo(es)? not use\b", sent, re.I):
@@ -457,15 +500,16 @@ LEGAL_COVERAGE = 0.75
 DEFINITION_TERM = re.compile(r"\b(race|racial|ethnic\w*|colou?r|religio\w*|creed|sex|gender|national origin|ancestry|age"
                              r"|disabilit\w+|marital|veteran|military|genetic|medical condition|sexual orientation|sex life"
                              r"|citizenship|immigration|union membership|philosophical|political|health|biometric"
-                             r"|precise geolocation|social security|driver'?s licen[cs]e|passport|pregnan\w*)\b", re.I)
-EXPLICIT_DEFINITION = re.compile(r"\bmeans\b|\bas defined (by|in|under)\b|\b(law|laws|act|ccpa|cpra|statute|regulations?) (defines?|describes?)\b"
+                             r"|precise geolocation|social security|driver'?s licen[cs]e|passport|pregnan\w*"
+                             r"|fingerprints?|medical records?|criminal records?)\b", re.I)
+EXPLICIT_DEFINITION = re.compile(r"\bmeans\b|\bdefinition of\b|\brefers to\b|\bas defined (by|in|under)\b|\b(law|laws|act|ccpa|cpra|statute|regulations?) (defines?|describes?)\b"
                                  r"|\b(is|are) defined (as|to include)\b|\bincludes? information that reveals"
                                  r"|\bsensitive personal information[”\"]? (under [^.]{0,40})?(includes|means)\b"
                                  r"|\bmay include\b[^|]{0,600}\betc\b", re.I)
 # "We collect the following categories of sensitive personal information (as defined under California law): ..."
 OWN_LIST = re.compile(r"\bwe (may )?(collect|have collected|process|obtain)\b[^.]{0,60}\bfollowing\b"
                       r"|\bwe (may )?(collect|have collected)\b[^.:]{0,80}:", re.I)
-HEAD_END = re.compile(r"\bsuch as\b|\bincluding\b|\bincludes?\b|\be\.g\.|\bfor example\b|:|\bmeans\b|\bwhich (is|are)\b|\(", re.I)
+HEAD_END = re.compile(r"\bsuch as\b|\bincluding\b|\bincludes?\b|\be\.g\.|\bfor example\b|:|\bmeans\b|\brefers to\b|\bwhich (is|are)\b|\(", re.I)
 
 
 def legal_coverage(text: str) -> float:

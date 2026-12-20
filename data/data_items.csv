@@ -37,9 +37,9 @@ returns and exchanges,Commercial information,\breturns? (and exchanges? )?(histo
 product registration and warranty,Commercial information,\bproduct registration|\bwarranty (registration|information|claims?)
 coupons and offers used,Commercial information,"\bcoupons? (you )?(use[ds]?|redeem(ed)?|clipped|applied|downloaded|saved|associated with your account)\b|\b(use|usage|redemption) of (a )?(coupons?|promo(tion(al)?)? codes?|offers)\b|\bused a (particular )?(coupon|deal|promo(tion(al)?)? code|offer)\b|\bcoupon (usage|use|redemptions?|history|activity)\b|\bcoupons and savings( information)?\b|\bclip(ped|ping)? (digital )?coupons\b|\b(offers|promotions|discounts|rewards|deals) (you )?(redeem(ed)?|use[ds]?|claimed|clipped)\b|\bredeem(ed|ing)? (coupons?|offers|rewards|promo)|\bpromo(tion(al)?)? codes? (you )?(use[ds]?|entered|applied)\b|\bcoupons?, offers,? or merchants you\b"
 subscription details,Commercial information,\bsubscription (information|details|status|history)
-biometric information,Biometric information,\bbiometric (information|data|identifiers?)\b
+biometric information,Biometric information,(?<!\bno )\bbiometric (information|data|identifiers?)\b
 facial geometry,Biometric information,\bfac(e|ial) (geometry|scans?|templates?|images?|features)
-fingerprints,Biometric information,\bfingerprints?\b
+fingerprints,Biometric information,(?<!device )(?<!browser )(?<!["“])\bfingerprints?\b(?!["”])(?!\s+(or|and)\s+(face|facial)\s+(unlock|id\b|recognition))
 voiceprint,Biometric information,\bvoice ?prints?\b
 iris or retina scan,Biometric information,\b(iris|retina(l)?) (scans?|images?)
 gait,Biometric information,\bgait\b
@@ -69,7 +69,7 @@ ZIP or postal code,Geolocation,\b(zip|postal) codes?
 precise location,Precise geolocation,\bprecise (geo)?location|\bexact location
 GPS,Precise geolocation,\bGPS\b
 latitude and longitude,Precise geolocation,\blatitude|\blongitude
-real-time location,Precise geolocation,\breal[- ]time location|\blive location|\blocation services
+real-time location,Precise geolocation,\breal[- ]time (geo-?)?location|\blive location|\breal[- ]time (information|data) (about|on|of) (the |your )?(device's )?location
 audio recordings,Sensory data,\baudio (recordings?|information|data|files?)|\bvoice (recordings?|commands?|data|inputs?)
 call recordings,Sensory data,\b(phone |telephone )?call recordings?|\brecord(ing)? (of )?(your )?(phone )?calls
 photos,Sensory data,"\bphotos?\b|\bphotographs?\b|\bpictures?\b|\bprofile (picture|photo|image)s?|\bcontent you (contribute|upload|share|submit|post|provide)\b[^.;]{0,60}\bimages?\b|\bimages? (that )?you (upload|contribute|share|submit|post)\b|\buploaded images?\b"
@@ -103,7 +103,7 @@ religion,"Race, religion, union, citizenship",\breligio(n|us)
 union membership,"Race, religion, union, citizenship",\bunion membership|\btrade union
 citizenship or immigration status,"Race, religion, union, citizenship",\bcitizenship|\bimmigration status
 philosophical or political beliefs,"Race, religion, union, citizenship",\bphilosophical beliefs|\bpolitical (opinions|views|affiliation)
-message contents,Contents of messages,\b(direct|private|in-app|instant|chat) messages?\b|\bmessages? (you send|between you|exchanged) (to |with )?(other users|members|friends|people|contacts|matches)|\bmessage contents?\b|\bcontents? of (your )?(messages?|texts?|chats?) (with|to|between) (other users|others|members|friends|people|contacts|matches)|\bcontents? of (your )?(e-?mails?|texts?|text messages) (that )?(you send|sent|received) (through|using|via) (the|our)
+message contents,Contents of messages,(?<!via )(?<!by )\b(direct|private|instant|chat) messages?\b|\bmessages? (you send|between you|exchanged) (to |with )?(other users|members|friends|people|contacts|matches)|\bmessage contents?\b|\bcontents? of (your )?(messages?|texts?|chats?) (with|to|between) (other users|others|members|friends|people|contacts|matches)|\bcontents? of (your )?(e-?mails?|texts?|text messages) (that )?(you send|sent|received) (through|using|via) (the|our)
 emails you send,Contents of messages,\bemails? (you send|you receive|between you) (to|from|and) (others|other people|your contacts)
 genetic data,Genetic data,\bgenetic\b|\bDNA\b|\bgenome|\bgenotyp
 health information,Health information,\bhealth (information|data|conditions?|status|records?)|\bmedical (information|history|conditions?|records?|data)

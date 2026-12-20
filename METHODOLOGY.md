@@ -395,6 +395,37 @@ bullet isn't credited to a policy sentence with the same words (TurboTax's sampl
 one spot-check file (`data/spotcheck_sample_fixes.csv`, column `change`; score with `--score-sample --kind
 sample_fixes`): Y on an added hit means it's correct, Y on a removed hit means the fixes dropped a real statement.
 
+**Sensitive-category checks and fixes (2026-12-19).** The 42 changed hits above were marked: both added hits are
+correct, and 31 of the 35 marked removals were right (89%, 95% CI 74–95%); five Sam's Club rows were left for the
+rerun below. The four real statements removed were company-specific cookie descriptions (Shein's analytics cookies,
+"items in your shopping cart", Mint Mobile's persistent cookies) and Ring's crash reports, in a disclosure list but
+stated as "a service provider to help us gather crash reports". A second check took 30 counted hits in eight sensitive
+categories at offline-product and food companies, picked as candidate examples for a chart
+(`data/spotcheck_chart_examples.csv`): 18 of 30 correct (60%, 95% CI 42–75%), well below the 87% of the random
+sensitive sample. Health (5/5) and race, religion, union and citizenship (4/4) held up; biometric information (0/4),
+message contents (0/2) and genetic data (0/3) did not. The errors and the fixes, each checked against every marked
+sample: (1) partial denials — "we do not have access to the fingerprint or facial data", "we do not generate
+voiceprints", "the biometric template … never leaves your device" — drop their sentence, or only the clause from
+"although"/"but" on ("… your transaction history, although WHOOP does not have access to payment card …"), and a table
+row that holds one; (2) "fingerprint" doesn't count in "device fingerprinting", a quoted "fingerprint", or "fingerprint
+or face unlock", and "no biometric data" isn't biometric data; (3) "location services" alone isn't real-time location
+(45 hits; "real-time geo-location" and "real-time information about the location of your device" are); (4) "in-app
+messages" and messages sent "via direct message" by the company aren't message contents; (5) a sentence on the right
+to consent to collection ("You have a right to consent prior to our collection of … genetic or biometric data …") is
+rights talk, and a definition introduced by "Definition of" or "refers to" with five or more protected terms (Colgate's
+Taiwan definition of personal data) is legal text; (6) a lead-in with "processes the following … data" opens a
+collection list (Oura's seven categories, 13 items, had been skipped); (7) "These cookies collect …" and "our pixels
+…" are the company's own tools, and "we use cookies to keep track of / remember / store …" counts for every item, not
+only the tracking items; (8) a bullet in a disclosure list that says the company gathers the data ("help us gather")
+counts; (9) "we may collect … the categories of personal information listed below" opens a list even without a colon;
+(10) a data row with Yes/No answers is never taken for a table header (Wingstop's "Did we collect?" column had been
+hidden, so its "No" rows for genetic data and sex life counted). Walmart's and Sam's Club's policies were re-saved by
+hand with their collapsed "What Personal Information Do We Collect?" lists open (33 and 32 more items). Together:
+135 hits added and 89 removed (16,538 to 16,584 counted); no hit marked correct in an earlier sample was lost by
+these fixes (Chipotle's real-time location briefly was, and is why (3) keeps its wording). The Mint Mobile and Shein
+shopping-cart sentences, generic descriptions of what cookies do, are still not counted. Precision and recall above were not
+re-estimated.
+
 ### What a policy says vs. what a company collects
 
 A policy can show only what a company **says** it collects or may collect, never what it actually collects

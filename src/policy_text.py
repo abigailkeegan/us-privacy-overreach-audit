@@ -183,11 +183,18 @@ OUTSIDE_PARTY = {"entity", "company", "pixel", "cookie", "beacon", "tag", "sdk",
                  "network", "vendor", "processor", "site", "website", "operator", "affiliate", "sponsor", "merchant"}
 
 
+OWN_TOOLS = {"cookie", "pixel", "beacon", "tag", "sdk", "technology", "technologie"}
+
+
 def _not_the_company(tok) -> bool:
     forms = {tok.lemma_.lower(), tok.lower_, tok.lower_.removesuffix("s"), tok.lower_.removesuffix("ies") + "y"}
+    words = {c.lower_ for c in tok.subtree}
+    # "These cookies collect ... how you use our Services", "our pixels record ...": the company's own tools.
+    if forms & OWN_TOOLS and words & {"our", "these", "such"} and not words & {"third", "third-party", "advertising", "partners"} \
+            and any(t.lower_ in ("our", "we", "us") for t in tok.doc):
+        return False
     if forms & NOT_THE_COMPANY or forms & OUTSIDE_PARTY:      # "Cookies" can be tagged a proper noun, unlemmatized
         return True
-    words = {c.lower_ for c in tok.subtree}
     return "third" in words or "third-party" in words
 
 

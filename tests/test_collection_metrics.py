@@ -694,3 +694,38 @@ def test_fixes_after_the_added_hits_sample():
     assert "user content" not in items_in("If you submit content to us (through email), your content is governed by our Terms of Use.")
     assert "sleep data" in items_in("Your device collects heart rate, sleep stages, and active minutes.")
 
+
+
+def test_fixes_after_the_sensitive_checks():
+    # partial denials drop their sentence or clause, not the rest
+    whirl = items_in("## Information We Collect\nWe may offer device-based authentication such as fingerprint or face unlock as a "
+                     "log-in method. We are notified as to whether the authentication was successful, but we do not have "
+                     "access to the fingerprint or facial data.")
+    assert "fingerprints" not in whirl and "facial geometry" not in whirl
+    assert "voiceprint" not in items_in("We do not generate voiceprints or other biometric identifiers from audio recordings.")
+    whoop = items_in("## Information We Collect\n- Payment data (including name, email address, payment card information) and "
+                     "your transaction history, although WHOOP does not have access to payment card numbers.")
+    assert {"email address", "transaction history"} <= whoop
+    # device fingerprinting, location services, in-app messages
+    assert "fingerprints" not in items_in('We collect data to create a "fingerprint" of your browser through device fingerprinting.')
+    assert "real-time location" not in items_in("We collect location data when you enable location services.")
+    assert "real-time location" in items_in("We collect the real-time geo-location of your device.")
+    assert "message contents" not in items_in("We collect your comments when you contact us by email or in-app messages.")
+    # consent rights and a foreign-law definition are not collection
+    assert "genetic data" not in items_in("- **Right to consent to our collection of sensitive personal information.** You have a "
+                                          "right to consent prior to our collection of any of the following: genetic or "
+                                          "biometric data; precise geolocation.")
+    taiwan = items_in('We collect your name. Definition of "personal data" under the Taiwan Personal Data Protection Act refers '
+                      "to a natural person's name, passport number, fingerprints, marital status, medical records, genetic "
+                      "data, sex life, criminal records and other information.")
+    assert "name" in taiwan and not taiwan & {"passport", "fingerprints", "genetic data", "sex life"}
+    # "processes the following" and "listed below" open a list
+    oura = items_in("Oura processes the following personal data categories when you use our Services:\n\n"
+                    "1. Measured data such as heart rate and temperature data\n")
+    assert "heart rate" in oura
+    below = items_in("We may collect or receive the categories of personal information listed below, which may depend on "
+                     "the products you use.\n\n- **Biometric Information**, such as voice prints and face geometry.\n")
+    assert {"voiceprint", "facial geometry"} <= below
+    # the company's own cookies
+    assert "pages viewed" in items_in("We use the following types of cookies:\n\n- Analytics Cookies. These cookies collect "
+                                      "information about how you use our Services, including webpages you visit.")

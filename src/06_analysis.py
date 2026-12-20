@@ -8,6 +8,7 @@ writes:
   data/analysis/category_by_tier.csv    share of companies whose policy lists each CCPA category as collected, per tier, with a
                                         chi-square test per category (Benjamini-Hochberg adjusted)
   data/analysis/outliers.csv            companies listing far more (or fewer) items than their policy length predicts
+  figures/median_items.png             each company's count, by tier, with medians (the README's lead chart)
   figures/tier_effects.png              tier differences after controlling for length, under both item measures
   figures/items_vs_length.png           items against policy length, one panel per tier
   figures/category_heatmap.png          share of companies listing each category as collected, per tier
@@ -198,6 +199,103 @@ def _style(ax):
     ax.set_axisbelow(True)
 
 
+# familiar names marked on the lead chart, with where their label sits (points from the dot)
+LEAD_LABELS = {"Keurig Dr Pepper": (6, -16, "left"), "McDonald's": (8, 9, "left"), "Netflix": (6, -16, "left"),
+               "Google": (8, 9, "left"), "Fitbit": (8, -4, "left"), "Peloton": (8, 9, "left"),
+               "CVS Pharmacy": (-8, -4, "right"), "Target": (8, 9, "left")}
+
+
+def plot_median_items(d: pd.DataFrame, path: Path) -> None:
+    """The headline in its simplest form: every company's count as a dot, each tier's median as a line, no model."""
+    rng = np.random.default_rng(SEED)
+    fig, ax = plt.subplots(figsize=(10, 6.2), facecolor=SURFACE)
+    _style(ax)
+    ax.spines["left"].set_visible(False)
+    everyday = {"Tier 1a", "Tier 1b"}
+    for i, tier in enumerate(TIERS):
+        g = d[d["tier"] == tier]
+        ys = i + rng.uniform(-0.28, 0.28, len(g))
+        color = SERIES[1] if tier in everyday else SERIES[0]
+        ax.scatter(g["items"], ys, s=20, color=color, alpha=0.5, linewidth=0, zorder=2)
+        med = g["items"].median()
+        ax.vlines(med, i - 0.38, i + 0.38, color=INK, linewidth=2.5, zorder=3)
+        ax.text(med, i - 0.42, f"Median {med:g}", ha="center", va="bottom", color=INK_2, fontsize=9.5, fontstyle="italic")
+        for _, r in g[g["company"].isin(list(LEAD_LABELS))].iterrows():
+            dx, dy, ha = LEAD_LABELS[r["company"]]
+            ax.scatter(r["items"], i, s=60, facecolor=color, edgecolor=INK, linewidth=1.2, zorder=4)
+            ax.annotate(r["company"], (r["items"], i), xytext=(dx, dy), textcoords="offset points", ha=ha,
+                        color=INK, fontsize=11, fontweight="bold", zorder=5,
+                        bbox=dict(boxstyle="round,pad=0.15", facecolor=SURFACE, edgecolor="none", alpha=0.85))
+    ax.set_yticks(range(len(TIERS)), [TIER_NAMES[t] for t in TIERS], color=INK, fontsize=11.5)
+    ax.tick_params(axis="y", length=0)
+    ax.set_ylim(len(TIERS) - 0.5, -0.65)
+    ax.tick_params(axis="x", labelsize=10.5)
+    ax.set_xlim(-1, 68)
+    ax.set_xlabel("Kinds of Personal Data the Policy Says the Company Collects or May Collect", color=INK_2, fontsize=11)
+    fig.suptitle("A Coffee Maker's Privacy Policy Lists as Much Data as an App's", x=0.01, ha="left",
+                 color=INK, fontsize=16, fontweight="bold")
+    fig.text(0.01, 0.868, "Each Dot Represents One Company (506 in All), Placed by How Many Kinds of Personal Data\n"
+             "Its Privacy Policy Says It Collects or May Collect", ha="left", color=INK_2, fontsize=11.5, linespacing=1.4)
+    fig.tight_layout(rect=(0, 0, 1, 0.875))
+    fig.savefig(path, dpi=200, facecolor=SURFACE)
+    plt.close(fig)
+
+
+CHART_EXAMPLES_CSV = ROOT / "data" / "chart_examples.csv"   # hand-checked brand examples for the sensitive-data chart
+SENSITIVE_CHART = ["Precise geolocation", "Government IDs", "Health information", "Biometric information",
+                   "Race, religion, union, citizenship", "Contents of messages", "Sex life or sexual orientation",
+                   "Genetic data"]
+SHORT_NAMES = {"Coca-Cola Company (The)": "Coca-Cola", "Ninja / SharkNinja": "SharkNinja", "In-N-Out Burger": "In-N-Out",
+               "Domino's Pizza": "Domino's", "Hormel Foods": "Hormel"}
+
+
+def plot_sensitive_offline(cats: pd.DataFrame, examples: pd.DataFrame, path: Path, draft: bool = False,
+                           title: str = "Why Does a Burger Chain Need Your Voiceprint?") -> None:
+    """What offline-product and food companies say they may collect: share listing each sensitive category, with
+    online services as a comparison mark and hand-checked brand examples (company, item) beside each bar."""
+    c = cats.set_index("category").loc[SENSITIVE_CHART]
+    fig = plt.figure(figsize=(12, 6.6), facecolor=SURFACE)
+    ax = fig.add_axes([0.25, 0.11, 0.42, 0.68])
+    _style(ax)
+    ax.spines["left"].set_visible(False)
+    ys = np.arange(len(SENSITIVE_CHART))
+    ax.barh(ys, c["Tier 1a"] * 100, height=0.55, color=SERIES[1], linewidth=0, label="Offline Products & Food (88 Companies)")
+    ax.scatter(c["Tier 3"] * 100, ys, marker="|", s=520, linewidths=3, color=INK, zorder=3,
+               label="Online Services (151 Companies)")
+    for y, v, online in zip(ys, c["Tier 1a"] * 100, c["Tier 3"] * 100):
+        if v >= 12:     # inside the bar's end, clear of the comparison mark
+            ax.text(v - 1.2, y, f"{v:.0f}%", va="center", ha="right", color=SURFACE, fontsize=11, fontweight="bold")
+        else:
+            x = v + 1.2 if online - v > 6 or online < v else online + 1.5
+            ax.text(x, y, f"{v:.0f}%", va="center", ha="left", color=INK, fontsize=11, fontweight="bold")
+    ax.set_yticks(ys, [title_case(x) for x in SENSITIVE_CHART], color=INK, fontsize=11.5)
+    ax.tick_params(axis="y", length=0)
+    ax.tick_params(axis="x", labelsize=10)
+    ax.set_ylim(len(ys) - 0.5, -0.5)
+    ax.set_xlim(0, 80)
+    ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:.0f}%"))
+    ax.set_xlabel("Share of Companies Whose Privacy Policy Says They Collect or May Collect It", color=INK_2, fontsize=10.5)
+    for y, cat in zip(ys, SENSITIVE_CHART):
+        ex = examples[examples["category"] == cat].head(2)
+        text = "\n".join(f"{SHORT_NAMES.get(r.company, r.company)}: {r.item}" for r in ex.itertuples())
+        ax.text(1.04, y, text, transform=ax.get_yaxis_transform(), va="center", ha="left", color=INK, fontsize=10.5,
+                linespacing=1.3)
+    ax.text(1.04, -0.62, "For Example", transform=ax.get_yaxis_transform(), va="bottom", ha="left", color=INK_2,
+            fontsize=10.5, fontstyle="italic")
+    handles, labels = ax.get_legend_handles_labels()
+    order = [labels.index(x) for x in sorted(labels, key=lambda x: not x.startswith("Offline"))]
+    ax.legend([handles[k] for k in order], [labels[k] for k in order], frameon=False, fontsize=10.5, labelcolor=INK_2,
+              loc="lower left", bbox_to_anchor=(0, 1.0), bbox_transform=fig.transFigure, ncol=2,
+              borderaxespad=0, handletextpad=0.4, columnspacing=1.5)
+    ax.get_legend().set_bbox_to_anchor((0.01, 0.80), transform=fig.transFigure)
+    fig.text(0.015, 0.95, title if not draft else "DRAFT: Brand Examples Not Yet Checked", ha="left", va="top", color=INK if not draft else "#c0392b",
+             fontsize=17, fontweight="bold")
+    fig.text(0.015, 0.885, "What Offline-Product and Food Companies' Privacy Policies Say They Collect or May Collect, "
+             "by Sensitive Category", ha="left", va="top", color=INK_2, fontsize=12)
+    fig.savefig(path, dpi=200, facecolor=SURFACE)
+    plt.close(fig)
+
+
 def plot_tier_effects(models: pd.DataFrame, path: Path) -> None:
     """Difference from Tier 1a in items named, after controlling for length; both item measures."""
     m = models[(models["sample"] == "all") & models["measure"].isin(["items", "items_strict"])]
@@ -300,6 +398,9 @@ def main() -> None:
     models.to_csv(OUT / "tier_models.csv", index=False)
     cats.to_csv(OUT / "category_by_tier.csv", index=False)
     outs.to_csv(OUT / "outliers.csv", index=False)
+    plot_median_items(d, FIG / "median_items.png")
+    if CHART_EXAMPLES_CSV.exists():      # drawn once the brand examples are checked by hand
+        plot_sensitive_offline(cats, pd.read_csv(CHART_EXAMPLES_CSV), FIG / "sensitive_offline.png")
     plot_tier_effects(models, FIG / "tier_effects.png")
     plot_items_vs_length(d, FIG / "items_vs_length.png")
     plot_category_heatmap(cats, FIG / "category_heatmap.png")
