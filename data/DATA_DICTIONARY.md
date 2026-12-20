@@ -1,101 +1,191 @@
-# Data Dictionary
+# What's in the Data Files
 
-## `curated_brands.csv` (input, hand-maintained)
+The files are grouped by the step that makes them. The [README](../README.md) describes the steps and explains tiers, items, categories and state notices.
 
-| Column | Type | Description |
-| :--- | :--- | :--- |
-| `company` | `str` | Consumer brand name. |
-| `sub_sector` | `str` | Category (e.g. `Smart Kitchen`, `Fast Food`, `Fintech`). |
-| `utility_tier` | `str` | `Tier 1a` (offline products & food), `Tier 1b` (connected devices & cars), `Tier 2` (retail & in-person services), or `Tier 3` (online services). |
-| `official_domain` | `str` | Optional. Registered domain (e.g. `aa.com`) that URL discovery must match. |
-| `regulated_exemption` | `str` | `none`, or `partial` if federal law (GLBA / HIPAA) exempts part of the company's data from the CCPA. |
+## `curated_brands.csv` (Input, Hand-Maintained):
 
-## `companies_seed_500.csv` (stage 1)
+500 rows, one per brand.
 
-| Column | Type | Description |
-| :--- | :--- | :--- |
-| `company` | `str` | Consumer brand or parent company name. |
-| `sub_sector` | `str` | Curated category, or GICS sub-industry for S&P constituents. |
-| `utility_tier` | `str` | `Tier 1a`, `Tier 1b`, `Tier 2`, or `Tier 3` (see `curated_brands.csv` above). |
-| `official_domain` | `str` | Carried over from `curated_brands.csv`; empty for S&P rows. |
-| `regulated_exemption` | `str` | Carried over from `curated_brands.csv`; `partial` for S&P drug retailers. |
-| `source` | `str` | `curated` or `S&P 500/400`. |
+| Column | Description |
+| :--- | :--- |
+| `company` | Brand name. |
+| `sub_sector` | Type of business, such as `Smart Kitchen` or `Fast Food`. |
+| `utility_tier` | `Tier 1a`, `Tier 1b`, `Tier 2` or `Tier 3`. |
+| `official_domain` | Optional. The web address step 2 must match, such as `aa.com`. |
+| `regulated_exemption` | `partial` if a federal law exempts part of the company's data from California's law, otherwise `none`. |
 
-## `companies_urls_500.csv` (stage 2)
+## `companies_seed_500.csv` (Step 1):
 
-All stage 1 columns, plus:
+517 rows, one per company. The columns above, plus `source` (`curated` or `S&P 500/400`). Companies from the S&P lists have the lists' industry label as `sub_sector`.
 
-| Column | Type | Description |
-| :--- | :--- | :--- |
-| `homepage_url` | `str` | Company homepage (after redirects). |
-| `wikidata_id` | `str` | Wikidata item the homepage came from, if any. |
-| `homepage_source` | `str` | `wikidata`, `wikidata_low_notability`, `wikidata_weak_match`, `official_domain`, or `guessed`. |
-| `homepage_status` | `str` | HTTP status of the homepage, or `blocked` (bot-protection page) / `unreachable` / `robots_disallowed` / `no_homepage`. |
-| `privacy_policy_url` | `str` | General privacy policy URL (empty if not found). |
-| `state_notice_url` | `str` | California / U.S. state notice URL, possibly an in-page section (`#california`); empty if not found. |
-| `discovery_method` | `str` | `website`, `website_common_path`, `website_rendered` (headless browser), `wayback` (archived copy), `search`, `manual` (corrected in `url_review.csv`), or empty if not found. |
-| `retried` | `bool` | The retry pass has already tried this company. |
-| `search_score` | `int` | Heuristic score, for rows found by search only. |
-| `main_domain_match` | `str` | `strong` if the policy is on the homepage's domain, otherwise `strong` / `weak` / `none` against the company name. |
-| `needs_manual_review` | `bool` | See METHODOLOGY.md §2, Manual review. |
+## `companies_urls_500.csv` (Step 2):
 
-## `url_review.csv` (input, hand-maintained)
+517 rows, one per company. The columns from step 1, plus:
 
-Manual decisions on doubtful policy URLs, applied by stage 2 on every run.
+| Column | Description |
+| :--- | :--- |
+| `homepage_url` | Homepage, after redirects. |
+| `wikidata_id` | The Wikidata entry the homepage came from, if any. |
+| `homepage_source` | `wikidata`, `wikidata_low_notability`, `wikidata_weak_match`, `official_domain` or `guessed`. |
+| `homepage_status` | HTTP status, or `blocked`, `unreachable`, `robots_disallowed` or `no_homepage`. |
+| `privacy_policy_url`, `state_notice_url` | The links found, or empty. A state notice can be a section of a page (`#california`). |
+| `discovery_method` | `website`, `website_common_path`, `website_rendered` (controlled browser), `wayback` (archived copy), `search`, `manual` (from `url_review.csv`), or empty. |
+| `retried` | Whether the company has had its second try. |
+| `search_score` | How well the page matched, for web search results only. |
+| `main_domain_match` | `strong` if the policy is on the homepage's domain, otherwise `strong`, `weak` or `none` against the company's name. |
+| `manual_state_checked` | Whether step 2 has looked for a state notice inside a policy I corrected by hand. |
+| `needs_manual_review` | Whether the row needs checking by hand. |
 
-| Column | Type | Description |
-| :--- | :--- | :--- |
-| `company` | `str` | Brand name (matches `companies_urls_500.csv`). |
-| `privacy_policy_url` | `str` | URL found by discovery when the row was added (for reference). |
-| `state_notice_url` | `str` | State notice URL found (for reference). |
-| `discovery_method` | `str` | How it was found (for reference). |
-| `concern` | `str` | Why the URL looks doubtful. |
-| `corrected_privacy_policy_url` | `str` | Fill in to replace the URL; leave blank to confirm it. |
-| `corrected_state_notice_url` | `str` | Fill in to replace the state notice URL, or `none` to remove a wrong one. |
-| `reviewed` | `str` | `yes` once decided; anything else is ignored. |
+## `url_review.csv` (Input, Hand-Maintained):
 
-## `scrape_manifest.csv` (stage 3)
+176 rows, one per company. These are my decisions on doubtful links, and step 2 applies them on every run.
 
-One row per document (a company's policy or state notice).
+| Column | Description |
+| :--- | :--- |
+| `company` | Brand name. |
+| `privacy_policy_url`, `state_notice_url`, `discovery_method` | What step 2 had found, for reference. |
+| `concern` | Why the link looks doubtful. |
+| `corrected_privacy_policy_url` | The right link, or blank to confirm the one found. |
+| `corrected_state_notice_url` | The same, or `none` to remove a wrong one. |
+| `reviewed` | `yes` once decided. Other rows are ignored. |
 
-| Column | Type | Description |
-| :--- | :--- | :--- |
-| `company` | `str` | Brand name. |
-| `utility_tier` | `str` | Product tier. |
-| `doc_type` | `str` | `policy` or `state_notice`. |
-| `url` | `str` | URL scraped (from `companies_urls_500.csv`), possibly with a `#section`. |
-| `page_key` | `str` | Short hash of the URL without its `#section`; documents on the same page share it. |
-| `method` | `str` | `rendered` (headless browser), `direct` (plain request), `pdf`, `wayback`, `manual` (saved by hand in a browser into `data/manual_pages/`; `fetched_at_utc` is the file's save time), or `failed`. |
-| `quality` | `str` | `ok`, `short` (policy under 1,000 words: usually a hub page), or `off_topic` (no privacy language). Analyze `ok` rows; `--list-manual` lists the rest. |
-| `http_status` | `str` | HTTP status of the successful fetch. |
-| `final_url` | `str` | URL after redirects (or the Wayback snapshot). |
-| `fetched_at_utc` | `str` | When the page was fetched. |
-| `wayback_snapshot` | `str` | Archive snapshot URL, if the text came from the Wayback Machine. |
-| `sha256_raw` | `str` | SHA-256 of the raw page or PDF bytes. |
-| `raw_path` | `str` | Local raw file (`data/raw/`, not committed). |
-| `text_path` | `str` | Local extracted Markdown (`data/policies/`, not committed). |
-| `section_found` | `bool` | For a `#section` state notice, whether the section was isolated (otherwise the whole page is used). |
-| `words` | `int` | Words in the extracted text. |
-| `error` | `str` | For failed documents, what each method returned. |
+## `scrape_manifest.csv` (Step 3):
 
-## `shared_policies.csv` (hand-maintained)
+738 rows, one per document.
 
-Brands measured through another company's privacy policy (the brand's privacy link leads to its parent's
-policy). The brand is dropped from the measures so the policy counts once; this list keeps the pairs for the
-write-up. Columns: `brand`, `brand_tier`, `brand_sub_sector`, `policy_owner`, `owner_tier`, `policy_url`,
-`how_found`, `checked_on`.
+| Column | Description |
+| :--- | :--- |
+| `company`, `utility_tier` | The company and its tier. |
+| `doc_type` | `policy` or `state_notice`. |
+| `url`, `final_url` | The link opened, and where it ended up. |
+| `page_key` | Short code for the page, shared by documents on the same page. |
+| `method` | `rendered` (controlled browser), `direct` (plain request), `pdf`, `wayback`, `manual` (saved by hand), `unavailable` (skipped, see `unavailable_documents.csv`) or `failed`. |
+| `quality` | `ok`, `short` (under 1,000 words) or `off_topic`. Only `ok` rows are measured. |
+| `http_status`, `error` | Status of the successful download, or what each method returned if all failed. |
+| `fetched_at_utc` | When the page was downloaded or saved. |
+| `wayback_snapshot` | Link to the archived copy, if one was used. |
+| `sha256_raw` | Fingerprint of the original file, which changes if the file does. |
+| `raw_path`, `text_path` | The original file and its extracted text (not in git). |
+| `section_found` | For a link to a section, whether that section was found. If not, the whole page is used. |
+| `words` | Words in the extracted text. |
 
-## `data_items.csv`
+## `shared_policies.csv` (Hand-Maintained):
 
-The lexicon of specific data items: `item`, `category` (one of the 21 CCPA categories, or `Other`), `pattern` (case-insensitive regular expression).
+Seven rows, one for each brand dropped because it uses another company's policy. Columns: `brand`, `brand_tier`, `brand_sub_sector`, `policy_owner`, `owner_tier`, `policy_url`, `how_found`, `checked_on`.
 
-## `collection_metrics.csv`
+## `unavailable_documents.csv` (Input, Hand-Maintained):
 
-One row per company (`src/05_collection_metrics.py`): `company`, `utility_tier`, `has_state_notice`, `breadth`, `sensitive_breadth`, `items`, `items_strict`, `sensitive_items`, `sensitive_items_strict`, `other_items`, `source_direct`, `source_automatic`, `source_third_party`, `source_data_broker`, `words`, `reading_minutes`, `fk_grade`, and `cat_<category>` (True if that CCPA category is collected). `collection_items.csv` (not in git) lists each company × item with its context (`sentence` / `section` / `table` / `lead_in`; `tracking` for a "we use cookies…" sentence, which counts for the tracking items only; or `legal_list`), the sentence it came from, `kind` (`statement`, `example`, or `legal_list`) and `counted` (False for items named only in pasted legal text). `shared_policies.csv` lists brands measured through a parent's policy. `collection_missed.csv` (not in git) lists items whose words appear in a policy but weren't counted, the pool for the recall estimate (`--kind missed`).
+20 rows, one for each document that couldn't be retrieved or was dropped. Step 3 skips them.
 
-## `analysis/` (stage 6)
+| Column | Description |
+| :--- | :--- |
+| `company` | Brand name. |
+| `doc_type` | `policy` or `state_notice`. |
+| `reason` | Why it was left out, such as a shared policy or a page that wouldn't load. |
+| `checked_on` | When I checked. |
 
-Written by `src/06_analysis.py`: `tier_summary.csv` (medians with bootstrap 95% intervals per tier), `tier_models.csv`
-(tier differences from the regression models, per measure and sample), `category_by_tier.csv` (share of companies naming
-each CCPA category, per tier, with adjusted p-values) and `outliers.csv` (companies furthest above or below what their
-policy length predicts).
+## `app_loyalty.csv` (Input, Hand-Marked):
+
+506 rows, one per measured company. Step 5 uses these to see whether having an app or a rewards program explains some of the difference between tiers.
+
+| Column | Description |
+| :--- | :--- |
+| `company` | Brand name. |
+| `has_app` | Whether the company has its own app for customers. |
+| `has_loyalty` | Whether the company has its own rewards program. |
+
+## `data_items.csv` (Input):
+
+The 136 items. Columns: `item`, `category`, and `pattern`, the wording that identifies the item, written as a regular expression.
+
+## `collection_metrics.csv` (Step 4, Not in Git):
+
+506 rows, one per measured company.
+
+| Column | Description |
+| :--- | :--- |
+| `company`, `utility_tier` | The company and its tier. |
+| `has_state_notice` | Whether a state notice was found. |
+| `items`, `sensitive_items` | How many items, and how many in sensitive categories. |
+| `items_strict`, `sensitive_items_strict` | The same, leaving out items named only as examples of a category. |
+| `breadth`, `sensitive_breadth` | How many categories, and how many sensitive ones. |
+| `other_items` | Items that don't fit any category. |
+| `source_direct`, `source_automatic`, `source_third_party`, `source_data_broker` | Whether data comes from you, automatically, from other companies, or from companies that sell personal data. |
+| `words`, `reading_minutes` | Length of the text, and reading time at 200 words a minute. |
+| `fk_grade` | Reading level as a U.S. school grade (Flesch–Kincaid). |
+| `cat_<category>` | One column per category: whether the policy says it's collected. |
+
+## `collection_items.csv` (Step 4, Not in Git):
+
+About 17,000 rows, one for each item found for each company.
+
+| Column | Description |
+| :--- | :--- |
+| `company`, `item`, `category` | What was found, and for whom. |
+| `context` | Where it was found: `sentence`, `section` (under a heading), `table`, `lead_in` (a list after an introduction), `tracking` (a "we use cookies" sentence) or `legal_list` (copied from the law). |
+| `evidence` | The text it came from. |
+| `kind` | `statement`, `example` (of a category) or `legal_list`. |
+| `counted` | False for items that appear only in text copied from the law. |
+
+## `collection_missed.csv` (Step 4, Not in Git):
+
+About 5,000 rows, one for each item mentioned in a company's documents but not counted, with the same columns as `collection_items.csv` plus `mentions`, the number of times the wording appears. Samples from this file show how much the program misses.
+
+## `analysis/` (Step 5, Not in Git):
+
+A p-value is the chance of seeing a difference at least this big if there were really no difference. A 95% range is where the true figure probably falls.
+
+### `tier_summary.csv`:
+
+Four rows, one per tier.
+
+| Column | Description |
+| :--- | :--- |
+| `tier`, `n` | The tier, and how many companies are in it. |
+| `median_words` | Median policy length in words. |
+| `<count>_median` | The median of each count, such as `items_median`. |
+| `<count>_ci_low`, `<count>_ci_high` | The 95% range for that median. |
+
+### `tier_models.csv`:
+
+78 rows. Each one compares a tier with Tier 1a on one count, after accounting for policy length, having a state notice and being partly exempt.
+
+| Column | Description |
+| :--- | :--- |
+| `sample` | The version of the comparison: `all`, `excluding partly exempt`, `tier 1a without borderline connected brands`, `counting legal-list items` or `with app and rewards flags`. |
+| `measure` | The count being compared, such as `items`. |
+| `tier` | The tier being compared with Tier 1a. |
+| `difference_vs_1a` | How many more the tier lists than Tier 1a. Negative means fewer. |
+| `ci_low`, `ci_high` | The 95% range for that difference. |
+| `p` | The p-value for that difference. |
+| `poisson_ratio`, `poisson_p` | A second check using a model made for counts. A ratio of 1.2 means 20% more than Tier 1a. |
+| `joint_tier_p` | One p-value for all the tiers together: is there any difference between them? |
+| `log_words_coef` | How much the count goes up with length, for each step of 1 in the natural log of the word count. |
+| `r2` | How much of the variation between companies the comparison explains, from 0 to 1. |
+| `n` | How many companies were compared. |
+| `has_app_coef`, `has_loyalty_coef` | How many more are listed by companies with an app or a rewards program. Only filled in for `with app and rewards flags`. |
+
+### `category_by_tier.csv`:
+
+22 rows, one per category.
+
+| Column | Description |
+| :--- | :--- |
+| `category` | The category. |
+| `Tier 1a`, `Tier 1b`, `Tier 2`, `Tier 3`, `overall` | The share of companies that list it, from 0 to 1. |
+| `p` | The p-value for a difference between the tiers. |
+| `p_adjusted` | The same, adjusted because testing 22 categories makes a chance result more likely. |
+
+### `outliers.csv`:
+
+60 rows. These are the companies that list far more or fewer items than we would expect from their policy's length and whether they have a state notice.
+
+| Column | Description |
+| :--- | :--- |
+| `measure` | `items` or `items_strict`. |
+| `group` | `above, all tiers`, `above, everyday products (1a/1b)` or `below, all tiers`. |
+| `company`, `tier`, `sub_sector` | The company, its tier and its type of business. |
+| `items` | The company's count for that `measure`. |
+| `words` | Policy length in words. |
+| `predicted` | The count we would expect. |
+| `residual` | The actual count minus the expected one. |

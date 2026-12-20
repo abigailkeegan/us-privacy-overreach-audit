@@ -1,195 +1,119 @@
-# Spot-check marking guide
+# How to Mark a Sample
 
-How to mark `correct` in the spot-check files (`data/spotcheck_<number>_<date>_<sample>.csv`, numbered in the order
-they were drawn; the date is the day drawn, not marked). One question per row:
+To find out how often the program is right, I take a random sample of its counts and check them by hand. This guide is about how to mark each one. The samples are named `data/spotcheck_<number>_<date>_<sample>.csv`, and the number is the order I drew them in.
 
-> **Does this sentence say that _this company_ collects (or receives, or infers) _this item_, about its
-> customers?**
+Each row is one kind of data (`item`) that the program counted for one company, with the policy text that made it count (`evidence`).
 
-**Y** if yes. **N** if no. Leave it blank only if you can't tell even after opening the `url` (the live page; when the text was taken from a Wayback copy, `archived_url` has the version that was measured, in case the live page has changed), and say why
-in `note`. Judge the `evidence`, not the whole policy: if the item is collected but this sentence doesn't
-show it, mark N with the note "collected elsewhere".
+> ***Does this text say that this company collects this item about its customers?***
 
-## Rules for every item
+Put Y or N in `correct`.
 
-| Situation | Mark |
+* Receiving the data from someone else, or working it out from other data, counts as collecting it.
+* Judge only the `evidence`. If the company collects the item but this text doesn't show it, mark N and note "collected elsewhere".
+* You can open the page (`url`, or `archived_url` for an archived copy) to see which heading the text sits under.
+* If you still can't tell, leave `correct` blank and say why in `note`.
+* `suggested` and `suggested_why`, if present, are only suggestions.
+
+## Rules That Apply to Every Item:
+
+**Mark Y when:**
+
+| Situation | Example |
 |---|---|
-| Hedged: "may collect", "may be sent to us", "you may provide" | Y |
-| Collected indirectly: from partners, data brokers, or inferred from purchases | Y |
-| Under a lead-in that says it's collected ("We collect the following…", a "Collected? Yes" table row) | Y |
-| A legal category the company says it collects, with its own examples | Y |
-| The company says what *its* cookies or trackers do ("we use cookies to remember your language") | Y |
-| Only what cookies or trackers *can* do in general ("tracking technologies allow a website to… and can serve purposes such as storing language preferences"), even right after "we use cookies" | N |
-| Table says it is **not** collected ("Collected? No") | N |
-| Refusals: "we do not collect", "does not intend to collect", "please do not send us…" | N |
-| Only a legal definition: the law's list pasted in ("…means…", "the law defines…", "may include … etc.") | N |
-| A category's examples copied **word for word** from the law ("Age (40 years or older), race, color, ancestry, …, genetic information"), even under "we collected" | N (the category counts, not the item) |
-| A category's examples **cut down or reworded** by the company (Allegiant, Rocket Money, Firestone) | Y |
-| About other people: job applicants, employees, franchisees, contractors | N |
-| About the customer's pet ("your pet's name, breed, weight"); only the pet information item counts | N |
-| A "unique identifier" the policy defines as the device identifier, marked for cookie identifier | N |
-| Someone else collects it: advertisers, other users, "someone else that obtained your password" | N |
-| Use, sharing, opt-out, rights requests or security advice, not collection | N |
-| The matched words mean something else ("chat transcript" for school records, "click here") | N |
+| It says "may" | "we may collect", "you may provide" |
+| The data comes indirectly | from partners or data brokers (companies that sell personal data) |
+| The heading or introduction says it's collected | a line under "We collect the following…", or a table row marked "Collected? Yes" |
+| The company gives its own examples of a category | "Identifiers, such as your name and email address" |
+| It says what the company's own cookies do | "we use cookies to remember your language" |
+| It's about the customer or their child | "information about yourself or your baby" |
 
-## Items
+**Mark N when:**
 
-### Account log-in and password (sensitive)
-- **login credentials:** a username, email or ID together with what's needed to sign in to an account. The
-  company's own accounts count: there is no exception for logins to the company itself.
-- **password:** passwords or passcodes. Y: "we collect your username and password". N: "keep your password
-  confidential", "we will never ask for your password".
-- **security questions:** security questions/answers, PINs, account security codes. N: a payment card's security
-  code (CVV).
+| Situation | Example |
+|---|---|
+| The company says it doesn't collect it | "we do not collect", "please do not send us…" |
+| It explains what cookies can do in general | "tracking technologies allow a website to…" |
+| It's about uses, sharing, your rights or security advice | "to send you offers", "you can ask us to delete…" |
+| It's about someone who isn't a customer | job applicants, employees, franchisees, contractors |
+| It's about a pet or child, unless the item is "pet information" or "children's information" | "your pet's weight", "your child's height" |
+| Another party collects it for their own use, not on behalf of the company | advertisers, other users |
+| The matched words mean something else | "chat transcript" counted as a school record |
+| The item is "cookie identifier", but the text is about an ID for your phone or computer itself, not an ID saved in a cookie | "a unique identifier for your device" |
 
-### Contents of messages (sensitive)
-California's definition covers mail, email and texts **unless the company is the intended recipient**.
-- **message contents:** messages between you and other people that pass through the service (direct
-  messages, chats with other users, emails or texts the service carries). Y: "your direct message contents".
-  N: "if you contact us … the content of your communication" (sent to the company), "reply STOP to our text
-  messages" (opt-out), marketing texts the company sends you.
-- **emails you send:** emails between you and others that the service handles (an email app, a messaging
-  service). N if it's email to the company.
+### Wording Copied from the Law:
 
-### Government IDs (sensitive)
-- **Social Security number**, **driver's license**, **passport**, **state ID** (a state or
-  government-issued ID card), **tax ID** (taxpayer ID, TIN, ITIN). Y: "we collect your passport number to
-  book international flights". N: job applicants only; "do not send us your SSN".
+Many companies paste in the law's own lists of data. A copied list doesn't tell us what this company collects, so check for these two things:
 
-### Precise geolocation (sensitive)
-Location precise enough to place you within about a city block (California uses a 1,850-foot radius).
-- **precise location:** "precise location", "exact location".
-- **GPS:** location from your device's GPS.
-- **latitude and longitude:** coordinates.
-- **real-time location:** live or real-time location. N for "location services" or "location data" alone: a
-  device setting or general location, not a claim that location is tracked in real time.
+* N for a definition ("…means…", "the law defines…") or a word-for-word copy, even under "we collected": "Age (40 years or older), race, color, ancestry, …, genetic information".
+* Y if the company shortened or reworded the list and says it collects it.
 
-Not precise: city, state, ZIP code, or location estimated from an IP address. If a sentence matched an
-item above but only means approximate location, mark N.
+## Rules for Particular Items:
 
-### Health information (sensitive)
-Physical or mental health, including health data inferred from other data.
-- **health information:** health or medical information, conditions, records, history.
-- **reproductive health:** pregnancy, fertility, menstruation, ovulation, including inferred ("vitamins …
-  that may indicate pregnancy status" is Y).
-- **fitness and activity data:** workouts, exercise, steps, calories, activity tracking. N: "network
-  activity", "activity on our website".
-- **weight and height:** weight, height, BMI, body measurements. N: the weight of a package or product.
-- **heart rate**, **blood pressure and glucose**, **sleep data**, **mental health** (mood, stress),
-  **prescriptions and medications**, **allergies and dietary needs**: as named.
+Most items mean exactly what they say, but these need more explanation.
 
-### Race, religion, union, citizenship (sensitive)
-- **race or ethnicity**, **religion**, **union membership** (labor union), **philosophical or political
-  beliefs**, **citizenship or immigration status**.
-- These are usually in legal lists. Y only if the company says it collects them (for example optional
-  dating-profile fields, or "we collect your citizenship to verify your identity"). N for "characteristics
-  of protected classifications under California or federal law, such as race, religion…" when that's the
-  law's list, and N for "special category data … which we do not collect".
+### Sensitive Items:
 
-### Sex life or sexual orientation (sensitive)
-- **sexual orientation**, **sex life** (also "sexual health", "sexual activity"). Same rules as race and
-  religion: Y for a dating app's profile field, N for a legal list or a refusal.
+* login credentials: a username or email together with whatever is needed to sign in.
+* password: N for advice such as "keep your password confidential".
+* security questions: includes PINs and account security codes. N for a payment card's security code.
+* message contents, emails you send: messages between you and other people that pass through the service. N for messages to the company, marketing it sends you, and anything posted publicly.
+* Social Security number, driver's license, passport, state ID, tax ID: as named. A tax ID may be written as TIN or ITIN.
+* government ID: a government-issued ID or identifier that doesn't say which kind.
+* children's information: any detail about the customer's child, or a statement that the company collects children's data. N for "we don't knowingly collect information from children".
+* precise location, GPS, latitude and longitude: within about a city block (California's law says 1,850 feet). N for "non-precise" location, a city, a ZIP code or a location estimated from your IP address.
+* real-time location: where you are right now. N for "location services" or "location data" alone.
+* health information: medical conditions, records or history. Mental health, heart rate, sleep, prescriptions, allergies and similar items are as named.
+* reproductive health: pregnancy, fertility, periods and ovulation, including anything worked out from purchases.
+* fitness and activity data: workouts, steps and calories. N for "activity on our website".
+* weight and height: includes body measurements. N for the weight of a package.
+* race or ethnicity, religion, union membership, philosophical or political beliefs, citizenship or immigration status, genetic data: often only in a copied legal list, so check for that first.
+* sexual orientation, sex life: also check for a copied legal list. The program matches "sexual health" too, which isn't necessarily about someone's sex life.
+* facial recognition, voice identification: your face or voice used to work out who you are. N for an ordinary photo or recording.
+* neural data: brain activity, such as from an EEG headband.
 
-### Genetic data (sensitive)
-- **genetic data:** DNA, genetic test results, genome or genotype. Y: a DNA-testing service, "genetic
-  information you provide". N: the law's list of protected characteristics ("… age, or genetic
-  information").
+### Other Items:
 
-### Biometrics to identify (sensitive)
-- **facial recognition**, **voice identification**: face or voice data used to identify you. A plain photo
-  or voice recording is not this unless it's used to recognize who you are.
+* disability, marital status, veteran or military status: often only in a copied legal list. Y if the company says it collects them, for example for a military discount.
+* username: includes a handle, or an account name or number.
+* mouse movements and keystrokes: Y if the company uses "session replay", a tool that records these, on its own site.
+* employer: Y as a fact about the person. N as the source of the data, or as someone it's shared with.
+* survey responses: the text has to mention a survey, questionnaire or poll.
+* feedback: feedback given any other way. N for "to ask for your feedback". In samples 01 to 14, this and survey responses were one item.
 
-### Neural data (sensitive)
-- **neural data:** brain activity (EEG headbands and similar).
+## Samples with Special Rules:
 
-### Protected classifications (not a sensitive category, but often in legal lists)
-- **disability**, **marital status**, **veteran or military status**: as named. Y if the company says it
-  collects it (a military discount, a disability accommodation you request). N if it's only the law's
-  list of examples.
+* Added and removed counts (`changes`): the `change` column says whether a fix added or removed the row. Mark as usual. Y on a removed row means the fix dropped something real.
+* Counts added by the rule fixes (`rule_fixes`): in a table row, judge only the cells about what's collected.
+* Counts the program left out (`left_out`): Y means the text was a real claim, not a copied legal list.
+* Items the program may have missed (`missed`): does the policy say anywhere that the company collects this item? Read beyond the evidence, and put your mark in `policy_says_collected`.
 
-### Identifiers
-- **username:** user name, screen name, handle, account name/number or ID.
+## Saving and Scoring:
 
-### Website activity
-- **mouse movements and keystrokes:** mouse movements, clicks, scrolling or typing on the site. Y if the
-  company says it uses **session replay** on its own site: session replay tools record exactly these, so
-  naming the tool is enough. N if session replay is only described in general.
-
-### Employer
-- Y when it's a fact about the person: employer name, "information about your employer", job title and employer.
-  N when the employer is a source or another party ("from your employer", "shared with your employer").
-
-### Feedback and surveys
-- **survey responses:** the evidence must mention a survey, questionnaire or poll.
-- **feedback:** feedback given any other way (a form, a call, "feedback you provide"). N: "to ask for your
-  feedback" as a purpose. Before 2026-12-20 both were one item, "survey responses".
-
-## Changed hits (`spotcheck_13_2026-12-19_changes.csv`)
-
-Mark `correct` exactly as for any hit: Y if the evidence says the company collects the item, else N (the
-rules above apply, including "collected elsewhere"). The `change` column says what the latest fixes did to it:
-**added** rows are new hits (Y means the fix was right to add it), **removed** rows are hits the fixes stopped
-counting (Y means the fix wrongly dropped a real statement). For a removed row the evidence is the text that
-used to count. `round` says which fix changed it: the sensitive-category fixes or the extraction fix. Score with:
+Save the file as a CSV. To get the score, name the round, or the kind of sample (and the round, if there's more than one of that kind):
 
 ```bash
-.venv/bin/python src/05_collection_metrics.py --score-sample --kind changes
+.venv/bin/python src/04_collection_metrics.py --score-sample --round 6
 ```
-
-## Hits the rule fixes added (`spotcheck_14_2026-12-20_rule_fixes.csv`)
-
-30 of the 63 hits the fixes after the changed-hits check added (2026-12-20): "you must / need to provide",
-"we collect" table rows, scan measurements, and the wider bank account and rewards patterns. All are added
-hits, so mark `correct` as for any hit: Y if the evidence says the company collects the item, else N. In a
-table row, only the cells about what is collected count, not a purposes column. Score with:
 
 ```bash
-.venv/bin/python src/05_collection_metrics.py --score-sample --kind rule_fixes
+.venv/bin/python src/04_collection_metrics.py --score-sample --kind sensitive --round 2
 ```
 
-## App and rewards flag (`spotcheck_app_loyalty.csv`)
+The result is the share you marked Y. For `left_out`, lower is better.
 
-This file is different from the others: it records a fact about the company, not whether a hit is right.
-One row per company. Fill two columns with Y or N:
+## The App and Rewards File:
 
-- **has_app:** the company offers its own consumer app in the US (iPhone or Android) that customers sign
-  in to or order through. A companion app for a device counts (the Dyson app, the Weber grill app). Y even
-  if the policy doesn't name it. N for an app that belongs to someone else (a delivery service, Klarna).
-- **has_loyalty:** the company runs its own US rewards, loyalty, points or paid membership program for
-  customers ("MyMcDonald's Rewards", "Panda Rewards", Sam's Club membership). N for a credit card run by a
-  bank, or a program the policy mentions only in general ("participate in loyalty programs"). Member prices
-  or discounts count if they come with an account you sign in to and keep getting them through (member-only
-  pricing, early access, points). A one-time sign-up offer ("10% off your first order when you join our
-  emails"), a student discount or an SMS promo list is N, and so is a program only employees, retirees or
-  partner companies' staff can join (Whirlpool Inside Pass), since customers in general can't. Also N: a
-  discount on a repeat delivery (Subscribe & Save) and rebates paid per purchase (rebate cards), since each
-  is the price of one order, not a membership. A paid subscription to the app itself (BowFlex JRNY workouts) is the app,
-  so has_app Y and has_loyalty N: a paid membership counts only when it's about buying (Sam's Club).
+`spotcheck_app_loyalty.csv` has one row per company. Put Y or N in both columns.
 
-**Parent companies:** mark the company as its policy covers it. If one policy covers several brands
-(Keurig Dr Pepper's covers "your Keurig App" and the Pepper Perks program; P&G's covers its brands' apps),
-an app or program of any of those brands counts, so Y. A brand that has its own separate policy doesn't
-count for the parent.
+* `has_app`: does the company have its own U.S. app that customers sign in to or order through? Y for an app that goes with a device, even if the policy doesn't mention it. N for someone else's app, such as a delivery service.
+* `has_loyalty`: does the company run its own U.S. rewards, points or paid membership program? Y for ongoing member prices through an account. N for a bank's credit card, a one-time or student discount, text-message promotions, repeat-delivery discounts, rebates, programs only for employees or partners, or a paid subscription to the app itself.
 
-`suggested_app` and `suggested_loyalty` are guesses from the policy text, with the sentence behind each
-in the evidence columns: **Y** means the policy names its own app or program, **?** means it mentions apps
-or loyalty programs only in general (often boilerplate), **N** means it doesn't mention them. They aren't
-the answer. When the evidence doesn't settle it, check the company's site or search the App Store or Google
-Play for the brand. Use `note` for anything unusual ("app discontinued 2025", "rewards only in Canada").
+If one policy covers several brands, an app or program from any of them counts. But if a brand has its own policy, it doesn't count for its parent company.
 
-When it's marked, write the flags the analysis uses:
+`suggested_app` and `suggested_loyalty` are guesses from the policy's text: Y means it names the company's own app or program, ? means it mentions them only in general, and N means it doesn't mention them. If the text doesn't settle it, check the company's website or the app stores.
+
+When you've finished, this writes the answers to the file the analysis uses:
 
 ```bash
 .venv/bin/python src/app_loyalty_suggest.py --export
 ```
-
-## Saving and scoring
-
-Save as CSV ("Use Text CSV Format"). Then:
-
-```bash
-.venv/bin/python src/05_collection_metrics.py --score-sample --kind sensitive
-.venv/bin/python src/05_collection_metrics.py --score-sample --kind left_out
-```
-
-For `left_out`, the printed "precision" is the share of left-out hits that were real claims (lower is better).

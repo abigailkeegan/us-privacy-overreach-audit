@@ -1,157 +1,203 @@
-# Why Does My Coffee Maker Need My Location?! Quantifying Privacy Overreach Across 500 U.S. Consumer Brands
+# Why Does My Coffee Maker Need My Location? Quantifying Privacy Overreach Across 500 U.S. Consumer Brands
 
-An applied NLP audit comparing what services everyday American companies provide their consumers against the personal data their privacy policies say they collect.
+What exactly are you agreeing to when you buy a coffee maker, order a burger or start your car? This project uses programming to read the privacy policies of 506 U.S. consumer brands and count the kinds of personal data each one says it collects.
 
-> **Status:** in progress. The pipeline runs on 506 companies, but the rules that count what each policy says it collects are still being refined and spot-checked, so no results are reported yet.
+Status: in progress. I'm refining the way the program counts the kinds of data in a privacy policy.
 
----
+## The Idea:
 
-## 1. Motivation & Research Questions
+The U.S. has no single federal privacy law. The information that a company can collect about you depends on a patchwork of state laws, and most of us accept privacy policies without reading them. Who has the time? If I just bought a coffee maker, I'd like to be using it as soon as possible instead of combing through the pop-up legal document on the Keurig app.
 
-Americans are agreeing to privacy policies to do everyday tasks like brew coffee, order fast food, or start their cars. The U.S. has no single federal privacy law; consumers face a patchwork of state laws (California's CCPA/CPRA, Virginia's VCDPA, Texas's TDPSA, etc.).
+The Reject Convenience video ["It's a coffee maker. How bad could it be?"](https://www.youtube.com/watch?v=LekFVRfbmgQ) went through Keurig's privacy policy by hand. I was inspired to create a program that can do something similar for hundreds of brands in order to answer two questions:
 
-This project was inspired by the Reject Convenience video [*"It's a coffee maker. How bad could it be?"*](https://www.youtube.com/watch?v=LekFVRfbmgQ), which manually audits Keurig's privacy policy. The goal here is to scale that manual audit to hundreds of brands, measuring overreach from what each company's own policy says it collects.
+1. How much?
+   * How many kinds of personal data do the privacy policies of everyday products say they collect, and how does that compare with online services?
+2. Which kinds?
+   * Which kinds of data, especially sensitive ones like health or precise location, show up more or less often in everyday products' policies than in other companies'?
 
-Questions:
+## The Companies:
 
-1. **How much:** How many kinds of personal data do the privacy policies of everyday products say they collect, and how does that compare with online services, once policy length is taken into account?
-2. **Which kinds:** Which kinds of data, sensitive data especially, do everyday products' policies list more or less often than other companies'?
+I started by making a list of 517 brands that sell to U.S. consumers. I picked 500 of them by hand to cover everyday life: kitchen and home devices, restaurants, carmakers, stores, airlines, phone companies and apps. The other 17, such as Clorox and Hershey, come from the S&P 500 and S&P 400, two lists of large and mid-sized U.S. companies. I added those because I didn't have enough brands that make offline products and food.
 
----
+To be on the list, a brand has to sell directly to people in the U.S., have a privacy policy for them, and be a for-profit business covered by California's privacy law (more on that below).
 
-## 2. Data & Pipeline
+Each brand goes into a group, called a tier, based on its product/service:
 
-### Sample
-
-**N = 517 U.S. consumer-facing brands**, in four tiers set by an observable rule about the product:
-
-| Tier | Rule | Examples | N |
+| Tier | Rule | Examples | # of Companies |
 | :--- | :--- | :--- | ---: |
-| **Tier 1a** — Offline products & food | The product doesn't connect to the internet | Keurig, KitchenAid, LEGO, McDonald's | 90 |
-| **Tier 1b** — Connected devices & cars | The product connects to the internet as standard | Ring, Peloton, Oura, Ember mug, Tesla | 87 |
-| **Tier 2** — Retail & in-person services | You buy goods or an offline service | Walmart, Kroger, Delta, Great Clips | 187 |
-| **Tier 3** — Online services | The product is the app or website | TikTok, Netflix, Venmo, Uber | 153 |
+| Tier 1a: Offline products and food | The product doesn't connect to the internet | Keurig, KitchenAid, LEGO, McDonald's | 90 |
+| Tier 1b: Connected devices and cars | The product normally connects to the internet | Ring, Peloton, Oura, Ember mug, Tesla | 87 |
+| Tier 2: Stores and in-person services | You buy goods or an offline service | Walmart, Kroger, Delta, Great Clips | 187 |
+| Tier 3: Online services | The product is the app or website | TikTok, Netflix, Venmo, Uber | 153 |
 
-Banks, insurers, health plans, and credit bureaus are excluded: federal law exempts most of their data from the California disclosures this project relies on. Partly exempt companies (fintech, telehealth, pharmacies) are kept but flagged.
+You'd expect an online service to gather a lot of data about you. Apps and websites can learn your IP address, what type of device you're using, and, if you allow it, even get access to your microphone and camera. But you might be surprised how much the companies behind offline products say they collect, too.
 
-Tier 3 is the comparison group: data use is expected there. The question is how close a coffee maker or a burger chain, products that don't even connect to the internet, come to it.
+Of the 517 selected, 506 are measured. Seven of the others share a policy with a company already on the list, one has shut down, and three policies couldn't be retrieved.
 
-### The two documents
+Banks, insurers, health plans and credit bureaus are not on the list. Federal laws exempt most of their data from the state rules this project relies on, so their policies would look shorter on data than they are. Companies that are only partly exempt, such as payment apps, telehealth services, and pharmacies, are included and marked.
 
-**Privacy policy.** A privacy policy is a company's public statement about the personal information it handles: what it collects, where it gets it, what it uses it for, who it shares or sells it to, how long it keeps it, and what choices you have. No general federal law in the U.S. requires one, but California's Online Privacy Protection Act (CalOPPA, in force since 2004) requires any commercial website or online service that collects personally identifiable information from California residents to post one. Every company in this sample posts one (three of them couldn't be retrieved). The Federal Trade Commission treats a privacy policy that misstates a company's practices as deceptive under Section 5 of the FTC Act. A policy usually covers the whole company, often a whole parent company, not a single product.
+## What the Program Reads:
 
-**State notice.** Since 2020, the California Consumer Privacy Act, expanded by the California Privacy Rights Act from 2023, has required larger businesses to make more specific disclosures. A business is covered if its annual gross revenue is above $26.6 million (the 2025 figure; it was $25 million and is adjusted for inflation every two years), if it buys, sells or shares the personal information of 100,000 or more consumers or households, or if it earns at least half its annual revenue from selling or sharing personal information. Under the law and its regulations, it must give a "notice at collection" at or before the point it collects data, listing the categories of personal information collected, what each is used for, whether it is sold or shared, and how long it is kept. Its privacy policy must also list, for the past 12 months, the categories it collected, their sources, and the categories it sold, shared or disclosed. The law defines the categories (identifiers, commercial information, geolocation, inferences, sensitive personal information and so on), the regulations tell businesses to describe them using those terms, and many notices copy the definitions word for word. By late 2026 about 23 other states had passed comprehensive privacy laws (about 19 of them in force; trackers count slightly differently), so many companies now publish one combined "U.S. State Privacy Notice" or "Your State Privacy Rights" page.
+**The Privacy Policy:**
 
-**How they appear in this project.** Companies publish state notices in different ways: as a separate page (97 of the 506 companies measured here), as a section inside the privacy policy (120), or not as a distinct document at all (289), in which case the policy holds whatever disclosures the company makes. The project collects both documents where they exist, combines them per company, and counts a notice that repeats the policy only once. State notices are shorter than policies (a median of 2,600 words against 6,400) and more often set out as a table with one row per category. Both documents are what a company says about itself, and this project measures what they say, not what the company's products actually do (see [Limitations](#4-limitations--ethics)).
+This is a company's public statement about the personal information it handles: what it collects, where it gets it, what it's for, who it's shared with or sold to, how long it's kept, and what choices you have.
 
-*Sources for this section:* California Business and Professions Code §22575 ([CalOPPA](https://law.justia.com/codes/california/code-bpc/division-8/chapter-22/section-22575/)); the California Privacy Protection Agency's [adjusted CCPA thresholds](https://www.cppa.ca.gov/regulations/cpi_adjustment.html) and [CCPA regulations](https://cppa.ca.gov/regulations/pdf/ccpa_statute_eff_20260101.pdf) (11 CCR §7011, privacy policy; §7012, notice at collection); the FTC's [privacy and security enforcement](https://www.ftc.gov/news-events/topics/protecting-consumer-privacy-security/privacy-security-enforcement) page; state counts from [Privacy Law Map](https://privacylawmap.com/blog/how-many-states-have-data-privacy-laws) and [Clym](https://www.clym.io/blog/us-privacy-law-comparison-map) (late 2026).
+No general federal law requires one, but a California law in force since 2004 (the California Online Privacy Protection Act) requires it of any commercial website or online service that collects personal information from Californians ([Cal. Bus. & Prof. Code §22575](https://codes.findlaw.com/ca/business-and-professions-code/bpc-sect-22575/) and [§22579](https://codes.findlaw.com/ca/business-and-professions-code/bpc-sect-22579/)).
 
-### Pipeline
+If a policy misstates what the company does, the Federal Trade Commission can treat that as deceptive ([FTC, Privacy and Security Enforcement](https://www.ftc.gov/news-events/topics/protecting-consumer-privacy-security/privacy-security-enforcement); [FTC, Enforcement Authority](https://www.ftc.gov/about-ftc/mission/enforcement-authority)).
 
-| Stage | Script | Status |
+One policy usually covers a whole company, and often all of its parent company's brands.
+
+**The State Notice:**
+
+The California Consumer Privacy Act (CCPA) took effect in 2020 ([Cal. Civ. Code §1798.198](https://codes.findlaw.com/ca/civil-code/civ-sect-1798-198/)), and the California Privacy Rights Act (CPRA) expanded it from 2023 ([CPPA, FAQ](https://cppa.ca.gov/faq.html)). Together they make larger businesses say more. A business is covered if any of these is true ([Cal. Civ. Code §1798.140(d)](https://codes.findlaw.com/ca/civil-code/civ-sect-1798-140/)):
+
+* it takes in more than about $28.5 million a year (the limit starting January 1, 2027, adjusted for inflation every two years; [CPPA, CPI Adjustment](https://www.cppa.ca.gov/regulations/cpi_adjustment.html))
+* it buys, sells or shares the personal information of 100,000 or more people or households
+* it earns at least half its revenue from selling or sharing personal information
+
+A covered business has to list the categories of personal information it collects, what each is for, whether it's sold or shared, and how long it's kept ([Cal. Civ. Code §1798.100](https://codes.findlaw.com/ca/civil-code/civ-sect-1798-100/); [11 CCR §7012](https://cppa.ca.gov/regulations/pdf/ccpa_statute_eff_20260101.pdf)). The law names those categories, for example "identifiers", "geolocation" and "inferences" (guesses about you based on other data) ([Cal. Civ. Code §1798.140(v)](https://codes.findlaw.com/ca/civil-code/civ-sect-1798-140/)). Many companies copy its definitions word for word, which matters for the counting below. By late 2026 about 23 other states had broad privacy laws too (counting Florida's, which is narrower), about 19 of them in force ([Privacy Law Map, 2026](https://privacylawmap.com/blog/how-many-states-have-data-privacy-laws); [Clym, 2026](https://www.clym.io/blog/us-privacy-law-comparison-map)), so many companies now publish one page covering all the states. This project calls any such page or section a state notice.
+
+Of the 506 companies, 97 have a state notice on its own page, 120 put it inside the privacy policy, and 289 have no separate notice. The program reads both documents where they exist and combines them.
+
+Sources:
+
+* California Business and Professions Code (the 2004 law): [§22575](https://codes.findlaw.com/ca/business-and-professions-code/bpc-sect-22575/) and [§22579](https://codes.findlaw.com/ca/business-and-professions-code/bpc-sect-22579/), on FindLaw
+* California Civil Code (the CCPA, as expanded by the CPRA): [§1798.100](https://codes.findlaw.com/ca/civil-code/civ-sect-1798-100/), [§1798.140](https://codes.findlaw.com/ca/civil-code/civ-sect-1798-140/) and [§1798.198](https://codes.findlaw.com/ca/civil-code/civ-sect-1798-198/), on FindLaw
+* California Code of Regulations, title 11 (11 CCR), the rules for following the CCPA: [§7011 on privacy policies and §7012 on notices at collection](https://cppa.ca.gov/regulations/pdf/ccpa_statute_eff_20260101.pdf)
+* California Privacy Protection Agency (CPPA): [FAQ](https://cppa.ca.gov/faq.html) and [CPI Adjustment](https://www.cppa.ca.gov/regulations/cpi_adjustment.html), the inflation update to the revenue limit
+* Federal Trade Commission (FTC): [Privacy and Security Enforcement](https://www.ftc.gov/news-events/topics/protecting-consumer-privacy-security/privacy-security-enforcement) and [Enforcement Authority](https://www.ftc.gov/about-ftc/mission/enforcement-authority)
+* State counts: [Privacy Law Map](https://privacylawmap.com/blog/how-many-states-have-data-privacy-laws) (October 2026) and [Clym](https://www.clym.io/blog/us-privacy-law-comparison-map) (November 2026)
+
+## How the Counting Works:
+
+The program counts what the company's own documents say it collects or may collect.
+
+It looks for 136 specific kinds of data, such as email address, GPS location, heart rate and voiceprint (a digital record of your voice that can be used to identify you). Each one is called an item, and the full list is in [`data/data_items.csv`](data/data_items.csv). I added and adjusted items as I checked the program's results by hand. There are 22 categories: California's privacy law names 21, and I added one specifically for children's information. Some categories count as sensitive, such as health, precise location and government IDs. California's law gives people extra control over this kind of data, including the right to limit how companies use it.
+
+Each company gets a few simple counts:
+
+* Items: how many specific kinds of data its policy says it collects.
+* Breadth: how many of the 22 categories those fall into, or that the policy names directly.
+* Sensitive items and sensitive breadth: the same two counts, specifically for sensitive items.
+
+There's one gray area. A policy might say "We collect identifiers, such as your name and email address." Does the company collect your email address, or is that only an example of an identifier? You can't tell from the text, so items are counted twice: once with examples like these, and once without (`items_strict` in the data).
+
+## How Accurate the Counts Are:
+
+To check the program, I read random samples of its counts and mark each one right or wrong. I don't have any legal background, so these marks are my own reading of the policies, not a legal opinion. In the latest sample, 43 of 50 were right, or 86%. Because that's a sample, the true figure is probably somewhere between 74% and 93%. For sensitive items it was 35 of 40, or 88% (probably 74% to 95%). I fixed some of the errors I found afterwards and haven't sampled the counts again since.
+
+The program also misses things. I estimate it finds about 79% of the listed items that policies say they collect (probably 76% to 82%), so the counts run a little low. That estimate is from before some later fixes that catch more.
+
+[METHODOLOGY.md](METHODOLOGY.md) explains how both figures are worked out, and [SPOTCHECK_LOG.md](SPOTCHECK_LOG.md) lists every check and what changed after it.
+
+## What This Can't Tell You:
+
+* What companies really do. A company could collect more or less than its policy lists, and this project has no way to check that.
+* What a policy says today. Each policy is a copy from one point in time, and companies update them often.
+* What one brand does under a shared policy. Some brands use their parent company's policy, which may cover many products.
+
+## The Steps:
+
+| Step | What it does | Script |
 | :--- | :--- | :--- |
-| 1. Build stratified company list | [`src/01_build_companies.py`](src/01_build_companies.py) | ✅ Implemented |
-| 2. Discover privacy policy + state notice URLs (company website via Wikidata, search fallback) | [`src/02_discover_urls.py`](src/02_discover_urls.py) | ✅ Implemented |
-| 3. Scrape policies (Playwright, accordion expansion, Wayback fallback) | [`src/03_scrape_policies.py`](src/03_scrape_policies.py) | ✅ Implemented |
-| 5. How much data each policy says is collected (breadth, items, sensitive data), with spot-check samples | [`src/05_collection_metrics.py`](src/05_collection_metrics.py) | ✅ Implemented |
-| 6. Analysis & figures (tier models, outliers, category heatmap) | [`src/06_analysis.py`](src/06_analysis.py) | ✅ Implemented |
+| 1 | Builds the list of companies | [`src/01_build_companies.py`](src/01_build_companies.py) |
+| 2 | Finds each company's privacy policy and state notice | [`src/02_discover_urls.py`](src/02_discover_urls.py) |
+| 3 | Downloads the pages and pulls out their text | [`src/03_scrape_policies.py`](src/03_scrape_policies.py) |
+| 4 | Counts the data each policy says is collected, and draws samples to check | [`src/04_collection_metrics.py`](src/04_collection_metrics.py) |
+| 5 | Compares the tiers and makes the charts | [`src/05_analysis.py`](src/05_analysis.py) |
 
-Stage numbers 4 and 4b belonged to earlier extraction approaches that were dropped; see [METHODOLOGY.md](METHODOLOGY.md#approaches-tried-and-dropped).
-
-For each company the pipeline collects **two documents**, the privacy policy and the state notice, described in [The two documents](#the-two-documents) above.
-
-### How the amount of data is measured
-
-The project doesn't judge what a product "needs". It counts what each company's own documents **say** it collects. Throughout, a policy *lists* (or *names*) a kind of data when it says the company collects or may collect it, in one of the collection contexts below; a mention anywhere else doesn't count.
-
-* **Breadth:** how many of the 21 categories in California's privacy law (identifiers, precise geolocation, biometrics, browsing activity, inferences…) the policy lists as collected, including the 10 the law defines as *sensitive*.
-* **Items:** how many specific kinds of data it lists as collected (email address, GPS location, heart rate, voiceprint…), from a lexicon of about 140 items in `data/data_items.csv`. A second count, `items_strict`, leaves out items listed only as examples of a legal category.
-* **Collection contexts only:** an item counts when a sentence says the company collects it, when it's listed under a collection heading, or in a CCPA table row that doesn't say "No". Legal definitions copied from the law, refusals ("we do not collect"), rights descriptions and data that other companies collect don't count.
-
-Every number is a count, not a weighted score, and every count links back to the sentence it came from. Spot-checks of random hits measure how often a counted item is real (88% in the latest general sample, 95% CI 76–94%). See [METHODOLOGY.md](METHODOLOGY.md) §4 for the details.
-
----
-
-## 3. Limitations & Ethics
-
-* **Policy text vs. technical reality:** This audits what companies *claim the right to do* in their policies, not what their apps actually transmit. Companies over-list to be safe as well as under-list.
-* **Examples vs. statements:** Many policies list data only as examples of a legal category. Both measures are computed, with and without such examples (`items` / `items_strict`); legal text pasted from the statute is never counted as an item.
-* **Precision and recall:** The latest spot-check finds that 88% of counted items are real (precision, 95% CI 76–94%, 44 of 50 random items), and the measures catch about 79% of the items a policy says it collects (recall, 95% CI 76–82%, from a marked sample of 50 items mentioned in a policy but not counted; METHODOLOGY.md §4). The recall interval reflects only that sample and holds precision fixed at 88%. Two of the 35 misses were judgment calls about implied collection (Arlo's emergency contacts, the Washington Post's preferences); without them recall is about 80%. The causes of the sampled misses were fixed afterwards (14 of the 35 are now counted, none of the 15 non-misses), so the current counts miss less than the estimate implies. Of 39 sampled hits those fixes added, 33 were real (85%). Counts remain somewhat low across the board, and recall is relative to the lexicon's 135 items.
-* **Length as a control:** Controlling for policy length may remove part of a real difference (companies that collect more may write longer policies); raw medians are computed alongside.
-* **Point-in-time snapshot:** Policies are scraped from U.S. IP addresses at a single point in time; companies update disclosures often.
-* **Parent vs. brand policies:** Some brands share a parent company's policy (e.g. Taco Bell under Yum! Brands), so one policy may cover many products.
-* **Polite scraping:** Requests are rate-limited, and archived snapshots are used where sites block automated access.
-
----
-
-## 4. Reproducing This Project
+## Run It Yourself:
 
 ```bash
 git clone https://github.com/abigailkeegan/us-privacy-overreach-audit.git
 cd us-privacy-overreach-audit
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-playwright install chromium         # headless browser for JavaScript-built pages
-python -m spacy download en_core_web_sm  # English parser for collection sentences
-cp .env.example .env                # optional: add a BRAVE_API_KEY for the search fallback
 
-python src/01_build_companies.py   # -> data/companies_seed_500.csv
-python src/02_discover_urls.py     # -> data/companies_urls_500.csv (resumable; --no-search skips the search fallback)
+# a browser the program can control,
+# for pages built with JavaScript
+playwright install chromium
 
-python src/03_scrape_policies.py   # -> data/scrape_manifest.csv + data/policies/*.md (~45 min, resumable)
-python src/03_scrape_policies.py --list-manual   # pages sites refuse to serve: save them by hand (data/manual_pages/README.md)
-python src/03_scrape_policies.py --reextract     # redo text extraction from saved pages, no refetch
+# the model that analyzes grammar
+python -m spacy download en_core_web_sm
 
-python src/05_collection_metrics.py  # -> data/collection_metrics.csv (+ item hits and uncounted mentions, not in git)
-python src/05_collection_metrics.py --sample 50 --kind all   # spot-check sample to mark by hand (see data/MARKING_GUIDE.md)
-python src/06_analysis.py          # -> data/analysis/*.csv + figures/*.png
+# optional: add a BRAVE_API_KEY to search
+# the web for hard-to-find policies
+cp .env.example .env
 
-pytest tests                       # offline tests
+# Step 1: makes data/companies_seed_500.csv
+python src/01_build_companies.py
+
+# Step 2: makes data/companies_urls_500.csv
+# (--no-search skips the web search)
+python src/02_discover_urls.py
+
+# Step 3: makes data/scrape_manifest.csv and
+# data/policies/*.md (about 45 minutes)
+python src/03_scrape_policies.py
+
+# lists pages to save by hand
+# (see data/manual_pages/README.md)
+python src/03_scrape_policies.py --list-manual
+
+# pulls the text out again without downloading
+python src/03_scrape_policies.py --reextract
+
+# Step 4: makes data/collection_metrics.csv,
+# plus larger files that aren't in git
+python src/04_collection_metrics.py
+
+# draws a sample to check by hand
+# (see data/MARKING_GUIDE.md)
+python src/04_collection_metrics.py --sample 50 --kind all
+
+# Step 5: makes data/analysis/*.csv
+# and figures/*.png
+python src/05_analysis.py
+
+# runs the tests
+pytest tests
 ```
 
-After stage 2, filter `data/companies_urls_500.csv` for `needs_manual_review == True`. For each flagged brand, add its `official_domain` to `data/curated_brands.csv`, then rerun stages 1 and 2 for those rows.
+Steps 2 and 3 pick up where they left off if you stop them.
 
----
+After step 2, look in `data/companies_urls_500.csv` for rows where `needs_manual_review` is `True`. If the program found the wrong company, add the right web address to `official_domain` in `data/curated_brands.csv` and run steps 1 and 2 again.
 
-## 5. Roadmap
+## Progress:
 
-- [x] Stratified company list (517 companies, four tiers)
-- [x] Privacy policy and state notice URL discovery, with manual review
-- [x] Scraper with accordion expansion, Wayback fallback and hand-saved pages
-- [x] Collection measures (breadth, items, sensitive data) with spot-checked precision
-- [x] Analysis code: tier models under both item measures, outliers, category heatmap
-- [ ] Refine the counting rules for sensitive categories and spot-check the changes
+- [x] List of 517 companies in four tiers
+- [x] Find privacy policies and state notices, and check the doubtful ones by hand
+- [x] Download the pages, including collapsed sections, archived copies and pages saved by hand
+- [x] Count items, categories and sensitive data, and check how many counts are right
+- [x] Estimate how many items the program misses
+- [x] Check that each policy belongs to the right company (one was wrong: Bluesky, now fixed)
+- [x] Write the code that compares the tiers
+- [ ] Refine the rules for sensitive categories and check the changes
 - [ ] Report results
-- [x] Recall estimate from the uncounted-mentions sample
-- [x] Check for wrong-company matches (like Bluesky): none found beyond Bluesky
-- [ ] Optional: interactive lookup table
+- [ ] Optional: a table where you can look up a company
 
-## Repository Layout
+## What's in This Repository:
 
-```
-.
-├── README.md               # This report
-├── METHODOLOGY.md          # Sampling, discovery, scraping, the collection measures and their validation
-├── requirements.txt
-├── data/
-│   ├── DATA_DICTIONARY.md  # Column definitions
-│   ├── MARKING_GUIDE.md    # How to mark spot-check samples
-│   ├── curated_brands.csv  # Hand-curated consumer brands (input)
-│   ├── url_review.csv      # Manual decisions on doubtful policy URLs
-│   ├── shared_policies.csv # Brands measured through a parent's policy
-│   ├── unavailable_documents.csv # Documents that couldn't be retrieved or were dropped
-│   ├── data_items.csv      # The lexicon of data items and their CCPA categories
-│   ├── collection_metrics.csv    # Stage 5 output: one row per company (generated, not in git)
-│   └── analysis/           # Stage 6 tables (generated, not in git)
-├── src/
-│   ├── common.py           # Shared name and domain helpers
-│   ├── website_discovery.py # Finds policies from company websites (Wikidata + footer links)
-│   ├── policy_text.py      # Shared text helpers: CCPA categories, tables, sentences, grammar check
-│   ├── 01_build_companies.py
-│   ├── 02_discover_urls.py
-│   ├── 03_scrape_policies.py
-│   ├── 05_collection_metrics.py
-│   └── 06_analysis.py
-├── tests/                  # Offline tests (pytest)
-└── figures/                # Stage 6 charts (generated, not in git)
-```
+| File or folder | What it is |
+| :--- | :--- |
+| `README.md` | You are here |
+| [`METHODOLOGY.md`](METHODOLOGY.md) | How each step works, and why |
+| [`SPOTCHECK_LOG.md`](SPOTCHECK_LOG.md) | Every accuracy check, and what changed after it |
+| [`requirements.txt`](requirements.txt) | The Python packages the program needs |
+| [`data/DATA_DICTIONARY.md`](data/DATA_DICTIONARY.md) | What each column means |
+| [`data/MARKING_GUIDE.md`](data/MARKING_GUIDE.md) | How to mark a sample right or wrong |
+| [`data/curated_brands.csv`](data/curated_brands.csv) | The brands I picked by hand |
+| [`data/url_review.csv`](data/url_review.csv) | My decisions on doubtful policy links |
+| [`data/shared_policies.csv`](data/shared_policies.csv) | Brands covered by another company's policy |
+| [`data/unavailable_documents.csv`](data/unavailable_documents.csv) | Documents that couldn't be retrieved or were dropped |
+| [`data/app_loyalty.csv`](data/app_loyalty.csv) | Which companies have their own app or rewards program |
+| [`data/data_items.csv`](data/data_items.csv) | The 136 items and their categories |
+| `data/collection_metrics.csv` | The counts, one row per company (not in git) |
+| `data/analysis/` | Tables from step 5 (not in git) |
+| [`src/common.py`](src/common.py) | Helpers for names and web addresses |
+| [`src/website_discovery.py`](src/website_discovery.py) | Finds policies on company websites |
+| [`src/policy_text.py`](src/policy_text.py) | Helpers for reading policy text |
+| `src/01_build_companies.py` to `src/05_analysis.py` | The scripts for steps 1 to 5 |
+| [`tests/`](tests/) | Tests that check the code works |
+| `figures/` | Charts from step 5 (not in git) |
