@@ -187,6 +187,20 @@ registration sentence. The four wrong additions: an erasure-request sentence (Be
 (Glassdoor), a payment processor's collection (Niantic) and California's legal list of customer records
 (Orangetheory).
 
+**Fixes after the changed-hits spot-check (2026-12-20).** (1) "You must / need to / will need to / are required to
+provide …" is the reader giving the company data, like "you may provide" (LinkedIn's registration sentence, GasBuddy's
+checking account). (2) What the company's own scan or device measures is collected ("This scan will measure your body's
+muscle mass …"). (3) A table row whose second cell is a sentence saying "we collect …" counts even under a heading about
+uses, and isn't taken for a header row (Best Western's "Use and processing of the information we collect" table); a
+header cell that asks "Have we collected …?" stays a header. (4) A sentence about a third party collecting "in
+accordance with its own privacy policy", or saying a third party "does not share" data, is left out (Niantic's payment
+processor). (5) "Physical description" doesn't match California's customer-records wording "physical characteristics or
+description" unless the company adds its own example ("(such as any size preferences …)", Poshmark). Patterns: bank
+account adds "checking/savings account"; loyalty and rewards activity adds "redemption details/history/information" and
+"point redemptions". Together these added 63 company–items and removed 38 (35 of them the statute's physical-description
+wording); no spot-check hit marked correct was lost, and the two wrong additions they target (Niantic, Orangetheory)
+are gone.
+
 **What isn't the policy is removed before extraction.** An audit of every document found that about 15% of "successfully scraped" pages weren't the privacy text they claimed to be, so the extractor now strips:
 
 - cookie-consent pop-ups (Cookiebot, OneTrust and others), which can hold thousands of words of cookie tables (8,681 on Ninja's page; OkCupid's entire "policy" was its cookie banner);

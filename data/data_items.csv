@@ -15,11 +15,11 @@ vehicle identification number,Identifiers,\bVIN\b|\bvehicle identification numbe
 serial number,Identifiers,\bserial numbers?
 signature,Customer records,\bsignatures?\b
 payment card number,Customer records,\b(credit|debit|payment) card (number|information|details|data)|\bcard numbers?|\bcredit card\b
-bank account,Customer records,\bbank(ing)? account|\brouting numbers?|\baccount numbers? and routing
+bank account,Customer records,\bbank(ing)? account|\brouting numbers?|\baccount numbers? and routing|\b(checking|savings) accounts?
 payment information,Customer records,\bpayment (information|details|data|methods?)\b|\bbilling information
 insurance information,Customer records,\binsurance (policy |information|number|details)
 income or financial information,Customer records,\b(household )?income\b|\bfinancial information|\bcredit (score|history|report)s?
-physical description,Customer records,\bphysical (characteristics|description)
+physical description,Customer records,"\bphysical (characteristics|description)(?!,? or description(?! \((such as|e\.g\.))|/description)"
 age or date of birth,Protected classifications,\bdate of birth\b|\bbirth ?(date|day)s?\b|\b(your )?age\b(?! verification)
 gender or sex,Protected classifications,\bgender\b|\bsex\b(?! life| offender)
 marital status,Protected classifications,\bmarital status
@@ -32,7 +32,7 @@ purchase history,Commercial information,\bpurchase (history|records?|information
 transaction history,Commercial information,\btransaction (history|records?|information|details|data)
 order details,Commercial information,\border (history|information|details|data)
 products considered,Commercial information,\bproducts? (or services )?(you )?(considered|viewed|browsed)|\bitems? (in|added to) your (shopping )?cart|\bwish ?lists?
-loyalty and rewards activity,Commercial information,\b(loyalty|rewards?) (program )?(activity|points|history|information|data)
+loyalty and rewards activity,Commercial information,\b(loyalty|rewards?) (program )?(activity|points|history|information|data)|\b(points? )?redemptions? (details|history|information|activity)|\bpoints? redemptions\b
 returns and exchanges,Commercial information,\breturns? (and exchanges? )?(history|information)
 product registration and warranty,Commercial information,\bproduct registration|\bwarranty (registration|information|claims?)
 coupons and offers used,Commercial information,"\bcoupons? (you )?(use[ds]?|redeem(ed)?|clipped|applied|downloaded|saved|associated with your account)\b|\b(use|usage|redemption) of (a )?(coupons?|promo(tion(al)?)? codes?|offers)\b|\bused a (particular )?(coupon|deal|promo(tion(al)?)? code|offer)\b|\bcoupon (usage|use|redemptions?|history|activity)\b|\bcoupons and savings( information)?\b|\bclip(ped|ping)? (digital )?coupons\b|\b(offers|promotions|discounts|rewards|deals) (you )?(redeem(ed)?|use[ds]?|claimed|clipped)\b|\bredeem(ed|ing)? (coupons?|offers|rewards|promo)|\bpromo(tion(al)?)? codes? (you )?(use[ds]?|entered|applied)\b|\bcoupons?, offers,? or merchants you\b"

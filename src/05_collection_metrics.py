@@ -113,7 +113,10 @@ HEADING = re.compile(r"^(\d+\.\s*)?(#{1,6}(\s|$)|\*\*[^*]{2,120}\*\*:?$|__[^_]+_
 # PDF bullets: "" (a Wingdings bullet) and "o " sub-bullets ("o Government IDs. Identifiers such as ...").
 BULLET = re.compile(r"^\s*([-*•▪◦·]|o\s+(?=[A-Z])|\d+[.)]\s|\(?[a-z]\)\s)")
 # Information the reader gives the company is collection too ("you may provide your name ...").
-YOU_PROVIDE = re.compile(r"\byou (may |can |might |choose to |will |also )?(provide|give|submit|enter|upload)\b|\byou (may |can )?share\b[^.]{0,60}\bwith us\b", re.I)
+YOU_PROVIDE = re.compile(r"\byou (may |can |might |choose to |will |also |must |need to |will need to |are required to )?(provide|give|submit|enter|upload)\b|\byou (may |can )?share\b[^.]{0,60}\bwith us\b", re.I)
+# What the company's own scan or device measures is collected ("This scan will measure your body's muscle mass ...").
+MEASURES = re.compile(r"\b(this|the|our) (body )?(scan|scale|device|monitor|tracker|sensor|wearable)s? (will |may |can )?(also )?"
+                      r"(measures?|tracks?)\b", re.I)
 TO_OTHERS = re.compile(r"\b(third[- ]part|advertis|other users|friends|the public|publicly|partners)", re.I)
 # Data about people other than customers: job applicants, employees, franchisees, contractors.
 # A line is about them when it is about applying for a job with this company, when it starts with
@@ -317,6 +320,15 @@ def units(text: str) -> list[str]:
     return [u.strip() for u in out if u.strip()]
 
 
+# What a third party collects under its own privacy policy isn't the company's collection: "Some external service
+# providers may also collect Personal Data directly from you (for example, a payment processor may request your billing
+# and financial information) as a Third-Party Service in accordance with their own privacy policy."
+THIRD_PARTY_COLLECTS = re.compile(r"\b(service providers?|third[- ]part(y|ies)|payment processors?|processors?|vendors?|operators?)\b"
+                                  r"[^.]{0,40}\b(collect|request|receiv)\w*[^.]{0,200}"
+                                  r"\b((their|its) own privacy (policy|policies|notices?)|in accordance with (their|its) own)"
+                                  r"|\b(third[- ]party|external)\b[^.]{0,40}\bdoes not share\b", re.I)
+
+
 def off_practice(line: str) -> bool:
     """Rights descriptions, request instructions and refusals ("we do not collect"): not a statement of collection.
     "Subject to your choices, we collect ..." is a practice, not a description of choices."""
@@ -335,8 +347,9 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
         if b2b or B2B_START.search(line):
             b2b = not B2B_END.search(line)
             continue
-        if CHILD_BOILERPLATE.search(line):             # drop only those sentences, not the paragraph
-            line = " ".join(x for x in rules.lines(line) if not CHILD_BOILERPLATE.search(x))
+        if CHILD_BOILERPLATE.search(line) or (THIRD_PARTY_COLLECTS.search(line) and not line.startswith("|")):
+            line = " ".join(x for x in rules.lines(line)       # drop only those sentences, not the paragraph
+                            if not CHILD_BOILERPLATE.search(x) and not THIRD_PARTY_COLLECTS.search(x))
             if not line:
                 continue
         if not line.startswith("|") and PART_DENIAL.search(line):
@@ -353,7 +366,10 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
             # A data row ("| A consumer's account log-in ... | Yes, from ... | Yes, to our service providers ... |") isn't a
             # header, even when a cell mentions service providers: it would hide the real header's "Did we collect?" column.
             answers = any(c.strip() and (rules.NO_VALUE.match(c) or re.match(r"\s*yes\b", c, re.I)) for c in cells)
-            if not has_cat and not answers and any(rules.column_kind(c) for c in cells):
+            # "| Rewards | We collect your ... |" (a sentence, not a header's "Have we collected this category?")
+            says_collect = len(cells) > 1 and len(cells[1].split()) >= 8 and "?" not in cells[1] \
+                and bool(WE_COLLECT.search(cells[1])) and not NON_CUSTOMER.search(cells[1])   # "... if you apply to be a franchisee"
+            if not has_cat and not answers and not says_collect and any(rules.column_kind(c) for c in cells):
                 header = cells
                 continue
             rights_row = rules.RIGHTS_TALK.search(line) or YOUR_RIGHTS.search(line) or REQUEST_TALK.search(line)
@@ -362,6 +378,10 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
             first = cells[0] if cells else ""
             own_row = in_section and len(first.split()) <= 6 and bool(DATA_LABEL.search(first)) and not OTHER_TOPIC.search(first) \
                 and not PURPOSE_PHRASE.search(first)
+            # "| Best Western Rewards | ... We collect your contact information, ..., redemption details ... | We use ... |":
+            # a row whose second cell says what the company collects, even under a heading about uses ("Use and processing
+            # of the information we collect").
+            own_row = own_row or says_collect
             if (has_cat or own_row) and not rights_row and not about_non_customers(line):
                 said_no = any(i < len(header) and "collected" in rules.column_kind(header[i]) and rules.NO_VALUE.match(cell)
                               for i, cell in enumerate(cells))
@@ -454,7 +474,8 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
             out.append(("sentence", sent))
             accepted.add(sent)
     for sent in sentences:
-        if YOU_PROVIDE.search(sent) and not COLLECT_RE.search(sent) and not TO_OTHERS.search(sent):
+        if (YOU_PROVIDE.search(sent) or MEASURES.search(sent)) and not COLLECT_RE.search(sent) \
+                and not TO_OTHERS.search(sent):
             out.append(("sentence", sent))
         elif sent not in accepted and COOKIE_PURPOSE.search(sent) and not NEGATED_COLLECTION.search(sent) \
                 and not re.search(r"\bdo(es)? not use\b", sent, re.I):

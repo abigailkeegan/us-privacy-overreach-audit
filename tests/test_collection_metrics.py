@@ -729,3 +729,48 @@ def test_fixes_after_the_sensitive_checks():
     # the company's own cookies
     assert "pages viewed" in items_in("We use the following types of cookies:\n\n- Analytics Cookies. These cookies collect "
                                       "information about how you use our Services, including webpages you visit.")
+
+
+def items_in(text):
+    return {h["item"] for h in measure(text)[1]}
+
+
+def test_you_must_or_need_to_provide_is_collection():
+    # LinkedIn: "To create an account you need to provide data including ... general location (e.g., city), and a password."
+    found = items_in("#### Registration\n\nTo create an account you need to provide data including your name, "
+                     "email address and/or mobile number, general location (e.g., city), and a password.")
+    assert {"approximate location", "password"} <= found
+    assert "bank account" in items_in("To use the card you will need to provide your checking account and driver's license.")
+
+
+def test_what_the_company_scan_measures_is_collected():
+    found = items_in("This scan will measure your body's muscle mass and fat percentage, based on your height and weight.")
+    assert "weight and height" in found
+
+
+def test_table_row_whose_second_cell_says_we_collect():
+    # Best Western: a row under "Use and processing of the information we collect" (a heading about uses).
+    text = ("## Use and processing of the information we collect\n\n"
+            "| Context | Types of information | Primary purpose |\n|---|---|---|\n"
+            "| Rewards program | We collect your contact information, reservation history, and redemption details. "
+            "| We use your information to run the program. |\n")
+    assert "loyalty and rewards activity" in items_in(text)
+    header = ("| Category | Have we collected this category in the last 12 months? |\n|---|---|\n"
+              "| A consumer's genetic data. | No |\n")
+    assert "genetic data" not in items_in(header)       # a header that asks "have we collected" stays a header
+
+
+def test_third_party_collection_under_its_own_policy_is_left_out():
+    # Niantic: a payment processor collecting under its own privacy policy.
+    text = ("Some external service providers may also collect Personal Data directly from you (for example, a payment "
+            "processor may request your billing and financial information) as a Third-Party Service in accordance "
+            "with their own privacy policy. Such external Third-Party Service does not share your financial "
+            "information, like credit card number, with us.")
+    assert not items_in(text) & {"income or financial information", "payment card number"}
+
+
+def test_customer_records_statute_wording_is_not_a_physical_description():
+    statute = "| Customer records | Name, signature, physical characteristics or description, address. | Yes |"
+    assert "physical description" not in items_in(statute)
+    own = "| Personal Records | Signature, physical characteristics or description (such as any size preferences you may have set). | Yes |"
+    assert "physical description" in items_in(own)
