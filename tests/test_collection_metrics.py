@@ -823,3 +823,32 @@ def test_narrowed_patterns_after_the_rule_fixes_sample():
     assert "coupons and offers used" not in items_in(head + "- Your phone number, to earn and redeem rewards.")
     care = items_in(head + "- Your interactions with the customer care team, including your comments.")
     assert "messages to the company" in care and "user content" not in care
+
+
+def test_round_5_errors():
+    head = "## Information We Collect\n"
+    assert "age or date of birth" not in items_in(head + "- Information about your dwelling, including its age, size and type.")
+    assert "age or date of birth" in items_in(head + "- Your age and gender.")
+    assert "insurance information" not in items_in(head + "- Your social insurance number.")
+    assert "insurance information" in items_in(head + "- Your health insurance information.")
+    assert "device information" not in items_in(head + "- Location derived from device information.")
+    # an employer named as a source or another party is not data about the reader's job
+    assert "employer" not in items_in(head + "- Information from your employer, if it sponsors your account.")
+    assert "employer" not in items_in(head + "- Business partners, such as your doctor, coach or employer.")
+    for own in ("Your job title and employer.", "Your employer's name.", "Information about your job and employer.",
+                "Your current or former employer."):
+        assert "employer" in items_in(head + "- " + own), own
+    assert items_in(head + "- **Contact Information**. If you are a company or other organization that we engage with, we may "
+                    "collect your postal address and government identifier.") == set()
+
+
+def test_use_list_inside_a_collection_section_is_not_collection():
+    # KinderCare: numbered plain-text titles leave the collection section open.
+    text = ("## Information We Collect\n- Your email address.\n\n"
+            "We use your information to fulfill our contract with you and provide you with our Services, such as:\n\n"
+            "- Processing your financial information;\n- Collecting your phone number at pickup.\n\n"
+            "Your date of birth.\n")
+    assert items_in(text) == {"email address", "phone number", "age or date of birth"}
+    # Withings: "we process the ... following categories" introduces what is collected.
+    assert "postal address" in items_in("## Information We Collect\nWe process the same Personal Information as mentioned in the "
+                                        "Policy, in the following categories of Personal Information:\n- Your postal address.")

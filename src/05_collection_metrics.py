@@ -53,7 +53,7 @@ ITEMS_CSV = ROOT / "data" / "data_items.csv"
 METRICS_CSV = ROOT / "data" / "collection_metrics.csv"
 HITS_CSV = ROOT / "data" / "collection_items.csv"
 MISSED_CSV = ROOT / "data" / "collection_missed.csv"     # items named in a policy but not counted (for recall)
-PRECISION = 0.94                                         # spot-check round 4, used in the recall estimate
+PRECISION = 0.88                                         # spot-check round 5, used in the recall estimate
 SPOTCHECK_DIR = ROOT / "data"
 SPOTCHECK_NAME = re.compile(r"spotcheck_(?P<number>\d{2,})_\d{4}-\d{2}-\d{2}_(?P<label>\w+)\.csv")
 
@@ -288,6 +288,15 @@ WE_COLLECT = re.compile(r"\bwe\b[^.]{0,30}\b(collect|obtain|gather|receive)\w*",
 CELL_COLLECTS = re.compile(r"(?<!\binformation )(?<!\bdata )(?<!\bthat )" + WE_COLLECT.pattern, re.I)
 COLLECT_LABEL = re.compile(r"\W*(specific )?(personal )?(information|data) we collect\W*$", re.I)    # a row's label (Canon)
 BUSINESS_OWNER = re.compile(r"^\W*if you (represent|own|are the owner of|are a representative of) a business\b", re.I)
+# A sentence about companies the business deals with, not customers ("If you are a company or other organization that we
+# engage with, ... we may collect ... government identifier", Shake Shack).
+IF_A_COMPANY = re.compile(r"^\W*(\*\*[^*]+\*\*\W*)?if you (are|represent) an? (company|vendor|supplier|agency|business partner"
+                          r"|business(?! (user|member|customer|account)))\b"
+                          r"|^\W*we (may )?(also )?collect (personal )?information from (our )?suppliers\b", re.I)
+# A list of uses inside a collection section ("We use your information to ... provide you with our Services, such as:",
+# KinderCare): its bullets say what the data is for.
+USE_LIST = re.compile(r"\bwe (may |also |may also )?(use|process) (your|the|this|such|personal)\b[^.:]{0,40}\b(information|data)\b[^:]*\b(to|for)\b[^:]*:\s*$", re.I)
+SYMBOL_BULLET = re.compile(r"^\s*[-*•▪◦·](?!\*)\s*")
 BELOW_LEAD = re.compile(r"\bwe\b[^.]{0,30}\b(collect|obtain|gather|receiv)\w*\b[^.]{0,60}\b(listed|described|set out|set forth|shown) below\b", re.I)
 HELP_US = re.compile(r"\bhelp us (to )?(collect|obtain|gather|receive)\b", re.I)
 # "Our Site uses cookies to help keep track of items you put into your shopping cart", "We use cookies to remember your
@@ -361,6 +370,7 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
     out, in_section, skip_section, choices, b2b, header = [], False, False, False, False, []
     section_context = "section"                     # "lead_in" when the list was opened by a paragraph-final lead-in
     prose = []
+    use_list = False                                # under "We use your information to ...:" (USE_LIST)
     shared_list = False                             # under a lead-in to what is shared with someone else (SHARE_LEAD)
     for line in units(text):
         if b2b or B2B_START.search(line):
@@ -371,6 +381,16 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
                             if not CHILD_BOILERPLATE.search(x) and not THIRD_PARTY_COLLECTS.search(x))
             if not line:
                 continue
+        if not line.startswith("|") and any(IF_A_COMPANY.match(x) for x in rules.lines(line)):
+            line = " ".join(x for x in rules.lines(line) if not IF_A_COMPANY.match(x))
+            if not line:
+                continue
+        if use_list and SYMBOL_BULLET.match(line) and not COLLECT_RE.search(line) and not YOU_PROVIDE.search(line):
+            continue
+        use_list = False
+        if not line.startswith("|") and USE_LIST.search(rules.lines(line)[-1]) and not LEAD_IN.search(line) \
+                and not COLLECT_RE.search(rules.lines(line)[-1]):
+            use_list = True
         if not line.startswith("|") and PART_DENIAL.search(line):
             line = drop_denials(line)
             if not line:

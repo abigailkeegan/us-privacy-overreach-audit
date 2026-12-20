@@ -17,10 +17,10 @@ signature,Customer records,\bsignatures?\b
 payment card number,Customer records,\b(credit|debit|payment) card (number|information|details|data)|\bcard numbers?|\bcredit card\b
 bank account,Customer records,\bbank(ing)? account|\brouting numbers?|\baccount numbers? and routing|\b(checking|savings) accounts?
 payment information,Customer records,\bpayment (information|details|data|methods?)\b|\bbilling information
-insurance information,Customer records,\binsurance (policy |information|number|details)
+insurance information,Customer records,\b(?<!social )insurance (policy |information|number|details)
 income or financial information,Customer records,\b(household )?income\b|\bfinancial information|\bcredit (score|history|report)s?
 physical description,Customer records,"\bphysical (characteristics|description)(?!,? or description(?! \((such as|e\.g\.))|/description)"
-age or date of birth,Protected classifications,\bdate of birth\b|\bbirth ?(date|day)s?\b|\b(your )?age\b(?! verification)
+age or date of birth,Protected classifications,\bdate of birth\b|\bbirth ?(date|day)s?\b|\b(your )?(?<!\bits )age\b(?! verification| of (your|the) (home|house|dwelling|property|vehicle|building))
 gender or sex,Protected classifications,\bgender\b|\bsex\b(?! life| offender)
 marital status,Protected classifications,\bmarital status
 veteran or military status,Protected classifications,\bveteran|\bmilitary (status|service)
@@ -54,7 +54,7 @@ cookies,Internet / network activity,\bcookies?\b
 pixels and web beacons,Internet / network activity,\bpixels?\b|\bweb beacons?|\bclear gifs?|\bsdks?\b
 browser type,Internet / network activity,\bbrowser (type|version|settings|information)
 operating system,Internet / network activity,\boperating system
-device information,Internet / network activity,\bdevice (type|model|make|information|characteristics)|\bhardware model
+device information,Internet / network activity,\b(?<!derived from )device (type|model|make|information|characteristics)|\bhardware model
 time spent and session data,Internet / network activity,\btime spent|\b(session|visit) (duration|length|information|data)|\bdate and time of
 app or website usage,Internet / network activity,\bapp(lication)? usage|\busage (information|data|statistics)|\bfeatures? (you )?use
 ad interactions,Internet / network activity,\binteractions? with (our |an? )?(ads|advertisements|emails)|\bads? (you )?(view|see|click)
@@ -77,7 +77,7 @@ video recordings,Sensory data,"\bvideo (recordings?|footage|data|images?)|\bvide
 camera footage,Sensory data,\b(security |surveillance |cctv |camera )footage|\bcctv\b|\bcameras?\b
 thermal or olfactory data,Sensory data,\bthermal (imag\w*|cameras?|scans?)|\bbody temperature|\bscent (data|preferences)
 job title,Professional / employment,\bjob title|\boccupation\b|\bprofession\b
-employer,Professional / employment,\bemployer\b|\bplace of (work|employment)
+employer,Professional / employment,"\bemployer(['’]s)?[- ](name|details|information|related|type)\b|\b(names?|information|details)( \w+)? (of|about|to) your (\w+ and )?(current |former )?employer\b|\b(?<!from your )(?<!or )(current|former|prior|previous)( or (former|previous))? employer\b|\bcurrent and former employers\b|\b(job titles?|occupation|profession|role|title|employment-related information)\b[^.|]{0,60}\bemployer\b(?! identification)|\bemployer\b[^.|]{0,40}\b(job title|title|occupation|profession)\b|\bemployer or company name\b|\borganization/employer\b|\brepresentatives, your employer\b|\bplace of (work|employment)"
 work history,Professional / employment,\b(employment|work) history
 professional license,Professional / employment,\bprofessional (licen[cs]es?|certifications?)
 business contact information,Professional / employment,\bbusiness (contact )?(information|email|phone)

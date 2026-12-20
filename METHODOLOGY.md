@@ -219,6 +219,17 @@ feedback, survey responses or both (46). One hit marked correct is lost: Foot Lo
 sentence doesn't name rewards. Fix 3 alone added 18 hits at six companies; two at Build-A-Bear look like purposes and
 remain. The new hits have not been spot-checked.
 
+**Fixes after round 5 (2026-12-20).** (1) An employer counts only as a fact about the reader (a name, "information about
+your employer", beside a job title), not as a source or another party ("from your employer", "your doctor, coach,
+trainer, employer"): 74 hits to 42, so this was a repeated error, not a single one. (2) Bullets under "We use your
+information to …:" inside a collection section are uses, unless a bullet says what is collected or provided. (3)
+Sentences that begin "If you are a company/vendor/supplier …" or "We also collect information from suppliers …" are left
+out, like the business-owner rows. (4) "Social insurance" isn't insurance, "its age" and "the age of your home" aren't a
+person's age, and "derived from device information" isn't device information. Together: 1 hit added and 53 removed
+(16,768 to 16,716 company–items). All six errors are gone and no hit marked correct is lost. Two real ones may be: the
+KinderCare and Jiffy Lube use lists named payment details, usernames and browsing history they don't list in the same
+words elsewhere. The 88% describes the measures before these fixes.
+
 **What isn't the policy is removed before extraction.** An audit of every document found that about 15% of "successfully scraped" pages weren't the privacy text they claimed to be, so the extractor now strips:
 
 - cookie-consent pop-ups (Cookiebot, OneTrust and others), which can hold thousands of words of cookie tables (8,681 on Ninja's page; OkCupid's entire "policy" was its cookie banner);
@@ -274,6 +285,7 @@ Spot-check results:
 | 2 (2026-12-02) | 50 new hits, 46 companies, after the round-1 fixes | 43/50 = 86% (74–93%) | table 7/12, section 25/26, sentence 8/12 | 7 errors: job-applicant sentences the round-1 filter missed (2); "device information" counted as device model; a "Collected? NO" row counted (bold table header not recognised); bare "click" ("click here"); web server "log files" counted as crash data; "if you wish to receive notifications" read as collection |
 | 3 (2026-12-02) | 50 new hits, 47 companies, after the round-2 fixes | 49/50 = 98% (90–100%) | table 15/15, section 21/22, sentence 13/13 | 1 error: "please review" (a verb) counted as user content |
 | 4 (2026-12-03) | 50 new hits, 47 companies, after the rebuild (statement / example / legal list) | 47/50 = 94% (84–98%); statements 40/42, examples 6/7 | table 10/11, section 30/32, sentence 7/7 | 3 errors: Hertz "preferences and usage information" (rental usage) counted as app usage; "Ancestry" (the company's name) counted as national origin; Rivian's vehicle "thermal information" counted as thermal sensory data. One more row was the wrong company: bluesky.com is a planner shop, not the Bluesky social network |
+| 5 (2026-12-20) | 50 random hits, 49 companies, after the sensitive-category, extraction and rule fixes | 44/50 = 88% (76–94%); statements 37/42, examples 7/8 | table 10/11, section 26/30, sentence 4/5, lead-in 4/4 | 6 errors, 6 causes: location "derived from device information" (Max); an employer named as a source (Washington Post); a list of uses (KinderCare); "social insurance number" counted as insurance (Coinbase); the age of a home (PODS); a supplier's government identifier (Shake Shack) |
 | Recall (2026-12-13) | 50 uncounted company–item pairs (`--kind missed`), marked "does the policy say anywhere that the company collects this?" | recall 80% (78–83%); 35/50 = 70% (56–81%) of uncounted pairs were real misses | — | see **Recall** below; about 81% without two implied-holding calls (Arlo, Washington Post) |
 
 Fixes after round 1: the school-records pattern needs an education context for "transcript"; the
@@ -311,8 +323,10 @@ from 92% to 86% to 98%; the round-2 dip came from new patterns of error (bold ta
 lexicon phrases) that the round-1 sample happened not to contain, which is why fixes were checked against a
 fresh sample each time rather than the sample that found them.
 
-**Round 4 is the precision to report for the current measures: 94% (95% CI 84–98%) for `items`, and 40/42 = 95%
-(84–99%) for the statements that make up `items_strict`.** After round 4: "national origin" matches "ancestry" only in
+**Round 5 is the precision to report for the current measures: 88% (95% CI 76–94%) for `items`, and 37/42 = 88%
+(75–95%) for the statements that make up `items_strict`.** It replaces round 4 (94%, 84–98%), drawn before many rule
+changes; the three-row difference is within chance (Fisher p = 0.49). Round 5 was drawn before the fixes to its own
+errors, below. After round 4: "national origin" matches "ancestry" only in
 lower case and not in a web address (the company Ancestry, usprivacyrequests@ancestry.com); "thermal or olfactory data"
 needs thermal imaging, a thermal camera or body temperature, not California's sensory-data wording ("audio, electronic,
 visual, thermal, olfactory") or vehicle temperatures. This removed 47 hits (43 of them that legal wording). A narrower
@@ -388,7 +402,8 @@ every lexicon item whose words appear somewhere in a company's documents but whi
 (`--sample 50 --kind missed`) were marked Y if the policy says *anywhere* that the company collects the item (a real
 miss), N if it doesn't (the words appear only in a heading, a definition, the law's own list, a setting the reader
 changes, or a page that isn't the company's). **35/50 were real misses (70%, 95% CI 56–81%), so recall is about 80%
-(95% CI 78–83%)**: roughly 3,800 real items missed against about 15,100 counted correctly (precision 94%). Two of the
+(95% CI 78–83%)**: roughly 3,800 real items missed against about 15,100 counted correctly (precision 94%, round 4; with
+round 5's 88% the same sample gives 79%, 76–82%). Two of the
 35 are implied rather than stated (Arlo lets you designate emergency contacts; the Washington Post sends newsletters
 based on your preferences); without them, 33/50 = 66% and recall is 81% (78–84%). The interval reflects only the
 sample of misses (precision is held at 94%), and recall is relative to the lexicon: data a policy mentions in words no

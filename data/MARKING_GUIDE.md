@@ -115,6 +115,10 @@ Physical or mental health, including health data inferred from other data.
   company says it uses **session replay** on its own site: session replay tools record exactly these, so
   naming the tool is enough. N if session replay is only described in general.
 
+### Employer
+- Y when it's a fact about the person: employer name, "information about your employer", job title and employer.
+  N when the employer is a source or another party ("from your employer", "shared with your employer").
+
 ### Feedback and surveys
 - **survey responses:** the evidence must mention a survey, questionnaire or poll.
 - **feedback:** feedback given any other way (a form, a call, "feedback you provide"). N: "to ask for your
