@@ -1,6 +1,6 @@
 # How to Mark a Sample
 
-To find out how often the program is right, I take a random sample of its counts and check them by hand. This guide is about how to mark each one. The samples are named `data/spotcheck_<number>_<date>_<sample>.csv`, and the number is the order I drew them in.
+To find out how often the program is right, I take a random sample of its counts and check them by hand. This guide is about how to mark each one. The samples are named `data/spotcheck_<number>_<date>_<sample>.xlsx` (samples 01 to 18 are `.csv`), and the number is the order I drew them in. The words that made the item count are in bold.
 
 Each row is one kind of data (`item`) that the program counted for one company, with the policy text that made it count (`evidence`).
 
@@ -35,7 +35,7 @@ Put Y or N in `correct`.
 | It explains what cookies can do in general | "tracking technologies allow a website to…" |
 | It's about uses, sharing, your rights or security advice | "to send you offers", "you can ask us to delete…" |
 | It's about someone who isn't a customer | job applicants, employees, franchisees, contractors |
-| It's about a pet or child, unless the item is "pet information" or "children's information" | "your pet's weight", "your child's height" |
+| It's about a pet or child, unless the item is "pet information" or "children's information", or the child is in a photo or video | "your pet's weight", "your child's height" |
 | Another party collects it for their own use, not on behalf of the company | advertisers, other users |
 | The matched words mean something else | "chat transcript" counted as a school record |
 | The item is "cookie identifier", but the text is about an ID for your phone or computer itself, not an ID saved in a cookie | "a unique identifier for your device" |
@@ -89,7 +89,7 @@ Most items mean exactly what they say, but these need more explanation.
 
 ## Saving and Scoring:
 
-Save the file as a CSV. To get the score, name the round, or the kind of sample (and the round, if there's more than one of that kind):
+Save the file in the format it came in. To get the score, name the round, or the kind of sample (and the round, if there's more than one of that kind):
 
 ```bash
 .venv/bin/python src/04_collection_metrics.py --score-sample --round 6

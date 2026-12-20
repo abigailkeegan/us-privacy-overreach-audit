@@ -30,7 +30,8 @@ Outputs:
   data/collection_items.csv    one row per company x item with the sentence it came from (not in git)
 
 Measurement error is estimated by a spot-check:
-  python src/04_collection_metrics.py --sample 50      writes data/spotcheck_<number>_<date>_collection_round1.csv to mark
+  python src/04_collection_metrics.py --sample 50      writes data/spotcheck_<number>_<date>_collection_round1.xlsx to mark,
+                                                       with the matched words in bold
   python src/04_collection_metrics.py --score-sample   precision with a 95% Wilson interval
   add --round 2 (3, ...) for a fresh sample after fixes, in its own file
   add --kind sensitive for counted sensitive-category hits only, --kind left_out for items left out as
@@ -46,6 +47,12 @@ from pathlib import Path
 
 import pandas as pd
 import textstat
+from openpyxl import Workbook
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
+from openpyxl.cell.rich_text import CellRichText, TextBlock
+from openpyxl.cell.text import InlineFont
+from openpyxl.styles import Alignment, Font
+from openpyxl.utils import get_column_letter
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST_CSV = ROOT / "data" / "scrape_manifest.csv"
@@ -55,7 +62,7 @@ HITS_CSV = ROOT / "data" / "collection_items.csv"
 MISSED_CSV = ROOT / "data" / "collection_missed.csv"     # items named in a policy but not counted (for recall)
 PRECISION = 0.86                                         # spot-check round 6, used in the recall estimate
 SPOTCHECK_DIR = ROOT / "data"
-SPOTCHECK_NAME = re.compile(r"spotcheck_(?P<number>\d{2,})_\d{4}-\d{2}-\d{2}_(?P<label>\w+)\.csv")
+SPOTCHECK_NAME = re.compile(r"spotcheck_(?P<number>\d{2,})_\d{4}-\d{2}-\d{2}_(?P<label>\w+)\.(csv|xlsx)")
 
 
 KINDS = {"all": "collection", "sensitive": "sensitive", "left_out": "left_out", "lead_in": "lead_in",
@@ -70,18 +77,18 @@ KINDS = {"all": "collection", "sensitive": "sensitive", "left_out": "left_out", 
 
 
 def spotcheck_path(round_: int, kind: str = "all") -> Path:
-    """The sample's file, data/spotcheck_<number>_<date drawn>_<label>.csv: numbered in the order the samples were drawn
+    """The sample's file, data/spotcheck_<number>_<date drawn>_<label>.xlsx (.csv up to 18): numbered in the order the samples were drawn
     (spotcheck_04_2026-12-02_sensitive.csv). The label is the kind, plus the round for a kind drawn more than once.
     A sample that doesn't exist yet gets the next number and today's date."""
     label = KINDS[kind] + (f"_round{round_}" if kind == "all" or round_ > 1 else "")
-    numbered = {f: m for f in SPOTCHECK_DIR.glob("spotcheck_*.csv") if (m := SPOTCHECK_NAME.fullmatch(f.name))}
+    numbered = {f: m for f in SPOTCHECK_DIR.glob("spotcheck_*") if (m := SPOTCHECK_NAME.fullmatch(f.name))}
     drawn = [f for f, m in numbered.items() if m["label"] == label]
     if len(drawn) > 1:
         raise SystemExit(f"More than one {label} sample: {', '.join(sorted(f.name for f in drawn))}")
     if drawn:
         return drawn[0]
     number = max((int(m["number"]) for m in numbered.values()), default=0) + 1
-    return SPOTCHECK_DIR / f"spotcheck_{number:02d}_{date.today().isoformat()}_{label}.csv"
+    return SPOTCHECK_DIR / f"spotcheck_{number:02d}_{date.today().isoformat()}_{label}.xlsx"
 
 
 def sample_pool(hits: pd.DataFrame, kind: str = "all") -> pd.DataFrame:
@@ -644,6 +651,7 @@ PET_SCOPE = re.compile(r"\b(about|regarding|on|of) (your |their |the )?pets?(\(s
 # on through a list but stop where the customer's own data starts again ("your baby's birth date, your return-to-work
 # plan"). "Information about yourself or your baby" is about both and stays the customer's.
 CHILD_ITEM = "children's information"
+CHILD_MEDIA = {"photos", "video recordings"}      # a photo or video the company collects, whoever is in it
 _CHILD = r"(child(ren)?|kid|bab(y|ies)|infant|toddler)"
 _CHILD_END = r"(?:(?!\byours?\b|\bcredit\b|\bdebit\b|\bbilling\b|\bpayment\b|\bpregnan|\bveteran|\bor information\b)(?:e\.g\.|i\.e\.|[^.;|)]))*"
 _NOT_CHILD_DATA = r"(?!\s*(rooms?|environment|parents?|guardians?|place|privacy|online privacy|use|request|behalf|registration|camps?|clubs?)\b)"
@@ -679,7 +687,7 @@ def item_match(pattern: re.Pattern, line: str, item: str, pet_spans: list[tuple[
     for m in pattern.finditer(line):
         if item != "pet information" and any(a <= m.start() < b for a, b in pet_spans):
             continue
-        if item != CHILD_ITEM and any(a <= m.start() < b for a, b in child_spans):
+        if item != CHILD_ITEM and item not in CHILD_MEDIA and any(a <= m.start() < b for a, b in child_spans):
             continue
         if item in NOT_THIS_ITEM and any(c.start() <= m.start() < c.end() for c in NOT_THIS_ITEM[item].finditer(line)):
             continue
@@ -890,14 +898,62 @@ def draw_sample(hits: pd.DataFrame, n: int, seed: int = SEED, manifest: pd.DataF
     """A random sample of hits to mark by hand. `matched` shows the exact words that triggered the item;
     `doc` and `url` say where the evidence came from, to read it in context (`archived_url`: the Wayback copy the text
     was taken from, when the live page couldn't be fetched)."""
-    patterns = {item: pattern for item, _, pattern in load_items()}
+    items = load_items()
     sample = hits.sample(n=min(n, len(hits)), random_state=seed).reset_index(drop=True)
-    sample["matched"] = [(m.group(0) if (m := patterns[i].search(e)) else "") if i in patterns else ""
-                         for i, e in zip(sample["item"], sample["evidence"])]
+    sample["matched"] = [matched_words(i, e, items) for i, e in zip(sample["item"], sample["evidence"])]
     sample["doc"], sample["url"], sample["archived_url"] = source_links(sample, manifest) if manifest is not None else ("", "", "")
     sample["correct"] = ""      # fill Y if the evidence says the company collects this item, else N
     sample["note"] = ""
     return sample[["company", "item", "matched", "category", "context", "evidence", "doc", "url", "archived_url", "correct", "note"]]
+
+
+def matched_words(item: str, evidence: str, items) -> str:
+    """The words in the evidence that made the item count, skipping the ones item_match skips (a child's height isn't the
+    customer's). A removed hit no longer counts, so it falls back to the first place the item's pattern matches."""
+    child_spans = [m.span() for m in CHILD_SCOPE.finditer(evidence)]
+    pattern = {name: p for name, _, p in items}.get(item)
+    pet_spans = [m.span() for m in PET_SCOPE.finditer(evidence)]
+    m = item_match(pattern, evidence, item, pet_spans, child_spans) if pattern else None
+    if m is None and item == CHILD_ITEM:
+        m = child_data(evidence, items, child_spans) or CHILD_SCOPE.search(evidence)
+    if m is None and pattern:
+        m = pattern.search(evidence)
+    return m.group(0) if m else ""
+
+
+def write_sample(sample: pd.DataFrame, path: Path) -> None:
+    """The sample as a spreadsheet, with the matched words in bold in the evidence (a CSV can't hold bold)."""
+    widths = {"evidence": 90, "url": 30, "archived_url": 30, "suggested_why": 35, "note": 30, "company": 20, "item": 22,
+              "matched": 22, "category": 20}
+    book = Workbook()
+    sheet = book.active
+    for c, name in enumerate(sample.columns, 1):
+        sheet.cell(1, c, name).font = Font(name="Calibri", size=11, bold=True)
+        sheet.column_dimensions[get_column_letter(c)].width = widths.get(name, 12)
+    for i, row in enumerate(sample.to_dict("records"), 2):
+        for c, name in enumerate(sample.columns, 1):
+            text = ILLEGAL_CHARACTERS_RE.sub("", str(row[name]))
+            cell = sheet.cell(i, c)
+            cell.alignment = Alignment(wrap_text=True, vertical="top")
+            if not text:
+                continue
+            words = str(row.get("matched", ""))
+            start = text.find(words) if name == "evidence" and words else -1
+            if start >= 0:
+                parts = [text[:start], TextBlock(InlineFont(rFont="Calibri", sz=11, b=True), words), text[start + len(words):]]
+                cell.value = CellRichText([x for x in parts if x])
+            else:
+                cell.value = text
+                cell.data_type = "s"        # policy text that starts with "=" is text, not a formula
+    sheet.freeze_panes = "A2"
+    book.save(path)
+
+
+def read_sample(path: Path) -> pd.DataFrame:
+    """A marked sample, from a spreadsheet or (up to sample 18) a CSV."""
+    if path.suffix == ".xlsx":
+        return pd.read_excel(path, dtype=str, keep_default_na=False).fillna("")
+    return pd.read_csv(path, keep_default_na=False)
 
 
 def recall_estimate(counted: int, pool: int, miss_rate: float, low: float, high: float,
@@ -933,7 +989,7 @@ def main() -> None:
                              "paragraph-final lead-in), or missed (items named in a policy but not counted, for recall)")
     args = parser.parse_args()
     if args.score_sample:
-        r = score_sample(pd.read_csv(spotcheck_path(args.round, args.kind), keep_default_na=False))
+        r = score_sample(read_sample(spotcheck_path(args.round, args.kind)))
         if args.kind == "missed":
             hits = pd.read_csv(HITS_CSV, keep_default_na=False)
             counted = int((hits["counted"].astype(str) == "True").sum())
@@ -952,10 +1008,10 @@ def main() -> None:
     if args.sample:
         hits = pd.read_csv(MISSED_CSV if args.kind == "missed" else HITS_CSV, keep_default_na=False)
         out = spotcheck_path(args.round, args.kind)
-        if out.exists() and (pd.read_csv(out, keep_default_na=False)["correct"] != "").any():
+        if out.exists() and (read_sample(out)["correct"] != "").any():
             raise SystemExit(f"{out.relative_to(ROOT)} already has marks; not overwriting.")
         manifest = pd.read_csv(MANIFEST_CSV, keep_default_na=False)
-        draw_sample(sample_pool(hits, args.kind), args.sample, seed=SEED + args.round - 1, manifest=manifest).to_csv(out, index=False)
+        write_sample(draw_sample(sample_pool(hits, args.kind), args.sample, seed=SEED + args.round - 1, manifest=manifest), out)
         print(f"Wrote {args.sample} random hits to {out.relative_to(ROOT)}: mark 'correct' Y or N.")
         return
     metrics, hits = run(args.companies)

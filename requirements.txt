@@ -14,3 +14,4 @@ spacy>=3.8
 matplotlib>=3.9
 statsmodels>=0.14
 scipy
+openpyxl>=3.1

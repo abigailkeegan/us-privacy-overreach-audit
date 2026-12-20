@@ -80,7 +80,7 @@ A lot of lines mention data without saying the company collects it, so these don
 * what other companies collect, or what cookies can do in general
 * information about job applicants, employees or business contacts
 
-If the data is about a customer's pet, it only counts as "pet information". If it's about a customer's child, it only counts as "children's information".
+If the data is about a customer's pet, it only counts as "pet information". If it's about a customer's child, it only counts as "children's information", except that photos and video count whoever is in them.
 
 ### Statements, Examples and Copied Law:
 

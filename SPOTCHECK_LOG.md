@@ -27,6 +27,7 @@ Each score is from before I made the fixes that came out of it. The sample files
 | 15 | Round 5: random hits | 44 of 50 | 88% (76–94%) |
 | 16 | Round 6: random hits | 43 of 50 | 86% (74–93%) |
 | 17 | Random sensitive hits, second time | 35 of 40 | 88% (74–95%) |
+| 18 | Hits added / hits removed after sample 17 | 20 of 20 / 18 of 20 | 100% (84–100%) / 90% (70–97%) |
 
 Only the numbered rounds and the two random sensitive samples describe the counts as a whole. The others look at one group of hits, usually the ones a fix had just changed.
 
@@ -52,5 +53,6 @@ Only the numbered rounds and the two random sensitive samples describe the count
 * 15: An employer only counts if it's a fact about you, not if it's where the data came from. Suppliers and more lists of uses don't count. This removed 53 hits and added 1.
 * 16: The seven mistakes had nothing to do with each other. I fixed one of them ("non-precise location" counted as precise) after sample 17. I left the other six because each is a single case.
 * 17: "Non-precise" location doesn't count as precise. Government ID is now its own item, separate from state ID, and children's information is its own sensitive category. Legal definitions and public messages don't count.
+* 18: All 20 of the added hits were right, and so were 18 of the 20 removals. The other two were a baby's picture and recordings of a baby's room, so photos and video now count whoever is in them. This added 3 hits.
 
-After all of this, the program counts 16,735 hits.
+After all of this, the program counts 16,738 hits.

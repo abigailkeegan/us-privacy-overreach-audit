@@ -27,6 +27,7 @@ data/*.backup.xlsx
 data/collection_items.csv
 data/collection_missed.csv
 data/spotcheck_*.csv
+data/spotcheck_*.xlsx
 # Results are held back while the counting rules are refined; regenerate with src/04 and src/05.
 data/collection_metrics.csv
 data/analysis/

@@ -776,13 +776,13 @@ def test_customer_records_statute_wording_is_not_a_physical_description():
 def test_spotcheck_files_are_numbered_and_dated(tmp_path, monkeypatch):
     monkeypatch.setattr(cm, "SPOTCHECK_DIR", tmp_path)
     today = cm.date.today().isoformat()
-    assert cm.spotcheck_path(1).name == f"spotcheck_01_{today}_collection_round1.csv"
+    assert cm.spotcheck_path(1).name == f"spotcheck_01_{today}_collection_round1.xlsx"
     for name in ("spotcheck_01_2026-12-02_collection_round1.csv", "spotcheck_02_2026-12-09_missed.csv",
                  "spotcheck_03_2026-12-13_missed_fixes.csv", "spotcheck_app_loyalty.csv"):
         (tmp_path / name).touch()
     assert cm.spotcheck_path(1).name == "spotcheck_01_2026-12-02_collection_round1.csv"
     assert cm.spotcheck_path(1, "missed").name == "spotcheck_02_2026-12-09_missed.csv"       # not missed_fixes
-    assert cm.spotcheck_path(2).name == f"spotcheck_04_{today}_collection_round2.csv"        # the next number
+    assert cm.spotcheck_path(2).name == f"spotcheck_04_{today}_collection_round2.xlsx"        # the next number
     (tmp_path / "spotcheck_05_2026-12-20_missed.csv").touch()
     with pytest.raises(SystemExit):
         cm.spotcheck_path(1, "missed")
@@ -894,3 +894,29 @@ def test_a_defined_term_and_public_chat():
         head + 'The term "Covered Information" is defined to include (1) first and last name and (2) social security number.')
     assert "message contents" not in items_in(head + "- Content publicly posted on the Service (such as in chat messages).")
     assert "message contents" in items_in(head + "- Your chat messages with other users.")
+
+
+def test_sample_spreadsheet_bolds_the_match_and_reads_back(tmp_path):
+    from openpyxl import load_workbook
+    sample = pd.DataFrame([{"matched": "email address", "evidence": "We collect your email address when you sign up.", "correct": "Y"},
+                           {"matched": "", "evidence": "=We collect data.", "correct": ""}])
+    path = tmp_path / "s.xlsx"
+    cm.write_sample(sample, path)
+    cell = load_workbook(path, rich_text=True).active["B2"].value
+    assert [(str(x), bool(getattr(x, "font", None) and x.font.b)) for x in cell] == [
+        ("We collect your ", False), ("email address", True), (" when you sign up.", False)]
+    assert cm.read_sample(path).to_dict("records") == sample.to_dict("records")
+
+
+def test_matched_words_are_the_ones_that_counted():
+    items = cm.load_items()
+    assert cm.matched_words("weight and height", "Your child's height, and your weight.", items) == "weight"
+    assert cm.matched_words("children's information", "Your child's first name and age", items) != ""
+
+
+def test_photos_and_video_of_a_child_count_as_photos_and_video():
+    _, hits = measure("## Information We Collect\n- Your baby's picture, height and date of birth.\n"
+                      "| Baby's Sensory Data | Photos, videos or recordings of your baby's environment |")
+    found = {h["item"] for h in hits}
+    assert {"photos", "video recordings", "children's information"} <= found
+    assert not {"weight and height", "age or date of birth"} & found
