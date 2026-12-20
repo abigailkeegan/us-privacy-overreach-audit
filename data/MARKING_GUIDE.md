@@ -1,6 +1,7 @@
 # Spot-check marking guide
 
-How to mark `correct` in the spot-check files (`data/spotcheck_*.csv`). One question per row:
+How to mark `correct` in the spot-check files (`data/spotcheck_<number>_<date>_<sample>.csv`, numbered in the order
+they were drawn; the date is the day drawn, not marked). One question per row:
 
 > **Does this sentence say that _this company_ collects (or receives, or infers) _this item_, about its
 > customers?**
@@ -113,7 +114,7 @@ Physical or mental health, including health data inferred from other data.
   company says it uses **session replay** on its own site: session replay tools record exactly these, so
   naming the tool is enough. N if session replay is only described in general.
 
-## Changed hits (`spotcheck_changes.csv`)
+## Changed hits (`spotcheck_13_2026-12-19_changes.csv`)
 
 Mark `correct` exactly as for any hit: Y if the evidence says the company collects the item, else N (the
 rules above apply, including "collected elsewhere"). The `change` column says what the latest fixes did to it:
@@ -123,6 +124,17 @@ used to count. `round` says which fix changed it: the sensitive-category fixes o
 
 ```bash
 .venv/bin/python src/05_collection_metrics.py --score-sample --kind changes
+```
+
+## Hits the rule fixes added (`spotcheck_14_2026-12-20_rule_fixes.csv`)
+
+30 of the 63 hits the fixes after the changed-hits check added (2026-12-20): "you must / need to provide",
+"we collect" table rows, scan measurements, and the wider bank account and rewards patterns. All are added
+hits, so mark `correct` as for any hit: Y if the evidence says the company collects the item, else N. In a
+table row, only the cells about what is collected count, not a purposes column. Score with:
+
+```bash
+.venv/bin/python src/05_collection_metrics.py --score-sample --kind rule_fixes
 ```
 
 ## App and rewards flag (`spotcheck_app_loyalty.csv`)

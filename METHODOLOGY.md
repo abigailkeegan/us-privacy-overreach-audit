@@ -180,7 +180,7 @@ are hits from sharing or minors sections the old text had run together. Every hi
 still counted (LinkedIn's calendar data needed "calendar meeting information" added to its pattern).
 
 **Spot-check of changed hits (2026-12-20).** Together the sensitive-category fixes and the extraction fix changed 405
-company–items. A sample of 30 added and 30 removed (`spotcheck_changes.csv`, kind `changes`) was hand-marked: 26 of
+company–items. A sample of 30 added and 30 removed (`spotcheck_13_2026-12-19_changes.csv`, kind `changes`) was hand-marked: 26 of
 the 30 added are correct (87%, 95% CI 70–95%), and 28 of the 30 removed were rightly removed (93%, 79–98%). The two
 wrongly removed are LinkedIn's approximate location and password, lost when the page body's line breaks split its
 registration sentence. The four wrong additions: an erasure-request sentence (BetterHelp), user-to-user chats
@@ -411,7 +411,7 @@ count as collection. Together these added 570 hits and removed 41 (30 from staff
 300 companies' item counts (mean +1.0) and 56 companies' breadth; every hit marked correct in the nine samples is still
 counted, 14 of the 35 sampled misses are now counted, and none of the 15 non-misses. Recall hasn't been
 re-estimated: the 80% above describes the measures before these fixes. A random 40 of the 570 added hits (38
-companies) were drawn once from the before/after comparison and marked (`data/spotcheck_missed_fixes.csv`; score
+companies) were drawn once from the before/after comparison and marked (`data/spotcheck_10_2026-12-13_missed_fixes.csv`; score
 with `--score-sample --kind missed_fixes`): 33 of 39 correct, 85% (95% CI 70–93%), below the 94% for all counted
 hits. One row was left unmarked: it came from Google's general policy, then measured for Fitbit (see the URL fixes below). By context:
 section 21/24, sentence 3/7, table 4/4, tracking 4/4. The six wrong: a pet's weight (Chewy); a sentence on how parents
@@ -438,7 +438,7 @@ categories sold or shared, Ring's categories disclosed for a business purpose, a
 Kimberly-Clark, The Children's Place and Vitamix. Three cookie descriptions at Shein were lost the same way. When
 spot-check samples are drawn, a short bullet is now traced to the document where it is a whole line, so a state-notice
 bullet isn't credited to a policy sentence with the same words (TurboTax's sample row linked the policy). All 42 changed hits (40 removed, 2 added) were put in
-one spot-check file (`data/spotcheck_sample_fixes.csv`, column `change`; score with `--score-sample --kind
+one spot-check file (`data/spotcheck_11_2026-12-13_sample_fixes.csv`, column `change`; score with `--score-sample --kind
 sample_fixes`): Y on an added hit means it's correct, Y on a removed hit means the fixes dropped a real statement.
 
 **Sensitive-category checks and fixes (2026-12-19).** The 42 changed hits above were marked: both added hits are
@@ -447,7 +447,7 @@ rerun below. The four real statements removed were company-specific cookie descr
 "items in your shopping cart", Mint Mobile's persistent cookies) and Ring's crash reports, in a disclosure list but
 stated as "a service provider to help us gather crash reports". A second check took 30 counted hits in eight sensitive
 categories at offline-product and food companies, picked as candidate examples for a chart
-(`data/spotcheck_chart_examples.csv`): 18 of 30 correct (60%, 95% CI 42–75%), well below the 87% of the random
+(`data/spotcheck_12_2026-12-17_chart_examples.csv`): 18 of 30 correct (60%, 95% CI 42–75%), well below the 87% of the random
 sensitive sample. Health (5/5) and race, religion, union and citizenship (4/4) held up; biometric information (0/4),
 message contents (0/2) and genetic data (0/3) did not. The errors and the fixes, each checked against every marked
 sample: (1) partial denials — "we do not have access to the fingerprint or facial data", "we do not generate

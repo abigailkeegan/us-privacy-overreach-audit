@@ -30,7 +30,7 @@ Outputs:
   data/collection_items.csv    one row per company x item with the sentence it came from (not in git)
 
 Measurement error is estimated by a spot-check:
-  python src/05_collection_metrics.py --sample 50      writes data/spotcheck_collection.csv to mark
+  python src/05_collection_metrics.py --sample 50      writes data/spotcheck_<number>_<date>_collection_round1.csv to mark
   python src/05_collection_metrics.py --score-sample   precision with a 95% Wilson interval
   add --round 2 (3, ...) for a fresh sample after fixes, in its own file
   add --kind sensitive for counted sensitive-category hits only, --kind left_out for items left out as
@@ -41,6 +41,7 @@ import argparse
 import importlib.util
 import math
 import re
+from datetime import date
 from pathlib import Path
 
 import pandas as pd
@@ -53,24 +54,34 @@ METRICS_CSV = ROOT / "data" / "collection_metrics.csv"
 HITS_CSV = ROOT / "data" / "collection_items.csv"
 MISSED_CSV = ROOT / "data" / "collection_missed.csv"     # items named in a policy but not counted (for recall)
 PRECISION = 0.94                                         # spot-check round 4, used in the recall estimate
-SPOTCHECK_CSV = ROOT / "data" / "spotcheck_collection.csv"
+SPOTCHECK_DIR = ROOT / "data"
+SPOTCHECK_NAME = re.compile(r"spotcheck_(?P<number>\d{2,})_\d{4}-\d{2}-\d{2}_(?P<label>\w+)\.csv")
 
 
 KINDS = {"all": "collection", "sensitive": "sensitive", "left_out": "left_out", "lead_in": "lead_in",
          "recall_fixes": "recall_fixes", "missed": "missed", "missed_fixes": "missed_fixes",
-         "sample_fixes": "sample_fixes", "changes": "changes"}
+         "sample_fixes": "sample_fixes", "changes": "changes", "rule_fixes": "rule_fixes"}
 # recall_fixes, missed_fixes and sample_fixes are scoring only: each was drawn once from a before/after comparison, of
 # the hits the low-outlier fixes (2026-12-04) and the recall-sample fixes (2026-12-13) added, and every hit the
 # added-hits-sample fixes (2026-12-13) removed or added (`change`; Y on a removed hit means it was wrongly removed).
 # changes is 30 added and 30 removed company-items, drawn once from the 405 that the sensitive-category fixes and the
-# trafilatura fix (both 2026-12-19) changed; `round` says which.
+# trafilatura fix (both 2026-12-19) changed; `round` says which. rule_fixes is 30 of the 63 company-items the
+# changed-hits fixes (2026-12-20) added.
 
 
 def spotcheck_path(round_: int, kind: str = "all") -> Path:
-    """Round 1 is data/spotcheck_<kind>.csv (spotcheck_collection.csv for all hits); later rounds
-    (after fixes) get their own file."""
-    name = f"spotcheck_{KINDS[kind]}" + ("" if round_ == 1 else f"_round{round_}")
-    return SPOTCHECK_CSV.with_name(name + ".csv")
+    """The sample's file, data/spotcheck_<number>_<date drawn>_<label>.csv: numbered in the order the samples were drawn
+    (spotcheck_04_2026-12-02_sensitive.csv). The label is the kind, plus the round for a kind drawn more than once.
+    A sample that doesn't exist yet gets the next number and today's date."""
+    label = KINDS[kind] + (f"_round{round_}" if kind == "all" or round_ > 1 else "")
+    numbered = {f: m for f in SPOTCHECK_DIR.glob("spotcheck_*.csv") if (m := SPOTCHECK_NAME.fullmatch(f.name))}
+    drawn = [f for f, m in numbered.items() if m["label"] == label]
+    if len(drawn) > 1:
+        raise SystemExit(f"More than one {label} sample: {', '.join(sorted(f.name for f in drawn))}")
+    if drawn:
+        return drawn[0]
+    number = max((int(m["number"]) for m in numbered.values()), default=0) + 1
+    return SPOTCHECK_DIR / f"spotcheck_{number:02d}_{date.today().isoformat()}_{label}.csv"
 
 
 def sample_pool(hits: pd.DataFrame, kind: str = "all") -> pd.DataFrame:
@@ -79,7 +90,7 @@ def sample_pool(hits: pd.DataFrame, kind: str = "all") -> pd.DataFrame:
     counted = hits["counted"].astype(str) == "True" if "counted" in hits else pd.Series(True, index=hits.index)
     if kind == "left_out":
         return hits[~counted]
-    if kind in ("recall_fixes", "missed_fixes", "sample_fixes", "changes"):
+    if kind in ("recall_fixes", "missed_fixes", "sample_fixes", "changes", "rule_fixes"):
         raise SystemExit(f"The {kind} sample was drawn once from a before/after comparison; it can be scored, not redrawn.")
     if kind == "missed":
         return hits                     # the pool is data/collection_missed.csv itself

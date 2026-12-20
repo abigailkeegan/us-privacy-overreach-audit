@@ -343,9 +343,6 @@ def test_sample_pools():
     assert list(cm.sample_pool(hits)["item"]) == ["genetic data", "email address"]
     assert list(cm.sample_pool(hits, "sensitive")["item"]) == ["genetic data"]
     assert list(cm.sample_pool(hits, "left_out")["item"]) == ["religion"]
-    assert cm.spotcheck_path(1).name == "spotcheck_collection.csv"
-    assert cm.spotcheck_path(1, "sensitive").name == "spotcheck_sensitive.csv"
-    assert cm.spotcheck_path(1, "missed_fixes").name == "spotcheck_missed_fixes.csv"
     with pytest.raises(SystemExit):
         cm.sample_pool(hits, "missed_fixes")             # drawn once; can be scored, not redrawn
     with pytest.raises(SystemExit):
@@ -774,3 +771,18 @@ def test_customer_records_statute_wording_is_not_a_physical_description():
     assert "physical description" not in items_in(statute)
     own = "| Personal Records | Signature, physical characteristics or description (such as any size preferences you may have set). | Yes |"
     assert "physical description" in items_in(own)
+
+
+def test_spotcheck_files_are_numbered_and_dated(tmp_path, monkeypatch):
+    monkeypatch.setattr(cm, "SPOTCHECK_DIR", tmp_path)
+    today = cm.date.today().isoformat()
+    assert cm.spotcheck_path(1).name == f"spotcheck_01_{today}_collection_round1.csv"
+    for name in ("spotcheck_01_2026-12-02_collection_round1.csv", "spotcheck_02_2026-12-09_missed.csv",
+                 "spotcheck_03_2026-12-13_missed_fixes.csv", "spotcheck_app_loyalty.csv"):
+        (tmp_path / name).touch()
+    assert cm.spotcheck_path(1).name == "spotcheck_01_2026-12-02_collection_round1.csv"
+    assert cm.spotcheck_path(1, "missed").name == "spotcheck_02_2026-12-09_missed.csv"       # not missed_fixes
+    assert cm.spotcheck_path(2).name == f"spotcheck_04_{today}_collection_round2.csv"        # the next number
+    (tmp_path / "spotcheck_05_2026-12-20_missed.csv").touch()
+    with pytest.raises(SystemExit):
+        cm.spotcheck_path(1, "missed")
