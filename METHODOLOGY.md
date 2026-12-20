@@ -165,6 +165,20 @@ PDFs are downloaded and converted to text (`pypdf`). Scanned, image-only PDFs yi
 
 **Extracting text.** Main content is extracted as Markdown with headings and tables kept (`trafilatura`), dropping navigation, footers and cookie banners. On accordion-style pages the extractor sometimes keeps only one section (Keurig: about 1,400 of 6,400 words), so when the page body holds far more text than the extractor kept, the body is used instead.
 
+**Sections trafilatura leaves out (2026-12-19).** Trafilatura can skip whole sections or lists of a page while
+keeping enough that the page body isn't 1.5 times longer: Cameo's "How We Share" (3,200 of 10,900 words),
+Orangetheory's categories of information, PayPal's categories collected. Hand-saving the pages didn't help: the text
+was in the saved page and lost on extraction. So the page body is also used when it has at least 150 words, and 5% of
+its words, in sentences about the company's practices (ten words or more, "we … collect/share/use…" or "personal
+information") that the extracted text lacks; contract text ("these terms", "arbitration") doesn't count, so a terms
+page beside the policy doesn't trigger it. Sentences are matched on a stretch from their middle, since a bold label or
+table cell can start them differently in the two versions. The body is converted with bold and italic kept, because
+many policies use a bold or italic line as a heading ("*CCTV*") that stage 5 reads as a section start. This changed
+43 pages and added 154 company–items (Glassdoor 25, Orangetheory 22, PayPal 15, Main Event 15, Mattel 13, Little
+Caesars 12) and removed 27: 9 from Main Event's policy, rewritten since it was first saved, and the rest
+are hits from sharing or minors sections the old text had run together. Every hit marked correct in a spot-check is
+still counted (LinkedIn's calendar data needed "calendar meeting information" added to its pattern).
+
 **What isn't the policy is removed before extraction.** An audit of every document found that about 15% of "successfully scraped" pages weren't the privacy text they claimed to be, so the extractor now strips:
 
 - cookie-consent pop-ups (Cookiebot, OneTrust and others), which can hold thousands of words of cookie tables (8,681 on Ninja's page; OkCupid's entire "policy" was its cookie banner);
@@ -509,7 +523,13 @@ are rerun without partly exempt companies and without tier 1a's borderline brand
 personal care and fitness devices), and `items` and `sensitive_items` are rerun counting the items left out as legal
 lists (the law's own lists pasted into a policy, §4), so the legal-list rule's effect on the tier comparison is visible;
 both item measures (`items`, `items_strict`) are analysed side by side. Category
-prevalence by tier is tested with chi-square tests, adjusted for 21 comparisons (Benjamini–Hochberg). Companies furthest
+prevalence by tier is tested with chi-square tests, adjusted for 21 comparisons (Benjamini–Hochberg). The models are also rerun with two
+hand-marked flags, whether the company runs its own US consumer app and its own rewards or loyalty program
+(`data/app_loyalty.csv`), because tier is about what the product needs while an app is how it's sold: McDonald's food
+needs no data, but its app collects plenty. The flags are marked company by company in
+`data/spotcheck_app_loyalty.csv` (instructions in `data/MARKING_GUIDE.md`); `src/app_loyalty_suggest.py` pre-fills a
+suggestion and the policy sentence behind it, since policy text alone can't settle it (Hormel's policy mentions "our
+websites, mobile applications" in a list of IT services; Burger King's names its app once). Companies furthest
 above or below what their policy length predicts are listed as outliers. Outputs are in `data/analysis/` and `figures/`.
 
 ## 6. Approaches tried and dropped

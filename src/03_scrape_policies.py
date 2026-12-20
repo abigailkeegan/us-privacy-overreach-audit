@@ -186,14 +186,48 @@ def extract_markdown(html: str, url: str) -> str:
     for form in soup.find_all("form"):
         if len(form.get_text(" ").split()) < 0.5 * total:
             form.decompose()
-    body = html_to_markdown(soup.body or soup)
-    if word_count(body) > max(MIN_WORDS, 1.5 * word_count(text)):
+    body = html_to_markdown(soup.body or soup, formatting=True)
+    if word_count(body) > max(MIN_WORDS, 1.5 * word_count(text)) or policy_text_left_out(text, body):
         text = body
     return text.strip()
 
 
-def html_to_markdown(node) -> str:
-    """Simple HTML -> Markdown for sections: headings, paragraphs, lists, tables."""
+# A sentence about the company's own practices, for checking what trafilatura left out.
+OWN_PRACTICE = re.compile(r"\b(we|us|our)\b.*\b(collect|share|disclose|use|process|sell|receive|obtain)|personal (information|data)", re.I)
+OTHER_CONTRACT = re.compile(r"terms of (use|service)|these terms|arbitration|you agree", re.I)
+
+
+def _letters_only(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def policy_text_left_out(text: str, body: str, min_words: int = 150, min_share: float = 0.05) -> bool:
+    """True if trafilatura's main block leaves out policy text the page body has. Trafilatura
+    sometimes skips whole sections or lists (Cameo's "How We Share", 3,200 words; Orangetheory's
+    categories of information; Hyundai's and Express's lists of what they collect) while keeping
+    enough that the page isn't 1.5 times longer. Counts sentences and table cells of ten words
+    or more about the company's practices that are in the body but not the extracted text."""
+    kept = _letters_only(text)
+    units = []
+    for line in body.split("\n"):
+        parts = line.split("|") if line.lstrip().startswith("|") else re.split(r"(?<=[.!?])\s+", line)
+        units += [u for u in parts if len(u.split()) >= 10 and OWN_PRACTICE.search(u) and not OTHER_CONTRACT.search(u)]
+    total = sum(len(u.split()) for u in units)
+    # Match a stretch from the middle of each sentence: its start can differ between the two (a bold
+    # label or table cell trafilatura puts on its own line: "*Special Categories* Depending on...").
+    def left_out(u):
+        letters = _letters_only(u)
+        start = len(letters) // 3
+        return letters[start:start + 40] not in kept
+    missing = sum(len(u.split()) for u in units if left_out(u))
+    return missing >= min_words and missing >= min_share * total
+
+
+def html_to_markdown(node, formatting: bool = False) -> str:
+    """Simple HTML -> Markdown for sections: headings, paragraphs, lists, tables. With formatting,
+    bold and italic text is marked as trafilatura marks it (**bold**, *italic*): many policies use
+    a bold or italic line as a heading ("**Information you provide**", "*CCTV*"), which stage 5
+    reads as the start of a section."""
     out: list[str] = []
 
     def walk(el):
@@ -209,6 +243,10 @@ def html_to_markdown(node) -> str:
             out.append("\n\n" + "#" * int(name[1]) + " " + el.get_text(" ", strip=True) + "\n\n")
         elif name == "table":
             out.append("\n\n" + table_to_markdown(el) + "\n\n")
+        elif formatting and name in ("strong", "b", "em", "i") and el.get_text(strip=True) \
+                and not el.find(["p", "div", "li", "table", "ul", "ol"]):
+            mark = "**" if name in ("strong", "b") else "*"
+            out.append(mark + " ".join(el.get_text(" ").split()) + mark + " ")
         elif name == "li":
             out.append("\n- ")
             for child in el.children:

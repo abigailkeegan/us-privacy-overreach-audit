@@ -72,3 +72,14 @@ def test_legal_list_sensitivity_adds_only_left_out_items():
     assert (out.loc[rest, "items"] == base.loc[rest, "items"]).all()
     models = an.tier_models(an.with_legal_lists(d, hits), sample="counting legal-list items", measures=an.LEGAL_MEASURES)
     assert set(models["measure"]) == set(an.LEGAL_MEASURES)
+
+
+def test_app_loyalty_flags_wait_for_every_company(tmp_path):
+    d = pd.DataFrame({"company": ["A", "B"], "items": [1, 2]})
+    path = tmp_path / "app_loyalty.csv"
+    assert an.with_app_loyalty(d, path) is None
+    pd.DataFrame({"company": ["A"], "has_app": [True], "has_loyalty": [False]}).to_csv(path, index=False)
+    assert an.with_app_loyalty(d, path) is None
+    pd.DataFrame({"company": ["A", "B"], "has_app": [True, False], "has_loyalty": [False, True]}).to_csv(path, index=False)
+    out = an.with_app_loyalty(d, path)
+    assert out["has_app"].tolist() == [1, 0] and out["has_loyalty"].tolist() == [0, 1]

@@ -454,3 +454,25 @@ def test_a_form_wrapping_the_whole_page_is_kept_but_sign_up_forms_are_not():
     popup = "<form><h3>Sign up</h3>" + "<label>First name</label><input type='text'>" * 3 + "<input type='password'></form>"
     page = f"<html><body><main><h1>Privacy policy</h1><p>{policy}</p></main>{popup}</body></html>"
     assert "Sign up" not in scraper.extract_markdown(page, "https://example.com/privacy")
+
+
+def test_policy_text_left_out_switches_to_the_page_body():
+    """Trafilatura kept most of Cameo's policy but skipped "How We Share" (3,200 words): too little to
+    trip the 1.5x rule, so the left-out check catches it."""
+    kept = " ".join(f"We collect item number {i} from you when you use our services today." for i in range(60))
+    left = " ".join(f"We share your personal information with partner number {i} for their own marketing." for i in range(20))
+    body = kept + " " + left
+    assert scraper.policy_text_left_out(kept, body)
+    assert not scraper.policy_text_left_out(body, body)
+    # Contract text left out on purpose (a terms of service page beside the policy) doesn't count.
+    terms = " ".join(f"You agree that these terms govern dispute number {i} and we use arbitration for it." for i in range(20))
+    assert not scraper.policy_text_left_out(kept, kept + " " + terms)
+
+
+def test_body_markdown_keeps_bold_and_italic_headings():
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup("<div><p><strong>Information you provide</strong></p><p><em>CCTV</em></p>"
+                         "<p>We collect <b>your name</b>.</p></div>", "lxml")
+    md = scraper.html_to_markdown(soup, formatting=True)
+    assert "**Information you provide**" in md and "*CCTV*" in md and "**your name**" in md
+    assert "**" not in scraper.html_to_markdown(soup)

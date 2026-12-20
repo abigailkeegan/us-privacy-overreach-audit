@@ -1,0 +1,507 @@
+company,has_app,has_loyalty
+Keurig Dr Pepper,True,True
+Nespresso,True,True
+Instant Brands,True,False
+Ninja / SharkNinja,True,True
+Weber,True,False
+Breville,True,False
+Cuisinart,False,False
+Vitamix,False,False
+Hamilton Beach,False,False
+Whirlpool,True,False
+GE Appliances,True,False
+Frigidaire,True,False
+Bosch Home Appliances,True,False
+Miele,True,False
+Dyson,True,True
+Bose,True,False
+JBL (Harman),True,False
+Philips Sonicare,True,False
+Quip,True,True
+Therabody,True,False
+Bowflex,True,False
+Mattel,True,True
+Hasbro,True,True
+LEGO,True,True
+VTech,True,False
+McDonald's,True,True
+Starbucks,True,True
+Domino's Pizza,True,True
+Taco Bell,True,True
+Chick-fil-A,True,True
+Wendy's,True,True
+Burger King,True,True
+Chipotle,True,True
+Dunkin',True,True
+Subway,True,True
+Panera Bread,True,True
+Pizza Hut,True,True
+Papa Johns,True,True
+KFC,True,True
+Popeyes,True,True
+Sonic Drive-In,True,True
+Arby's,True,True
+Jack in the Box,True,True
+Dairy Queen,True,True
+Little Caesars,True,True
+Five Guys,True,False
+Shake Shack,True,True
+Wingstop,True,True
+Raising Cane's,True,True
+Whataburger,True,True
+Culver's,True,True
+In-N-Out Burger,False,False
+Zaxby's,True,True
+Jersey Mike's,True,True
+Jimmy John's,True,True
+Firehouse Subs,True,True
+Panda Express,True,True
+Sweetgreen,True,True
+Cava,True,True
+Dutch Bros,True,True
+Tim Hortons,True,True
+Krispy Kreme,True,True
+Applebee's,True,True
+Chili's,True,True
+Olive Garden,True,False
+Buffalo Wild Wings,True,True
+Cracker Barrel,True,True
+Denny's,True,True
+IHOP,True,True
+Texas Roadhouse,True,True
+Brunswick,True,False
+Church & Dwight,True,True
+Clorox,True,True
+Coca-Cola Company (The),True,True
+Colgate-Palmolive,True,True
+Estée Lauder Companies (The),False,True
+General Mills,True,True
+Hershey Company (The),False,False
+Hormel Foods,False,False
+Kimberly-Clark,True,True
+Kraft Heinz,True,True
+McCormick & Company,True,True
+Mondelez International,False,False
+Monster Beverage,False,False
+PepsiCo,True,True
+Procter & Gamble,True,True
+J.M. Smucker Company (The),False,False
+Tyson Foods,False,False
+Traeger Grills,True,False
+Anova Culinary,True,False
+Samsung Electronics America,True,True
+LG Electronics USA,True,True
+iRobot (Roomba),True,False
+Roborock,True,True
+Ecovacs,True,True
+Eufy (Anker),True,True
+Philips Hue,True,True
+Ring,True,True
+Ecobee,True,False
+Chamberlain MyQ,True,False
+Yale Home,True,False
+Wyze,True,False
+Arlo,True,False
+SimpliSafe,True,False
+ADT,True,False
+TP-Link Kasa,True,True
+Govee,True,True
+LIFX,True,False
+Lutron,True,False
+Rachio,True,False
+Eight Sleep,True,False
+Sleep Number,True,True
+Owlet,True,False
+Nanit,True,False
+Hatch,True,False
+Furbo,True,False
+Whistle,True,False
+Whisker (Litter-Robot),True,False
+Sonos,True,True
+Vizio,True,False
+TCL,True,False
+Hisense,True,False
+Withings,True,False
+Peloton,True,True
+Tonal,True,False
+Hydrow,True,False
+iFIT (NordicTrack),True,False
+Whoop,True,False
+Fitbit,True,False
+Oura Ring,True,False
+Garmin,True,False
+Ford Motor Company,True,True
+General Motors,True,True
+Toyota USA,True,False
+Honda USA,True,False
+Subaru of America,True,False
+Hyundai USA,True,True
+Kia America,True,False
+Nissan USA,True,True
+Mazda USA,True,False
+Tesla,True,False
+Stellantis (Jeep/Ram/Dodge),True,True
+BMW USA,True,False
+Mercedes-Benz USA,True,False
+Volkswagen of America,True,False
+Audi of America,True,False
+Volvo Cars USA,True,False
+Rivian,True,False
+Lucid Motors,True,False
+Harley-Davidson,True,True
+Ember,True,False
+Meater,True,False
+Tovala,True,False
+Mila,True,False
+Molekule,True,True
+Petcube,True,False
+Petlibro,True,False
+SwitchBot,True,True
+Aqara,True,True
+Happiest Baby (Snoo),True,False
+Miku,True,False
+Elvie,True,False
+Willow,True,False
+Bird Buddy,True,True
+Polar,True,False
+Coros,True,False
+Amazfit,True,False
+Netgear,True,False
+Linksys,True,False
+HP,True,True
+Epson,True,False
+Canon USA,True,False
+Polestar,True,False
+Porsche Cars North America,True,False
+Walmart,True,True
+Target,True,True
+Costco,True,True
+Sam's Club,True,True
+Home Depot,True,True
+Lowe's,True,True
+Best Buy,True,True
+Kroger,True,True
+Albertsons (Safeway),True,True
+Publix,True,True
+H-E-B,True,True
+Aldi,True,False
+Trader Joe's,False,False
+Meijer,True,True
+Wegmans,True,True
+Hy-Vee,True,True
+Dollar General,True,True
+Dollar Tree,True,False
+CVS Pharmacy,True,True
+Walgreens,True,True
+Macy's,True,True
+Kohl's,True,True
+Nordstrom,True,True
+TJ Maxx (TJX),True,False
+Ross Stores,False,False
+Gap,True,True
+Nike,True,True
+Adidas,True,True
+Lululemon,True,True
+Ulta Beauty,True,True
+Sephora,True,True
+Bath & Body Works,True,True
+Victoria's Secret,True,True
+AutoZone,True,True
+O'Reilly Auto Parts,True,True
+PetSmart,True,True
+Petco,True,True
+Chewy,True,True
+IKEA,True,True
+Wayfair,True,True
+Williams-Sonoma,True,True
+Michaels,True,True
+Dick's Sporting Goods,True,True
+GameStop,True,True
+Barnes & Noble,True,True
+7-Eleven,True,True
+Wawa,True,True
+Sheetz,True,True
+Circle K,True,True
+Casey's,True,True
+Verizon,True,True
+AT&T,True,False
+T-Mobile,True,True
+Comcast Xfinity,True,True
+Charter Spectrum,True,False
+Optimum,True,True
+Delta Air Lines,True,True
+American Airlines,True,True
+United Airlines,True,True
+Southwest Airlines,True,True
+JetBlue,True,True
+Alaska Airlines,True,True
+Marriott,True,True
+Hilton,True,True
+Hyatt,True,True
+IHG Hotels,True,True
+Wyndham Hotels,True,True
+Carnival Cruise Line,True,True
+Royal Caribbean,True,True
+Hertz,True,True
+Enterprise Rent-A-Car,True,True
+AMC Theatres,True,True
+Regal Cinemas,True,True
+Six Flags,True,True
+Planet Fitness,True,True
+LA Fitness,True,True
+Equinox,True,True
+Crunch Fitness,True,True
+UPS,True,True
+FedEx,True,True
+Staples,True,True
+Office Depot,True,True
+JCPenney,True,True
+Dillard's,True,False
+Foot Locker,True,True
+Academy Sports + Outdoors,True,True
+Bass Pro Shops,True,True
+REI,True,True
+Harbor Freight,True,True
+Ace Hardware,True,True
+Menards,True,False
+Advance Auto Parts,True,True
+CarMax,True,False
+Food Lion,True,True
+Stop & Shop,True,True
+Giant Eagle,True,True
+ShopRite,True,True
+WinCo Foods,False,False
+Harris Teeter,True,True
+Sally Beauty,True,True
+H&M,True,True
+Zara,True,False
+Uniqlo,True,False
+American Eagle,True,True
+Urban Outfitters,True,True
+Hot Topic,True,True
+Boost Mobile,True,True
+Mint Mobile,True,False
+DirecTV,True,True
+Frontier Airlines,True,True
+Amtrak,True,True
+Greyhound,True,False
+Avis,True,True
+Best Western,True,True
+Motel 6,True,True
+Cinemark,True,True
+Dave & Buster's,True,True
+Topgolf,True,True
+SeaWorld,True,True
+Orangetheory Fitness,True,True
+Anytime Fitness,True,True
+24 Hour Fitness,True,True
+H&R Block,True,False
+U-Haul,True,False
+Public Storage,True,False
+Hobby Lobby,True,False
+The Container Store,True,True
+Crate & Barrel,True,False
+Ashley Furniture,True,False
+Mattress Firm,True,False
+Lands' End,False,True
+L.L.Bean,False,True
+J.Crew,True,True
+Express,True,True
+Torrid,True,True
+Carter's,True,True
+The Children's Place,True,True
+Skechers,True,True
+New Balance,True,True
+Patagonia,False,False
+Levi's,True,True
+Kay Jewelers,False,True
+Claire's,True,True
+Build-A-Bear Workshop,False,True
+Grocery Outlet,True,True
+The Fresh Market,True,True
+Winn-Dixie,True,True
+Smart & Final,True,True
+Stater Bros,True,True
+Raley's,True,True
+Schnucks,True,True
+Weis Markets,True,True
+GNC,True,True
+The Vitamin Shoppe,True,True
+Great Clips,True,True
+Supercuts,True,True
+European Wax Center,True,True
+Massage Envy,True,True
+Jiffy Lube,False,False
+Midas,False,False
+Firestone Complete Auto Care,True,False
+Take 5 Oil Change,True,True
+Mister Car Wash,True,True
+Allegiant Air,True,True
+Extended Stay America,True,True
+Red Roof,True,True
+Caesars Entertainment,True,True
+Chuck E. Cheese,True,True
+Main Event,True,True
+Lucky Strike Entertainment,True,True
+Marcus Theatres,True,True
+Life Time,True,True
+Gold's Gym,True,True
+Club Pilates,True,True
+Jackson Hewitt,False,False
+Terminix,False,False
+Orkin,False,False
+PODS,False,False
+Extra Space Storage,True,False
+Banfield Pet Hospital,True,True
+KinderCare,True,False
+Meta (Facebook/Instagram),True,False
+WhatsApp,True,False
+TikTok,True,False
+Snapchat,True,False
+Reddit,True,False
+Discord,True,False
+Pinterest,True,False
+X (Twitter),True,False
+LinkedIn,True,False
+Bluesky,True,False
+Nextdoor,True,False
+Tumblr,True,False
+BeReal,True,False
+Telegram,True,False
+Signal,True,False
+Tinder,True,False
+Hinge,True,False
+Bumble,True,False
+Grindr,True,False
+Match.com,True,False
+OkCupid,True,False
+Netflix,True,False
+Disney+,True,True
+Hulu,True,True
+Max,True,False
+Paramount+,True,False
+Peacock,True,True
+Spotify,True,False
+Pandora,True,False
+SiriusXM,True,True
+iHeartRadio,True,False
+Roku,True,False
+Twitch,True,False
+Tubi,True,False
+Crunchyroll,True,False
+Fubo,True,False
+Sling TV,True,True
+Apple,True,False
+Amazon,True,True
+Google,True,True
+Microsoft,True,True
+Roblox,True,False
+Epic Games,True,True
+Electronic Arts,True,True
+Nintendo of America,True,True
+Sony PlayStation,True,False
+Valve (Steam),True,True
+Niantic,True,False
+King (Candy Crush),True,False
+Supercell,True,False
+PayPal,True,True
+Venmo,True,True
+Cash App,True,False
+Robinhood,True,True
+Coinbase,True,True
+Chime,True,True
+SoFi,True,True
+TurboTax (Intuit),True,False
+Klarna,True,False
+Afterpay,True,False
+Affirm,True,False
+Acorns,True,False
+Rocket Money,True,False
+Uber,True,True
+Lyft,True,True
+DoorDash,True,True
+Instacart,True,True
+Grubhub,True,True
+Lime,True,True
+Turo,True,False
+Airbnb,True,False
+Expedia,True,True
+Booking.com,True,True
+Life360,True,False
+eBay,True,False
+Etsy,True,True
+Temu,True,True
+Shein,True,True
+Poshmark,True,False
+Mercari,True,False
+OfferUp,True,False
+Fetch Rewards,True,True
+Ibotta,True,True
+Rakuten,True,True
+Groupon,True,True
+The Weather Channel,True,False
+AccuWeather,True,False
+Zillow,True,False
+Redfin,True,False
+Yelp,True,False
+Duolingo,True,False
+Grammarly,True,False
+Dropbox,True,False
+Zoom,True,False
+Truecaller,True,False
+GasBuddy,True,True
+MyFitnessPal,True,False
+Strava,True,False
+Flo,True,False
+Clue,True,False
+Calm,True,False
+Headspace,True,False
+BetterHelp,True,False
+Noom,True,False
+WeightWatchers,True,False
+GoodRx,True,True
+23andMe,True,False
+Ancestry,True,False
+Hims & Hers,True,True
+Teladoc,True,False
+OpenAI (ChatGPT),True,False
+Anthropic (Claude),True,False
+Character.AI,True,False
+Perplexity,True,False
+Ticketmaster,True,False
+StubHub,True,False
+Eventbrite,True,False
+Substack,True,False
+Patreon,True,False
+Quora,True,False
+Vimeo,True,False
+Canva,True,False
+Adobe,True,False
+Notion,True,False
+CapCut,True,False
+Zelle,False,False
+Dave,True,False
+MoneyLion,True,True
+Citizen,True,False
+DraftKings,True,True
+FanDuel,True,True
+Riot Games,True,False
+The New York Times,True,False
+The Washington Post,True,False
+Hopper,True,True
+Kayak,True,False
+Tripadvisor,True,True
+Zocdoc,True,False
+Talkspace,True,False
+Cerebral,True,False
+Plenty of Fish,True,False
+Angi,True,False
+Thumbtack,True,False
+TaskRabbit,True,False
+Waymo,True,False
+Care.com,True,False
+Rover,True,False
+Shipt,True,True
+Glassdoor,True,False
+Indeed,True,False
+Cameo,True,False

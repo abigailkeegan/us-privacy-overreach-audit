@@ -24,6 +24,11 @@ Models: ordinary least squares with heteroskedasticity-robust (HC3) standard err
 Tier 1a (offline products and food) is the reference. A Poisson model gives the same comparison as a
 robustness check. Companies that are partly exempt under GLBA/HIPAA are also dropped in a sensitivity run.
 
+Once data/app_loyalty.csv is marked (src/app_loyalty_suggest.py), a further run adds has_app and
+has_loyalty: whether the company runs its own consumer app and rewards program. Tier is about what the
+product needs; these say how the company sells it, so the run shows how much of a tier difference an app
+or rewards program accounts for (McDonald's food needs no data; its app collects plenty).
+
 A further sensitivity run counts the items stage 5 leaves out as legal lists (California's protected-classes list,
 the sensitive-information definition and similar text pasted from a law; kind `legal_list` in
 data/collection_items.csv), to check that the legal-list rule doesn't drive the tier comparison.
@@ -45,6 +50,7 @@ from statsmodels.stats.multitest import multipletests
 ROOT = Path(__file__).resolve().parent.parent
 METRICS_CSV = ROOT / "data" / "collection_metrics.csv"
 URLS_CSV = ROOT / "data" / "companies_urls_500.csv"
+APP_LOYALTY_CSV = ROOT / "data" / "app_loyalty.csv"   # hand-marked: the company runs its own app / rewards program
 ITEMS_CSV = ROOT / "data" / "collection_items.csv"      # item-level hits from stage 5 (quotes policy text; not in git)
 OUT = ROOT / "data" / "analysis"
 FIG = ROOT / "figures"
@@ -114,12 +120,26 @@ def tier_summary(d: pd.DataFrame) -> pd.DataFrame:
 FORMULA = "{y} ~ C(tier, Treatment('Tier 1a')) + log_words + has_state_notice + partly_exempt"
 
 
-def tier_models(d: pd.DataFrame, sample: str = "all", measures: list[str] = MEASURES) -> pd.DataFrame:
+def with_app_loyalty(d: pd.DataFrame, path: Path = APP_LOYALTY_CSV) -> pd.DataFrame | None:
+    """Companies with the app and rewards flags, or None until every measured company is marked."""
+    if not path.exists():
+        return None
+    flags = pd.read_csv(path)
+    out = d.merge(flags, on="company", how="left")
+    if out[["has_app", "has_loyalty"]].isna().any().any():
+        return None
+    out["has_app"] = out["has_app"].astype(bool).astype(int)
+    out["has_loyalty"] = out["has_loyalty"].astype(bool).astype(int)
+    return out
+
+
+def tier_models(d: pd.DataFrame, sample: str = "all", measures: list[str] = MEASURES,
+                extra: str = "") -> pd.DataFrame:
     """Tier effects (vs Tier 1a) for every measure, OLS with HC3 errors, plus a Poisson check and a joint
     test that all tier effects are zero."""
     rows = []
     for y in measures:
-        formula = FORMULA.format(y=y)
+        formula = FORMULA.format(y=y) + extra
         if d["partly_exempt"].nunique() == 1:           # the sensitivity run without partly exempt companies
             formula = formula.replace(" + partly_exempt", "")
         ols = smf.ols(formula, d).fit(cov_type="HC3")
@@ -136,7 +156,9 @@ def tier_models(d: pd.DataFrame, sample: str = "all", measures: list[str] = MEAS
                          "ci_low": lo, "ci_high": hi, "p": ols.pvalues[n],
                          "poisson_ratio": float(np.exp(pois.params[n])), "poisson_p": pois.pvalues[n],
                          "joint_tier_p": float(joint.pvalue), "log_words_coef": ols.params["log_words"],
-                         "r2": ols.rsquared, "n": int(ols.nobs)})
+                         "r2": ols.rsquared, "n": int(ols.nobs),
+                         "has_app_coef": ols.params.get("has_app", np.nan),
+                         "has_loyalty_coef": ols.params.get("has_loyalty", np.nan)})
     return pd.DataFrame(rows)
 
 
@@ -392,6 +414,12 @@ def main() -> None:
         models = pd.concat([models, tier_models(legal, sample="counting legal-list items", measures=LEGAL_MEASURES)])
     else:
         print(f"{ITEMS_CSV.relative_to(ROOT)} not found (run stage 5): skipping the legal-list sensitivity run.")
+    apps = with_app_loyalty(d)
+    if apps is not None:
+        models = pd.concat([models, tier_models(apps, sample="with app and rewards flags",
+                                                extra=" + has_app + has_loyalty")])
+    else:
+        print(f"{APP_LOYALTY_CSV.relative_to(ROOT)} missing or not fully marked: skipping the app and rewards run.")
     cats = category_by_tier(d)
     outs = outliers(d)
     summary.to_csv(OUT / "tier_summary.csv", index=False)
@@ -417,6 +445,11 @@ def main() -> None:
         show = models[models["sample"].isin(["all", "counting legal-list items"]) & models["measure"].isin(LEGAL_MEASURES)]
         print(show[["sample", "measure", "tier", "difference_vs_1a", "ci_low", "ci_high", "p", "joint_tier_p"]]
               .round(3).to_string(index=False))
+    if apps is not None:
+        print("\nWith app and rewards flags:")
+        show = models[models["sample"] == "with app and rewards flags"]
+        print(show[["measure", "tier", "difference_vs_1a", "p", "has_app_coef", "has_loyalty_coef"]].round(3).to_string(index=False))
+        print(pd.crosstab(apps["utility_tier"], [apps["has_app"], apps["has_loyalty"]]))
     print(f"\nWrote {OUT.relative_to(ROOT)}/ and figures/.")
 
 

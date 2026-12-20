@@ -113,6 +113,42 @@ Physical or mental health, including health data inferred from other data.
   company says it uses **session replay** on its own site: session replay tools record exactly these, so
   naming the tool is enough. N if session replay is only described in general.
 
+## App and rewards flag (`spotcheck_app_loyalty.csv`)
+
+This file is different from the others: it records a fact about the company, not whether a hit is right.
+One row per company. Fill two columns with Y or N:
+
+- **has_app:** the company offers its own consumer app in the US (iPhone or Android) that customers sign
+  in to or order through. A companion app for a device counts (the Dyson app, the Weber grill app). Y even
+  if the policy doesn't name it. N for an app that belongs to someone else (a delivery service, Klarna).
+- **has_loyalty:** the company runs its own US rewards, loyalty, points or paid membership program for
+  customers ("MyMcDonald's Rewards", "Panda Rewards", Sam's Club membership). N for a credit card run by a
+  bank, or a program the policy mentions only in general ("participate in loyalty programs"). Member prices
+  or discounts count if they come with an account you sign in to and keep getting them through (member-only
+  pricing, early access, points). A one-time sign-up offer ("10% off your first order when you join our
+  emails"), a student discount or an SMS promo list is N, and so is a program only employees, retirees or
+  partner companies' staff can join (Whirlpool Inside Pass), since customers in general can't. Also N: a
+  discount on a repeat delivery (Subscribe & Save) and rebates paid per purchase (rebate cards), since each
+  is the price of one order, not a membership. A paid subscription to the app itself (BowFlex JRNY workouts) is the app,
+  so has_app Y and has_loyalty N: a paid membership counts only when it's about buying (Sam's Club).
+
+**Parent companies:** mark the company as its policy covers it. If one policy covers several brands
+(Keurig Dr Pepper's covers "your Keurig App" and the Pepper Perks program; P&G's covers its brands' apps),
+an app or program of any of those brands counts, so Y. A brand that has its own separate policy doesn't
+count for the parent.
+
+`suggested_app` and `suggested_loyalty` are guesses from the policy text, with the sentence behind each
+in the evidence columns: **Y** means the policy names its own app or program, **?** means it mentions apps
+or loyalty programs only in general (often boilerplate), **N** means it doesn't mention them. They aren't
+the answer. When the evidence doesn't settle it, check the company's site or search the App Store or Google
+Play for the brand. Use `note` for anything unusual ("app discontinued 2025", "rewards only in Canada").
+
+When it's marked, write the flags the analysis uses:
+
+```bash
+.venv/bin/python src/app_loyalty_suggest.py --export
+```
+
 ## Saving and scoring
 
 Save as CSV ("Use Text CSV Format"). Then:
