@@ -16,6 +16,9 @@ For every unique page in data/companies_urls_500.csv:
    robots.txt) can be saved by hand from a normal browser into data/manual_pages/
    and are loaded from there instead (method "manual"). Run with --list-manual
    to see which pages are missing and the file name to save each one as.
+   Pages fetched with PoliPy (https://github.com/blues-lab/polipy), a privacy-policy
+   scraper from UC Berkeley's BLUES lab, go in data/manual_pages/polipy/ under the
+   same names and are logged as method "polipy".
 
 Every document is logged in data/scrape_manifest.csv with its source URL, the
 final URL after redirects, UTC fetch time, SHA-256 of the raw bytes, method,
@@ -52,6 +55,9 @@ RAW_DIR = ROOT / "data" / "raw"
 TEXT_DIR = ROOT / "data" / "policies"
 MANUAL_DIR = ROOT / "data" / "manual_pages"
 MANUAL_EXTS = (".html", ".htm", ".pdf")
+# Pages fetched with PoliPy, named like hand-saved ones. A file saved by hand wins over one here.
+POLIPY_DIR = MANUAL_DIR / "polipy"
+LOADED_FROM_FILE = ("manual", "polipy")
 # Documents given up on after trying by hand, with the reason: logged as method "unavailable",
 # never fetched again, and left off --list-manual.
 UNAVAILABLE_CSV = ROOT / "data" / "unavailable_documents.csv"
@@ -178,6 +184,7 @@ def extract_markdown(html: str, url: str) -> str:
     # trafilatura picks one "main" block, which on accordion-style policies can be a single
     # section (Keurig: 1,400 of ~10,000 words). If the page body holds far more text, use it.
     soup = BeautifulSoup(html, "lxml")
+    accordion_headings(soup)
     for tag in soup(["script", "style", "noscript", "nav", "header", "footer", "svg", "button"]):
         tag.decompose()
     # Forms are search boxes and sign-up popups, except on ASP.NET pages, where one <form> wraps the whole
@@ -189,7 +196,89 @@ def extract_markdown(html: str, url: str) -> str:
     body = html_to_markdown(soup.body or soup, formatting=True)
     if word_count(body) > max(MIN_WORDS, 1.5 * word_count(text)) or policy_text_left_out(text, body):
         text = body
+    else:
+        text = restore_headings(soup, text)
     return text.strip()
+
+
+def _norm(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def accordion_headings(soup) -> None:
+    """An accordion's toggle button is the heading of the panel it opens ("Children's Privacy" on Sleep
+    Number). Buttons are removed before extraction, so make each toggle an <h2>: without it the panel's
+    text reads as part of the section before it."""
+    for b in soup.find_all("button"):
+        label = " ".join(b.get_text(" ").split())
+        if (b.get("aria-controls") or b.get("aria-expanded")) and 1 <= len(label.split()) <= 15 \
+                and not b.find_parent(["nav", "header", "footer", "form"]):
+            b.clear()
+            b.string = label
+            b.name = "h2"
+            b.attrs = {}
+
+
+LIST_LINE = re.compile(r"^\s*([-*+]\s|\|)")
+HEADING_LINE = re.compile(r"^\s*(#{1,6}\s|\*\*[^*]+\*\*\s*$|__[^_]+__\s*$)")
+
+
+def restore_headings(soup, text: str) -> str:
+    """Put back headings trafilatura left out. It sometimes drops a page's <h2>/<h3> headings and
+    the lead-in under them (The Container Store: "Categories and Types of Personal Information We
+    Collect" / "We collect the following categories ...:"), which leaves stage 4 a list with nothing
+    saying it is collected. Each missing heading goes back on its own line, before the line that
+    holds the start of the text that follows it on the page. A lead-in in a non-standard tag
+    (<hx>) goes back as a plain line."""
+    lines = text.split("\n")
+    keys = [_norm(l) for l in lines]
+    inserts: dict[int, list[str]] = {}
+    pos = 0
+    tags = soup.find_all(re.compile(r"^(h[1-6]|hx)$"))
+    # Lead-ins in <hx> go back as plain lines: a second run must see them as restored. Plain lines with an <h2>'s
+    # words are a table of contents (Zoom), not the heading.
+    labels = {_norm(h.get_text(" ")) for h in tags if h.name == "hx"}
+    for h in tags:
+        label = " ".join(h.get_text(" ").split())
+        if not (1 <= len(label.split()) <= 30):
+            continue
+        after = ""
+        for node in h.find_all_next(string=True):
+            if any(re.fullmatch(r"h[1-6]|hx", p.name or "") for p in node.parents):
+                continue                    # the text after it, not the next heading (also missing)
+            after += " " + str(node)
+            if len(_norm(after)) >= 40:
+                break
+        snippet = _norm(after)[:40]
+        if len(snippet) < 20:
+            continue
+        # The text may run over a line break ("**Account Information.**" / "You register a phone number ...").
+        at = next((i for i in range(pos, len(lines))
+                   if 0 <= "".join(keys[i:i + 4]).find(snippet) < len(keys[i])), None)
+        if at is None:
+            continue
+        # Already there: among the heading lines right above that text, not in a table of contents further up.
+        key = _norm(label)
+        present, found = keys[at].startswith(key), at
+        j = at - 1
+        while not present and j >= pos and not LIST_LINE.match(lines[j]) \
+                and (not lines[j].strip() or HEADING_LINE.match(lines[j]) or keys[j] in labels):
+            present, found = keys[j] == key, j
+            j -= 1
+        if present:
+            pos = found
+            continue
+        line = ("#" * int(h.name[1]) + " " + label) if h.name != "hx" else label
+        inserts.setdefault(at, []).append(line)
+        pos = at
+    if not inserts:
+        return text
+    out = []
+    for i, l in enumerate(lines):
+        for heading in inserts.get(i, []):
+            out += [heading, ""]
+        out.append(l)
+    return "\n".join(out)
 
 
 # A sentence about the company's own practices, for checking what trafilatura left out.
@@ -532,10 +621,11 @@ def manual_name(company: str, doc_type: str) -> str:
 
 
 def manual_file(company: str, doc_type: str) -> Path | None:
-    for ext in MANUAL_EXTS:
-        path = MANUAL_DIR / (manual_name(company, doc_type) + ext)
-        if path.exists():
-            return path
+    for folder in (MANUAL_DIR, POLIPY_DIR):
+        for ext in MANUAL_EXTS:
+            path = folder / (manual_name(company, doc_type) + ext)
+            if path.exists():
+                return path
     return None
 
 
@@ -593,7 +683,8 @@ def load_manual(path: Path, url: str) -> dict:
                     source, raw, html, text = frame, frame.read_bytes(), frame_html, frame_text
     saved = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     page_html = path.read_text(errors="replace") if raw[:5] != b"%PDF-" else ""
-    base = {"method": "manual", "status": "manual", "final_url": saved_from(page_html, url), "raw": raw, "fetched_at": saved,
+    method = "polipy" if path.parent == POLIPY_DIR else "manual"
+    base = {"method": method, "status": method, "final_url": saved_from(page_html, url), "raw": raw, "fetched_at": saved,
             "wayback_snapshot": "", "error": "", "manual_file": str(source.relative_to(ROOT))}
     if word_count(text) < MIN_WORDS:
         return {**base, "method": "failed", "raw": b"", "raw_ext": "", "html": "", "text": "",
@@ -839,7 +930,7 @@ def main(refresh: bool = False, limit: list[str] | None = None, reextract: bool 
     if manual:
         loaded = {}
         if previous is not None and not previous.empty:
-            m = previous[previous["method"] == "manual"]
+            m = previous[previous["method"].isin(LOADED_FROM_FILE)]
             loaded = dict(zip(m["page_key"], m["sha256_raw"]))
         for key, path in manual.items():
             if loaded.get(key) != hashlib.sha256(path.read_bytes()).hexdigest():

@@ -59,7 +59,7 @@ The files are grouped by the step that makes them. The [README](../README.md) de
 | `doc_type` | `policy` or `state_notice`. |
 | `url`, `final_url` | The link opened, and where it ended up. |
 | `page_key` | Short code for the page, shared by documents on the same page. |
-| `method` | `rendered` (controlled browser), `direct` (plain request), `pdf`, `wayback`, `manual` (saved by hand), `unavailable` (skipped, see `unavailable_documents.csv`) or `failed`. |
+| `method` | `rendered` (controlled browser), `direct` (plain request), `pdf`, `wayback`, `manual` (saved by hand), `polipy` (fetched with PoliPy, saved in `data/manual_pages/polipy/`), `unavailable` (skipped, see `unavailable_documents.csv`) or `failed`. |
 | `quality` | `ok`, `short` (under 1,000 words) or `off_topic`. Only `ok` rows are measured. |
 | `http_status`, `error` | Status of the successful download, or what each method returned if all failed. |
 | `fetched_at_utc` | When the page was downloaded or saved. |

@@ -15,6 +15,8 @@ data/raw/
 
 # Extracted policy text: the companies' copyrighted text; rebuild with src/03_scrape_policies.py
 data/policies/
+# Open Terms Archive copies of the same policies (ODC-BY 1.0), for checking our texts: src/ota_compare.py
+data/external/
 # Pages saved by hand are the companies' copyrighted text, like data/raw/.
 data/manual_pages/*
 !data/manual_pages/README.md

@@ -67,13 +67,14 @@ SPOTCHECK_NAME = re.compile(r"spotcheck_(?P<number>\d{2,})_\d{4}-\d{2}-\d{2}_(?P
 
 KINDS = {"all": "collection", "sensitive": "sensitive", "left_out": "left_out", "lead_in": "lead_in",
          "recall_fixes": "recall_fixes", "missed": "missed", "missed_fixes": "missed_fixes",
-         "sample_fixes": "sample_fixes", "changes": "changes", "rule_fixes": "rule_fixes"}
+         "sample_fixes": "sample_fixes", "changes": "changes", "rule_fixes": "rule_fixes", "by_tier": "by_tier"}
 # recall_fixes, missed_fixes and sample_fixes are scoring only: each was drawn once from a before/after comparison, of
 # the hits the low-outlier fixes (2026-12-04) and the recall-sample fixes (2026-12-13) added, and every hit the
 # added-hits-sample fixes (2026-12-13) removed or added (`change`; Y on a removed hit means it was wrongly removed).
 # changes is 30 added and 30 removed company-items, drawn once from the 405 that the sensitive-category fixes and the
 # trafilatura fix (both 2026-12-19) changed; `round` says which. rule_fixes is 30 of the 63 company-items the
-# changed-hits fixes (2026-12-20) added.
+# changed-hits fixes (2026-12-20) added. by_tier is the same number of counted hits from each tier, in random order and
+# without the tier, so the marks aren't swayed by it; scoring looks the tier up and reports precision per tier.
 
 
 def spotcheck_path(round_: int, kind: str = "all") -> Path:
@@ -124,14 +125,23 @@ COLLECTION_HEADING = re.compile(
     r"(information|data)\b.{0,25}\b(we|that we|you|is) (may |might |also )?(collect|gather|receive|obtain|provide|give)"
     r"|what (personal )?(information|data)\b.{0,20}\b(collect|gather)|categories of (personal )?(information|data)\b.{0,20}collect"
     r"|\bcollection of (personal )?(information|data)|\bautomatically collect|\b(information|data) (collected|gathered)\b"
-    r"|^\W*(\d+\W*)?(personal )?(information|data) (collection|collected)\W*$"     # "**1. Personal Information Collection**"
+    r"|^\W*(\d+\W*)?(personal )?(information|data) (collection|collected)( and (use|processing))?\W*$"   # Delta     # "**1. Personal Information Collection**"
     r"|\bwe (may |might |also )?(collect|gather|obtain|receive|process|hold)\b|(information|data)\b.{0,25}\b(we|that we) (process|hold)\b"
-    r"|\bprocess(es)? the following\b[^.]{0,20}\b(information|data)\b(?![^.]{0,60}\bpurposes\b)", re.I)
-HEADING = re.compile(r"^(\d+\.\s*)?(#{1,6}(\s|$)|\*\*[^*]{2,120}\*\*:?$|__[^_]+__$)")   # a bare "#####" starts a new section too
+    r"|\bprocess(es)? the following\b[^.]{0,20}\b(information|data)\b(?![^.]{0,60}\bpurposes\b)"
+    r"|\b(personal )?(information|data) [A-Z][\w&.'-]* (may |also )?collects\b"           # "Personal Data Apple Collects from You"
+    r"|^\W*(personal )?(information|data) categories\W*$"
+    r"|^\W*(<u>)?categor(y|ies) of (personal )?(information|data)( and (their )?sources?)?\W*(</u>)?\W*$"   # Raley's, Enterprise
+    # the company as subject: "Cameo may collect personal information from you when you:", "How Marcus Collects Data"
+    r"|^\W*(?!(partners|advertisers|they|third|others|vendors|cookies|these|such|providers)\b)[A-Z][\w&.'®-]* (may |also |will )?"
+    r"collects? (your )?(personal )?(information|data)\b|\bhow [A-Z][\w&.'®-]* collects\b"
+    r"|\b(personal )?(information|data) (that is |which is )?processed when you\b"   # Garmin
+    r"|^\W*(\d+\.\s*)?what (personal )?(information|data) we use\W*$"
+    r"|\bwhat (types|kinds|categories) of (personal )?(information|data)\b.{0,25}\bcollect", re.I)   # Ross      # Telegram: "3. What Personal Data We Use"   # "Categories of personal data and source"                           # "**Information Categories**" (Wyndham)
+HEADING = re.compile(r"^(\d+\.\s*|[-*]\s+(?=#))?(#{1,6}(\s|$)|\*\*[^*]{2,120}\*\*:?$|__[^_]+__$)")   # a bare "#####" starts a new section too
 # PDF bullets: "" (a Wingdings bullet) and "o " sub-bullets ("o Government IDs. Identifiers such as ...").
 BULLET = re.compile(r"^\s*([-*•▪◦·]|o\s+(?=[A-Z])|\d+[.)]\s|\(?[a-z]\)\s)")
 # Information the reader gives the company is collection too ("you may provide your name ...").
-YOU_PROVIDE = re.compile(r"\byou (may |can |might |choose to |will |also |must |need to |will need to |are required to )?(provide|give|submit|enter|upload)\b|\byou (may |can )?share\b[^.]{0,60}\bwith us\b", re.I)
+YOU_PROVIDE = re.compile(r"\byou (may |can |might |choose to |will |also |must |need to |will need to |are required to )?(provide|give|submit|enter|upload|register)\b|\byou (may |can )?(optionally )?add\b[^.]{0,60}\bto your (account|profile)\b|\byou (may |can )?share\b[^.]{0,60}\bwith us\b", re.I)
 # What the company's own scan or device measures is collected ("This scan will measure your body's muscle mass ...").
 MEASURES = re.compile(r"\b(this|the|our) (body )?(scan|scale|device|monitor|tracker|sensor|wearable)s? (will |may |can )?(also )?"
                       r"(measures?|tracks?)\b", re.I)
@@ -163,6 +173,9 @@ PURPOSE_PHRASE = re.compile(r"\bpurposes?\b|\bwe (may )?(use|disclose|share)\b|\
 # settings and requests, not collection: their prose is skipped.
 CHOICES_HEADING = re.compile(r"\byour (privacy )?(choices|rights|options)\b|\bopt(ing)?[- ]?out\b|\bunsubscrib"
                              r"|\bmanag\w* (your )?(preferences|communications|settings)", re.I)
+# "**Contact Information** / - **Elements:** / - Sample data elements include ... / - **Purposes:** ..." (Wyndham): a purposes
+# heading ends the section, and the next category's "Elements:" opens it again.
+ELEMENTS = re.compile(r"^\W*(data )?elements\W*$", re.I)
 PURPOSE_BULLET = re.compile(r"^\W*(\d+[.)]\s*)?to [a-z]+\b", re.I)
 
 
@@ -180,6 +193,26 @@ def about_non_customers(line: str, heading: bool = False) -> bool:
     if APPLYING.search(line):
         return True
     return bool(m) and (m.start() <= lead or not CUSTOMER.search(line))
+
+
+def heading_level(line: str) -> int:
+    """1-6 for "#" headings, 7 for bold or italic lines, 8 for plain-text headings."""
+    m = re.match(r"^\W{0,3}?(\d+\.\s*)?[-*]?\s*(#{1,6})\s", line)
+    if m:
+        return len(m.group(2))
+    return 7 if re.match(r"^\W{0,3}(\*|_)", line) else 8
+
+
+def numbering_depth(line: str) -> int:
+    """1 for "2. ...", 2 for "A. ..." or "2.1 ...", 3 for "2.1.1 ...", 0 for none."""
+    text = re.sub(r"^[\s#*_-]+", "", line)
+    if m := re.match(r"(\d+(\.\d+)*)\.?\s", text):
+        return m.group(1).count(".") + 1
+    return 2 if re.match(r"[A-Z]\.\s", text) else 0
+
+
+def off_topic_heading(line: str) -> bool:
+    return bool(about_non_customers(line, heading=True) or APPLYING.search(line) or APPLY_ANY.search(line))
 
 
 def purpose_heading(line: str) -> bool:
@@ -285,11 +318,15 @@ LEAD_IN = re.compile(r"\b(we|has|have|may have|had)\b[^.]{0,40}\b(collect|obtain
                      # "Oura processes the following personal data categories when you use our Services:"
                      r"|\bprocess(es)? the following (categories|types|kinds)?\b[^.]{0,20}\b(personal )?(information|data)\b(?![^.]{0,60}\bpurposes\b)"
                      r"|\bfollowing (categories|types|kinds) of (personal )?(information|data)\b[^.]{0,60}\b(collect|obtain|gather)"
-                     r"|\b(we|that we)\b[^.]{0,20}\b(collect|obtain|gather|receiv)\w*\b[^.:]{0,60}\b(includes?|consists? of)\s*:\s*$", re.I)
+                     r"|\b(we|that we)\b[^.]{0,20}\b(collect|obtain|gather|receiv)\w*\b[^.:]{0,60}\b(includes?|consists? of)\s*:\s*$"
+                     r"|^\W*the (relevant |following )?(personal )?(information|data) (includes?|are)\s*:\s*$"
+                     r"|\b(personal )?(information|data) (that )?you provide\b[^.:]{0,120}\b(are|is|includes?)\s*:\s*$"   # FedEx
+                     r"|\bthe following (personal )?(information|data) (is|are) (transmitted|collected|processed|recorded)\b", re.I)
 # A short line that only introduces a list ("Examples include:", "This includes:") continues what came before it:
 # the collection section it sits in, or the collection sentence just before it.
 LIST_INTRO = re.compile(r"^\W*((for )?examples?( of [^:]{0,40})?|this|these|they|it|such (information|data)|this (information|data))"
                         r"\b[^.:]{0,30}\b(includes?|including|may include|can include|are|is|consists? of)( the following)?\s*:\s*$", re.I)
+WE_PROCESS = re.compile(r"\bwe (will |may |also |only )?process (your|the following)\b", re.I)   # "we will process your name, ..."
 WE_COLLECT = re.compile(r"\bwe\b[^.]{0,30}\b(collect|obtain|gather|receive)\w*", re.I)
 # A table cell that says what the company collects, not what it does with "information we collect from you".
 CELL_COLLECTS = re.compile(r"(?<!\binformation )(?<!\bdata )(?<!\bthat )" + WE_COLLECT.pattern, re.I)
@@ -304,7 +341,9 @@ IF_A_COMPANY = re.compile(r"^\W*(\*\*[^*]+\*\*\W*)?if you (are|represent) an? (c
 # KinderCare): its bullets say what the data is for.
 USE_LIST = re.compile(r"\bwe (may |also |may also )?(use|process) (your|the|this|such|personal)\b[^.:]{0,40}\b(information|data)\b[^:]*\b(to|for)\b[^:]*:\s*$", re.I)
 SYMBOL_BULLET = re.compile(r"^\s*[-*•▪◦·](?!\*)\s*")
-BELOW_LEAD = re.compile(r"\bwe\b[^.]{0,30}\b(collect|obtain|gather|receiv)\w*\b[^.]{0,60}\b(listed|described|set out|set forth|shown) below\b", re.I)
+BELOW_LEAD = re.compile(r"\bwe\b[^.]{0,30}\b(collect|obtain|gather|receiv)\w*\b[^.]{0,60}\b(listed|described|set out|set forth|shown) below\b"
+                        # "The information below describes the categories of ... information ... that Menards® collects about you"
+                        r"|\b(information|data) below describes\b[^.]{0,160}\bcollects?\b", re.I)
 HELP_US = re.compile(r"\bhelp us (to )?(collect|obtain|gather|receive)\b", re.I)
 # "Our Site uses cookies to help keep track of items you put into your shopping cart", "We use cookies to remember your
 # language": what the company's own cookies record counts for every item, not only the tracking items.
@@ -333,6 +372,9 @@ TRACKING_ITEMS = {"cookies", "pixels and web beacons", "cookie identifier"}
 RIGHTS_LABEL = re.compile(r"^[\s\-*•#\d.)]*(\*\*)?\s*(right to|your (privacy )?(rights|choices)|opt[- ]?out\b|how to (exercise|opt))", re.I)
 FOLLOW_ON = re.compile(r"^\W*(this|these|such (information|data))\b[^.]{0,30}\b(includes?|may( also)? include|can include"
                        r"|consists? of)\b", re.I)
+# "We collect and use the following categories of personal data for the following purposes:": the list is of categories,
+# each with its purposes beside it, so it's still a list of what is collected (Expedia).
+CATEGORIES_LEAD = re.compile(r"\bcollect\w*( and use)? the following (categories|types|kinds) of (personal )?(information|data)\b", re.I)
 USED_FOR = re.compile(r"\b(used|use it|use them|process(ed)?) for (the following|these) purposes|\bfollowing purposes\b", re.I)
 APPLY_ANY = re.compile(r"\bapply(ing)? for (employment|a job|a position|a role)\b|\bapplication process\b|\b(job )?applicants?\b"
                        r"|\b(job )?candidates?\b|\bemployees?\b|\bfor employment\b", re.I)
@@ -378,6 +420,11 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
     section_context = "section"                     # "lead_in" when the list was opened by a paragraph-final lead-in
     prose = []
     use_list = False                                # under "We use your information to ...:" (USE_LIST)
+    section_number = 0                              # its numbering depth (numbering_depth)
+    section_level = 8                               # heading level of the open collection section
+    cat_level = None                                # heading level of a list of category headings (category_sub)
+    table_collects = False                          # inside a table after a row saying what is collected (Hertz)
+    elements_seen = False                           # a category's "Elements:" list has opened the section before (ELEMENTS)
     shared_list = False                             # under a lead-in to what is shared with someone else (SHARE_LEAD)
     for line in units(text):
         if b2b or B2B_START.search(line):
@@ -432,6 +479,14 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
             first = cells[0] if cells else ""
             own_row = in_section and len(first.split()) <= 6 and bool(DATA_LABEL.search(first)) and not OTHER_TOPIC.search(first) \
                 and not PURPOSE_PHRASE.search(first)
+            # A policy laid out as one table (Hertz): "| 1. | COLLECTION |", "| | We collect Personal Data that you provide ... |",
+            # then rows of data. Those rows count until the next numbered section ("| 2. | PURPOSES ... |").
+            numbered = bool(re.fullmatch(r"\(?[0-9a-z]{1,2}[.)]", first.strip(), re.I)) and len(cells) > 1
+            if numbered:
+                table_collects = bool(re.match(r"\W*collection\b", cells[1], re.I))
+            elif any(CELL_COLLECTS.search(c) for c in cells):
+                table_collects = True
+            own_row = own_row or (table_collects and not numbered and not PURPOSE_PHRASE.search(line))
             # "| Best Western Rewards | ... We collect your contact information, ..., redemption details ... | We use ... |":
             # a row whose second cell says what the company collects, even under a heading about uses ("Use and processing
             # of the information we collect").
@@ -449,6 +504,7 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
                     out.append(("table", line))
             continue
         header = []
+        table_collects = False
         if shared_list and not ((is_heading(line) and line.rstrip().endswith(":")) or BULLET.match(line)):
             shared_list = False                         # the shared list ends at a section heading or the next paragraph
         if shared_list:
@@ -464,23 +520,57 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
             # lines under a non-customer heading are skipped until the next heading.
             off_topic = (len(line.split()) <= 15 and about_non_customers(line, heading=True)) \
                 or bool(APPLYING.search(line) or APPLY_ANY.search(line))     # "When you apply for employment, we may collect:"
-            category_sub = in_section and len(line.split()) <= 12 and any(rules._CAT_RE[c].search(line) for c in CATEGORIES) \
-                and not purpose_heading(line) and not CHOICES_HEADING.search(line) and not RIGHTS_LABEL.match(line)
+            # A category heading keeps a collection section open, and reopens a list of categories that a "Source" or
+            # "Purpose of Collection" subheading under the previous category closed (Sally Beauty: "## Characteristics" /
+            # "- ### Source ..." / "## Commercial Information").
+            category_sub = (in_section or cat_level is not None) and len(line.split()) <= 12 \
+                and any(rules._CAT_RE[c].search(line) for c in CATEGORIES) \
+                and not purpose_heading(line) and not CHOICES_HEADING.search(line) and not RIGHTS_LABEL.match(line) \
+                and not off_topic_heading(line)
+            if category_sub:
+                in_section = True
+                if cat_level is None:
+                    cat_level = heading_level(line)
+            elif cat_level is not None and heading_level(line) <= cat_level:
+                cat_level = None
             topic = re.sub(r"\bshar\w*\b[^.]{0,30}\b(with|to) us\b", "", line, flags=re.I)   # "Information Shared in Communication With Us"
             data_sub = in_section and len(line.split()) <= 6 and "?" not in line and bool(DATA_LABEL.search(line)) and not OTHER_TOPIC.search(topic) \
                 and not off_topic and not CHOICES_HEADING.search(line) and not RIGHTS_LABEL.match(line)
             if LIST_INTRO.match(line) and not off_topic and not COLLECTION_HEADING.search(line):
                 # "Examples include:" keeps the section open, or opens a list after a collection sentence.
                 if not in_section and prose and WE_COLLECT.search(rules.lines(prose[-1])[-1]) and not purpose_heading(prose[-1]):
-                    in_section, section_context = True, "lead_in"
+                    in_section, section_context, section_level = True, "lead_in", 8
+                continue
+            if ELEMENTS.match(line) and (in_section or elements_seen):
+                in_section, elements_seen, section_context = True, True, "section"
                 continue
             if data_sub:            # "**Device Information**" under "Information we collect" names data and keeps it open
                 out.append((section_context, line))
                 continue
+            # A smaller heading under a collection heading ("## What information does Adobe collect about me?" /
+            # "**Adobe ID, registration, and customer support**"; "### 2. INFORMATION WE COLLECT" / "**SimpliSafe Customers:**")
+            # is part of that section unless it turns to another topic.
+            # "### 2. PERSONAL DATA WE COLLECT" / "### A. VEHICLES" (Rivian): numbering also shows a smaller heading.
+            # Delta: "###### 2. Information Collection and Use" / "### 2.8. Required Information".
+            deeper = heading_level(line) > section_level or 0 < section_number < numbering_depth(line)
+            deeper_sub = in_section and deeper and len(line.split()) <= 15 \
+                and not off_topic and not purpose_heading(line) and not CHOICES_HEADING.search(line) and not RIGHTS_LABEL.match(line) \
+                and not OTHER_TOPIC.search(re.sub(r"\b(to|when you|you|we) use\b.*$", "", topic, flags=re.I)) \
+                and not USED_FOR.search(line)       # "3.1 Personal Information Needed to Use the Airbnb Platform"
+            if deeper_sub:
+                continue
             if not category_sub:    # "Commercial information, including:" inside a collection section keeps it open
+                was_open = in_section
                 in_section = bool(COLLECTION_HEADING.search(line)) and not off_topic and not purpose_heading(line) \
-                    and not USED_FOR.search(line)
+                    and (not USED_FOR.search(line) or bool(CATEGORIES_LEAD.search(line)))
                 section_context = "section"
+                # A lead-in inside the section ("We may collect personal data about you ... including:") keeps the
+                # level of the heading above it, so that heading's subsections ("### A. VEHICLES") stay inside.
+                if not (was_open and in_section and heading_level(line) == 8):
+                    section_level, section_number = heading_level(line), numbering_depth(line)
+                if not in_section and line.rstrip().endswith(":") and LEAD_IN.search(line) and not off_topic \
+                        and not USED_FOR.search(line):
+                    in_section, section_context, section_level = True, "lead_in", 8   # "The relevant personal data include:" (Audi)
             skip_section = off_topic
             choices = not in_section and bool(CHOICES_HEADING.search(line))
             if in_section and len(line.split()) > 15:      # heading and its section text on one line
@@ -505,13 +595,13 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
         last = rules.lines(line)[-1] if line.rstrip().endswith(":") else ""
         if not last:        # "We may collect or receive the categories of personal information listed below, which ..."
             last = next((x for x in rules.lines(line) if BELOW_LEAD.search(x)), "")
-        if last and (LEAD_IN.search(last) or BELOW_LEAD.search(last)) and not USED_FOR.search(last):
+        if last and (LEAD_IN.search(last) or BELOW_LEAD.search(last)) and (not USED_FOR.search(last) or CATEGORIES_LEAD.search(last)):
             if APPLYING.search(last) or NON_CUSTOMER.search(last.replace("*", "")) or APPLY_ANY.search(last):
                 skip_section, in_section = True, False  # "When you apply for employment with Whisker, we may collect ...:"
                 continue
             if not in_section:
                 prose.append(line)
-                in_section, section_context = True, "lead_in"
+                in_section, section_context, section_level = True, "lead_in", 8
                 continue
         if in_section:
             # "- To communicate with you" is a purpose, unless the bullet also says what is collected.
@@ -521,10 +611,10 @@ def collection_lines(text: str, nlp) -> list[tuple[str, str]]:
             prose.append(line)
     # Prose: sentences with a non-negated collection verb by the company (spaCy).
     sentences = [s for l in prose for s in rules.lines(l) if not about_non_customers(s)]
-    candidates = [s for s in sentences if COLLECT_RE.search(s)]
+    candidates = [s for s in sentences if COLLECT_RE.search(s) or WE_PROCESS.search(s)]
     accepted = set()
     for sent, doc in zip(candidates, nlp.pipe(candidates, batch_size=64)):
-        if nlpx.verb_ok(doc, nlpx.COLLECT_LEMMAS):
+        if nlpx.verb_ok(doc, nlpx.COLLECT_LEMMAS | ({"process"} if WE_PROCESS.search(sent) else set())):
             out.append(("sentence", sent))
             accepted.add(sent)
     # "We collect device and connection-specific information ... This includes your hardware model, operating
@@ -907,6 +997,27 @@ def draw_sample(hits: pd.DataFrame, n: int, seed: int = SEED, manifest: pd.DataF
     return sample[["company", "item", "matched", "category", "context", "evidence", "doc", "url", "archived_url", "correct", "note"]]
 
 
+def draw_by_tier(hits: pd.DataFrame, n: int, manifest: pd.DataFrame, seed: int = SEED) -> pd.DataFrame:
+    """n counted hits from each tier, shuffled together, with no tier column."""
+    tiers = pd.read_csv(METRICS_CSV, usecols=["company", "utility_tier"])
+    pool = hits.merge(tiers, on="company")
+    picked = pd.concat(g.sample(n=min(n, len(g)), random_state=seed) for _, g in pool.groupby("utility_tier"))
+    return draw_sample(picked.drop(columns="utility_tier"), len(picked), seed=seed, manifest=manifest)
+
+
+def precision_by_tier(sample: pd.DataFrame) -> pd.DataFrame:
+    """Share marked Y in each tier, with Wilson intervals."""
+    tiers = pd.read_csv(METRICS_CSV, usecols=["company", "utility_tier"])
+    s = sample.merge(tiers, on="company")
+    s = s[s["correct"].astype(str).str.strip().str.upper().isin(["Y", "N"])]
+    rows = []
+    for tier, g in s.groupby("utility_tier"):
+        k, n = int((g["correct"].str.strip().str.upper() == "Y").sum()), len(g)
+        lo, hi = wilson(k, n)
+        rows.append({"tier": tier, "correct": k, "marked": n, "precision": f"{k / n:.0%}", "range": f"{lo:.0%}-{hi:.0%}"})
+    return pd.DataFrame(rows)
+
+
 def matched_words(item: str, evidence: str, items) -> str:
     """The words in the evidence that made the item count, skipping the ones item_match skips (a child's height isn't the
     customer's). A removed hit no longer counts, so it falls back to the first place the item's pattern matches."""
@@ -1002,6 +1113,8 @@ def main() -> None:
             return
         print(f"Marked {r['marked']}: {r['correct']} correct -> precision {r['precision']:.0%} "
               f"(95% CI {r['ci_low']:.0%}-{r['ci_high']:.0%}); by context: {r['by_context']}")
+        if args.kind == "by_tier":
+            print(precision_by_tier(read_sample(spotcheck_path(args.round, args.kind))).to_string(index=False))
         if r["by_change"]:      # sample_fixes, changes: Y on a removed hit is a real statement the fixes dropped
             print(f"Y by change (added: correct; removed: wrongly removed): {r['by_change']}")
         return
@@ -1011,6 +1124,10 @@ def main() -> None:
         if out.exists() and (read_sample(out)["correct"] != "").any():
             raise SystemExit(f"{out.relative_to(ROOT)} already has marks; not overwriting.")
         manifest = pd.read_csv(MANIFEST_CSV, keep_default_na=False)
+        if args.kind == "by_tier":
+            write_sample(draw_by_tier(sample_pool(hits), args.sample, manifest), out)
+            print(f"Wrote {args.sample} random hits from each tier to {out.relative_to(ROOT)}: mark 'correct' Y or N.")
+            return
         write_sample(draw_sample(sample_pool(hits, args.kind), args.sample, seed=SEED + args.round - 1, manifest=manifest), out)
         print(f"Wrote {args.sample} random hits to {out.relative_to(ROOT)}: mark 'correct' Y or N.")
         return

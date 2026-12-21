@@ -39,6 +39,11 @@ If a page can't be found or won't load even in a normal browser, record it in
 `data/unavailable_documents.csv` (company, doc_type, reason, checked_on). It's then logged
 as `unavailable` in `data/scrape_manifest.csv`, the list of every document, never fetched again, and left off this list.
 
+Pages fetched with PoliPy (https://github.com/blues-lab/polipy) instead of a browser go in
+`polipy/`, under the same names. They're logged as `polipy`, and a file saved by hand
+here wins over one in `polipy/`. Check each one first: a blocked site often returns
+an "Access Denied" page or an empty one.
+
 Files here stay out of git (only this README is tracked), like `data/raw/`.
 A file with under 150 words of policy text (a CAPTCHA page saved by mistake) is
 rejected and the document stays failed. Replacing a file loads the new one on the

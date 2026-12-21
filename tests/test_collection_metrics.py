@@ -920,3 +920,110 @@ def test_photos_and_video_of_a_child_count_as_photos_and_video():
     found = {h["item"] for h in hits}
     assert {"photos", "video recordings", "children's information"} <= found
     assert not {"weight and height", "age or date of birth"} & found
+
+
+def test_precision_by_tier_counts_only_marked_rows(tmp_path, monkeypatch):
+    metrics = tmp_path / "m.csv"
+    pd.DataFrame({"company": ["A", "B"], "utility_tier": ["Tier 1a", "Tier 3"]}).to_csv(metrics, index=False)
+    monkeypatch.setattr(cm, "METRICS_CSV", metrics)
+    out = cm.precision_by_tier(pd.DataFrame({"company": ["A", "A", "B", "B"], "correct": ["Y", "N", "y", ""]}))
+    assert out.set_index("tier")[["correct", "marked"]].to_dict("index") == {"Tier 1a": {"correct": 1, "marked": 2},
+                                                                          "Tier 3": {"correct": 1, "marked": 1}}
+
+
+@pytest.mark.parametrize("text, expected", [
+    # a heading inside a bullet, naming the company (Apple)
+    ("- ## Personal Data Apple Collects from You At Apple we collect only what we need.\n"
+     "- **Contact Information**. Data such as name, email address, physical address, phone number", {"email address", "postal address"}),
+    # each category's "Elements:" list, with a purposes list in between (Wyndham)
+    ("**Information Categories**\n\nWe collect Personal Information as described below.\n\n**Contact Information**\n\n- **Elements:**\n"
+     "  - Sample data elements include real name, alias, postal address\n- **Purposes:**\n  - To contact you\n\n"
+     "**Financial Information**\n\n- **Elements:**\n  - Sample data elements include credit or debit card number",
+     {"postal address", "payment card number"}),
+    # categories listed with their purposes (Expedia)
+    ("We collect and use the following categories of personal data for the following purposes:\n\n"
+     "Identification data – including first name, surname, email address - Platform Usage and Booking Purposes",
+     {"name", "email address"}),
+    # a short lead-in that reads like a heading (Audi)
+    ("Use of the website\n\nThe relevant personal data include:\n\n- **private contact data** (e.g. title, sex, name, telephone numbers)",
+     {"phone number", "gender or sex"}),
+    # "Categories of personal data and source" (Polestar), "we will process your ..." and registering with a phone number (Signal)
+    ("Categories of personal data and source\n\nFrom you: Name, e-mail address, telephone number", {"email address", "phone number"}),
+    ("For you to log in, we will process your name, email address and password.", {"email address", "password"}),
+    ("To create an account you must register for our Services using your phone number.", {"phone number"}),
+])
+def test_lists_introduced_in_other_ways(text, expected):
+    _, hits = measure(text)
+    assert expected <= {h["item"] for h in hits}
+
+
+def test_purposes_lead_in_still_closes_a_list():
+    _, hits = measure("We use your information for the following purposes:\n\n- To send your order to your postal address")
+    assert "postal address" not in {h["item"] for h in hits}
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("## What information does Adobe collect about me?\n\n**Adobe ID, registration, and customer support**\n\n"
+     "Identifiers and contact information, such as:\n\n- Postal or Physical Address;\n- Phone number;", {"postal address", "phone number"}),
+    ("In the course of its business, FedEx will need to process Personal Data. As a rule, the Personal Data that you provide "
+     "directly to FedEx when using our services are:\n\n- **Contact information.**\nThis may include your name, email address "
+     "and phone number;", {"email address", "phone number"}),
+])
+def test_smaller_subheadings_and_provided_data_leads(text, expected):
+    _, hits = measure(text)
+    assert expected <= {h["item"] for h in hits}
+
+
+def test_a_subheading_on_another_topic_still_closes_the_section():
+    _, hits = measure("## Information we collect\n\nWe collect your name.\n\n**How we share information**\n\n"
+                      "- With shipping companies, your postal address")
+    assert "postal address" not in {h["item"] for h in hits}
+
+
+def test_lettered_subsections_stay_in_the_collection_section():
+    _, hits = measure("### 2. PERSONAL DATA WE COLLECT AND HOW WE USE IT\n\nWe collect data about you.\n\n### A. VEHICLES\n\n"
+                      "- Vehicle identification number (VIN), license plate number\n\n### 3. DATA RETENTION\n\n- your email address")
+    items = {h["item"] for h in hits}
+    assert "vehicle identification number" in items and "email address" not in items
+
+
+def test_a_lead_in_inside_a_section_keeps_its_subsections_open():
+    _, hits = measure("### 2. PERSONAL DATA WE COLLECT AND HOW WE USE IT\n\n"
+                      "We may collect personal data about you from different sources and in various ways, including:\n\n"
+                      "- Directly from you.\n\n### A. VEHICLES\n\n- Vehicle identification number (VIN), license plate number")
+    assert "vehicle identification number" in {h["item"] for h in hits}
+
+
+def test_a_subheading_about_what_is_needed_to_use_the_service_stays_open():
+    _, hits = measure("## 3. PERSONAL INFORMATION WE COLLECT.\n\n### 3.1 Personal Information Needed to Use the Platform.\n\n"
+                      "#### 3.1.1 Contact Information.\n\nSuch as your first name, last name, phone number, postal address.")
+    assert "postal address" in {h["item"] for h in hits}
+
+
+def test_a_policy_laid_out_as_one_table():
+    _, hits = measure("| 1. | COLLECTION |\n| --- | --- |\n| | We collect Personal Data that you provide on our websites. |\n"
+                      "| name age gender email address | phone number passport number |\n"
+                      "| 2. | PURPOSES We use your Personal Data for these purposes. |\n| | To recommend new hobbies |")
+    items = {h["item"] for h in hits}
+    assert {"email address", "passport"} <= items and "interests" not in items
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Category of Personal Information\n\n(A) Identifiers such as a real name, postal address, email address", {"postal address"}),
+    ("<u>Categories of Personal Data</u>\n\n**Personal and Online Identifiers:** name, email address", {"email address"}),
+    ("Cameo may collect personal information from you when you:\n\n- create an account, such as your email address", {"email address"}),
+    ("**How Marcus Collects Data.**\n\nWhen you buy tickets you give us your email address.", {"email address"}),
+    ("#### Personal data that is processed when you sync your Garmin device:\n\n- your IP address", {"IP address"}),
+])
+def test_more_collection_headings(text, expected):
+    _, hits = measure(text)
+    assert expected <= {h["item"] for h in hits}
+
+
+def test_category_headings_reopen_after_a_source_subheading():
+    _, hits = measure("## Categories of Personal Information We Collect\n\n## Identifiers\n\nReal name, alias\n\n"
+                      "- ### Source From you when you choose to provide it\n\n## Commercial Information\n\n"
+                      "Your purchase history\n\n## How We Share Information\n\n- your email address")
+    items = {h["item"] for h in hits}
+    assert "transaction history" in items or "purchase history" in items
+    assert "email address" not in items

@@ -279,6 +279,19 @@ def _manual_dir(tmp_path, monkeypatch):
     return d
 
 
+def test_polipy_page_is_labeled_polipy_and_hand_save_wins(tmp_path, monkeypatch):
+    d = _manual_dir(tmp_path, monkeypatch)
+    monkeypatch.setattr(scraper, "ROOT", tmp_path)
+    monkeypatch.setattr(scraper, "POLIPY_DIR", d / "polipy")
+    (d / "polipy").mkdir()
+    (d / "polipy" / "acme__policy.html").write_text(POLICY)
+    path = scraper.manual_file("Acme", "policy")
+    assert path.parent.name == "polipy"
+    assert scraper.load_manual(path, "https://acme.com/privacy")["method"] == "polipy"
+    (d / "acme__policy.html").write_text(POLICY)
+    assert scraper.manual_file("Acme", "policy") == d / "acme__policy.html"
+
+
 def test_manual_name():
     assert scraper.manual_name("Trader Joe's", "policy") == "trader-joe-s__policy"
     assert scraper.manual_name("Charter Spectrum", "state_notice") == "charter-spectrum__state_notice"
@@ -476,3 +489,69 @@ def test_body_markdown_keeps_bold_and_italic_headings():
     md = scraper.html_to_markdown(soup, formatting=True)
     assert "**Information you provide**" in md and "*CCTV*" in md and "**your name**" in md
     assert "**" not in scraper.html_to_markdown(soup)
+
+
+def test_restore_headings_puts_back_dropped_headings():
+    from bs4 import BeautifulSoup
+    html = ("<body><p>We may change this policy at any time and will post the new version here.</p>"
+            "<h2>Collecting Personal Information</h2><h3>Categories of Personal Information We Collect</h3>"
+            "<hx>We collect the following categories of personal information:</hx>"
+            "<ul><li>Contact information: your first and last name, mailing address and phone number;</li></ul></body>")
+    text = ("We may change this policy at any time and will post the new version here.\n\n"
+            "- Contact information: your first and last name, mailing address and phone number;")
+    out = scraper.restore_headings(BeautifulSoup(html, "lxml"), text)
+    assert "## Collecting Personal Information\n\n### Categories of Personal Information We Collect\n\n" \
+           "We collect the following categories of personal information:\n\n- Contact information" in out
+    assert scraper.restore_headings(BeautifulSoup(html, "lxml"), out) == out
+
+
+def test_restore_headings_ignores_a_table_of_contents():
+    from bs4 import BeautifulSoup
+    html = ("<body><ul><li>3. Personal Information We Collect</li></ul>"
+            "<h2>3. Personal Information We Collect</h2><h3>3.1 Account information</h3>"
+            "<p>We collect your name and email address when you sign up for an account.</p></body>")
+    text = "- 3. Personal Information We Collect\n\nWe collect your name and email address when you sign up for an account."
+    out = scraper.restore_headings(BeautifulSoup(html, "lxml"), text)
+    assert "## 3. Personal Information We Collect\n\n### 3.1 Account information\n\nWe collect your name" in out
+
+
+def test_restore_headings_finds_text_split_over_lines():
+    from bs4 import BeautifulSoup
+    html = ("<body><p>Signal provides private messaging and calling services to users worldwide.</p>"
+            "<h3>Information you provide</h3><p><strong>Account Information.</strong> You register a phone number.</p></body>")
+    text = ("Signal provides private messaging and calling services to users worldwide.\n\n"
+            "**Account Information.**\nYou register a phone number.")
+    out = scraper.restore_headings(BeautifulSoup(html, "lxml"), text)
+    assert "### Information you provide\n\n**Account Information.**" in out
+
+
+def test_restore_headings_ignores_a_bold_table_of_contents():
+    from bs4 import BeautifulSoup
+    html = ("<body><p><b>3. Personal Information We Collect</b></p><p>This policy explains what we do with your data and why.</p>"
+            "<h2>3. Personal Information We Collect</h2><h3>3.1 Account information</h3>"
+            "<p>We collect your name and email address when you sign up for an account.</p></body>")
+    text = ("**3. Personal Information We Collect**\n\nThis policy explains what we do with your data and why.\n\n"
+            "### 3.1 Account information\n\nWe collect your name and email address when you sign up for an account.")
+    out = scraper.restore_headings(BeautifulSoup(html, "lxml"), text)
+    assert "## 3. Personal Information We Collect\n\n### 3.1 Account information" in out
+    assert out.count("Personal Information We Collect") == 2
+
+
+def test_accordion_buttons_become_headings():
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup('<div><button aria-controls="a1" aria-expanded="true"><span>Children’s Privacy</span>'
+                         '<svg></svg></button><div id="a1"><p>Text</p></div></div>', "lxml")
+    scraper.accordion_headings(soup)
+    assert soup.find("h2").get_text() == "Children’s Privacy"
+
+
+def test_restore_headings_ignores_a_plain_table_of_contents():
+    from bs4 import BeautifulSoup
+    html = ("<body><p>What Personal Data Do We Receive?</p><p>Changes to This Statement</p>"
+            "<h2>What Personal Data Do We Receive?</h2><p>Personal data is any information about an identified person.</p>"
+            "<h2>Changes to This Statement</h2><p>We may update this statement from time to time as needed.</p></body>")
+    text = ("What Personal Data Do We Receive?\n\nChanges to This Statement\n\n"
+            "Personal data is any information about an identified person.\n\nWe may update this statement from time to time as needed.")
+    out = scraper.restore_headings(BeautifulSoup(html, "lxml"), text)
+    assert "## What Personal Data Do We Receive?\n\nPersonal data is any" in out
+    assert scraper.restore_headings(BeautifulSoup(html, "lxml"), out) == out

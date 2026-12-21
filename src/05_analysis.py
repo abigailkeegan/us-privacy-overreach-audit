@@ -11,7 +11,11 @@ writes:
   figures/median_items.png             each company's count, by tier, with medians (the README's lead chart)
   figures/tier_effects.png              tier differences after controlling for length, under both item measures
   figures/items_vs_length.png           items against policy length, one panel per tier
+  figures/category_differences.png      the categories whose share differs between tiers
+  figures/*_dark.png                    dark versions of the two results charts, with their titles inside, to post on their own
   figures/category_heatmap.png          share of companies listing each category as collected, per tier
+
+The charts carry no titles: those go in the page text beside the chart, with a description of what it shows.
 
 Everything describes what policies *say* companies collect or may collect, not what they collect.
 
@@ -39,6 +43,7 @@ from pathlib import Path
 
 import matplotlib
 import matplotlib.ticker
+import matplotlib.transforms
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -57,8 +62,10 @@ FIG = ROOT / "figures"
 SEED = 20261203
 
 TIERS = ["Tier 1a", "Tier 1b", "Tier 2", "Tier 3"]
-TIER_NAMES = {"Tier 1a": "1a Offline Products & Food", "Tier 1b": "1b Connected Devices",
-              "Tier 2": "2 Retail & Services", "Tier 3": "3 Online Services"}
+TIER_NAMES = {"Tier 1a": "Offline Products and Food", "Tier 1b": "Connected Devices and Cars",
+              "Tier 2": "Stores and In-Person Services", "Tier 3": "Online Services"}   # chart labels: no tier numbers
+TIER_EXAMPLES = {"Tier 1a": "LEGO, Nespresso, Hershey", "Tier 1b": "Tesla, Oura Ring, Sonos",   # none of them labeled on the chart
+                 "Tier 2": "Walmart, Kroger, Delta", "Tier 3": "TikTok, Venmo, Uber"}
 SMALL_WORDS = {"a", "an", "and", "as", "at", "by", "for", "in", "of", "on", "or", "the", "to", "vs."}
 
 
@@ -71,9 +78,18 @@ def title_case(label: str) -> str:
     return " ".join(cap(w, i == 0) for i, w in enumerate(label.split(" ")))
 MEASURES = ["breadth", "sensitive_breadth", "items", "items_strict", "sensitive_items", "sensitive_items_strict"]
 
-# Reference palette (dataviz skill, light mode).
-SURFACE, INK, INK_2, INK_MUTED, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#8a8984", "#e6e5e1"
-SERIES = ["#2a78d6", "#eb6834"]                       # categorical slots 1-2
+# Reference palette (dataviz skill). Dark mode is its own steps of the same hues, checked against the dark surface.
+THEMES = {"light": dict(SURFACE="#fcfcfb", INK="#0b0b0b", INK_2="#52514e", INK_MUTED="#8a8984", GRID="#e6e5e1", DOT_ALPHA=0.5,
+                        SERIES=["#2a78d6", "#eb6834"]),
+          "dark": dict(SURFACE="#191919", INK="#efefef", INK_2="#9c9c9c", INK_MUTED="#6f6f6f", GRID="#383838", DOT_ALPHA=0.75,
+                       SERIES=["#338ced", "#e76624"])}
+SURFACE, INK, INK_2, INK_MUTED, GRID = (THEMES["light"][k] for k in ("SURFACE", "INK", "INK_2", "INK_MUTED", "GRID"))
+SERIES, DOT_ALPHA = THEMES["light"]["SERIES"], THEMES["light"]["DOT_ALPHA"]                    # categorical slots 1-2
+
+
+def use_theme(name: str) -> None:
+    """Switch every chart to the light or dark colors."""
+    globals().update(THEMES[name])
 SEQUENTIAL = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"]
 
 
@@ -222,15 +238,43 @@ def _style(ax):
 
 
 # familiar names marked on the lead chart, with where their label sits (points from the dot)
-LEAD_LABELS = {"Keurig Dr Pepper": (6, -16, "left"), "McDonald's": (8, 9, "left"), "Netflix": (6, -16, "left"),
-               "Google": (8, 9, "left"), "Fitbit": (8, -4, "left"), "Peloton": (8, 9, "left"),
-               "CVS Pharmacy": (-8, -4, "right"), "Target": (8, 9, "left")}
+# Each label sits right beside its company's dot (above, below or to one side), clear of the median lines; no connecting lines.
+LEAD_LABELS = {"Keurig Dr Pepper": (-6, -15, "left"), "Mattel": (0, 15, "center"), "Netflix": (0, -15, "center"),
+               "Google": (0, 15, "center"), "Fitbit": (9, 0, "left"), "Peloton": (0, 15, "center"),
+               "CVS Pharmacy": (-9, 0, "right"), "Target": (9, 0, "left")}
 
 
-def plot_median_items(d: pd.DataFrame, path: Path) -> None:
+def add_titles(fig, titles: tuple[str, str] | None, top: float) -> None:
+    """Headline, description and source inside the image, for posting it on its own (on a page they go in the text)."""
+    if titles:
+        import textwrap
+        head, sub = textwrap.fill(titles[0], 64), textwrap.fill(titles[1], 100)
+        inch = 1 / fig.get_figheight()          # figure fraction per inch
+        fig.text(0.012, 1 - 0.15 * inch, head, ha="left", va="top", color=INK, fontsize=16, fontweight="bold", linespacing=1.25)
+        y = 1 - (0.15 + 0.31 * (head.count("\n") + 1) + 0.08) * inch
+        fig.text(0.012, y, sub, ha="left", va="top", color=INK_2, fontsize=11.5, linespacing=1.35)
+        fig.text(0.012, 0.012, "Source: privacy policies of 506 US companies", ha="left", va="bottom", color=INK_2, fontsize=9.5)
+        fig.subplots_adjust(top=y - (0.24 * (sub.count("\n") + 1) + top) * inch, bottom=fig.subplotpars.bottom + 0.035)
+
+
+LEAD_TITLES = ("Coffee Maker and Toy Brands Say They May Collect About as Much Personal Data as Online Services",
+               "Each dot is one of 506 US companies, placed by how many kinds of personal data its privacy policy "
+               "says it collects or may collect")
+CATEGORY_TITLES = ("Stores and Online Services Are More Likely Than Offline Product and Device Brands to Say They "
+                   "May Collect Your Government ID",
+                   "Share of companies whose privacy policy says they collect or may collect each kind of data. "
+                   "Only the {n} kinds that differ by group are shown.")
+# plain names for the legal categories, on the chart meant for people who haven't read the methodology
+PLAIN_CATEGORIES = {"Customer records": "Payment and Financial Details", "Commercial information": "Purchase History",
+                    "Biometrics to identify": "Face or Voice Recognition", "Contents of messages": "Contents of Your Messages",
+                    "Race, religion, union, citizenship": "Race, Religion, Union or Citizenship",
+                    "Government IDs": "Government ID", "Sex life or sexual orientation": "Sex Life or Sexual Orientation"}
+
+
+def plot_median_items(d: pd.DataFrame, path: Path, titles: tuple[str, str] | None = None) -> None:
     """The headline in its simplest form: every company's count as a dot, each tier's median as a line, no model."""
     rng = np.random.default_rng(SEED)
-    fig, ax = plt.subplots(figsize=(10, 6.2), facecolor=SURFACE)
+    fig, ax = plt.subplots(figsize=(10, 5.4 + (1.5 if titles else 0)), facecolor=SURFACE)
     _style(ax)
     ax.spines["left"].set_visible(False)
     everyday = {"Tier 1a", "Tier 1b"}
@@ -238,27 +282,29 @@ def plot_median_items(d: pd.DataFrame, path: Path) -> None:
         g = d[d["tier"] == tier]
         ys = i + rng.uniform(-0.28, 0.28, len(g))
         color = SERIES[1] if tier in everyday else SERIES[0]
-        ax.scatter(g["items"], ys, s=20, color=color, alpha=0.5, linewidth=0, zorder=2)
+        ax.scatter(g["items"], ys, s=20, color=color, alpha=DOT_ALPHA, linewidth=0, zorder=2)
         med = g["items"].median()
         ax.vlines(med, i - 0.38, i + 0.38, color=INK, linewidth=2.5, zorder=3)
-        ax.text(med, i - 0.42, f"Median {med:g}", ha="center", va="bottom", color=INK_2, fontsize=9.5, fontstyle="italic")
+        ax.text(med + 0.5, i - 0.36, f"Median {med:g}", ha="left", va="center", color=INK_2, fontsize=9.5)
         for _, r in g[g["company"].isin(list(LEAD_LABELS))].iterrows():
             dx, dy, ha = LEAD_LABELS[r["company"]]
             ax.scatter(r["items"], i, s=60, facecolor=color, edgecolor=INK, linewidth=1.2, zorder=4)
-            ax.annotate(r["company"], (r["items"], i), xytext=(dx, dy), textcoords="offset points", ha=ha,
+            ax.annotate(r["company"], (r["items"], i), xytext=(dx, dy), textcoords="offset points", ha=ha, va="center",
                         color=INK, fontsize=11, fontweight="bold", zorder=5,
                         bbox=dict(boxstyle="round,pad=0.15", facecolor=SURFACE, edgecolor="none", alpha=0.85))
-    ax.set_yticks(range(len(TIERS)), [TIER_NAMES[t] for t in TIERS], color=INK, fontsize=11.5)
+    ax.set_yticks(range(len(TIERS)), [""] * len(TIERS))
+    names = matplotlib.transforms.blended_transform_factory(ax.transAxes, ax.transData)
+    for i, tier in enumerate(TIERS):     # the group's name, with a few of its brands underneath
+        ax.text(-0.015, i - 0.07, TIER_NAMES[tier], transform=names, ha="right", va="bottom", color=INK, fontsize=11.5)
+        ax.text(-0.015, i + 0.05, f"Such as {TIER_EXAMPLES[tier]}", transform=names, ha="right", va="top", color=INK_2,
+                fontsize=9.5)
     ax.tick_params(axis="y", length=0)
     ax.set_ylim(len(TIERS) - 0.5, -0.65)
     ax.tick_params(axis="x", labelsize=10.5)
     ax.set_xlim(-1, 68)
     ax.set_xlabel("Kinds of Personal Data the Policy Says the Company Collects or May Collect", color=INK_2, fontsize=11)
-    fig.suptitle("A Coffee Maker's Privacy Policy Lists as Much Data as an App's", x=0.01, ha="left",
-                 color=INK, fontsize=16, fontweight="bold")
-    fig.text(0.01, 0.868, "Each Dot Represents One Company (506 in All), Placed by How Many Kinds of Personal Data\n"
-             "Its Privacy Policy Says It Collects or May Collect", ha="left", color=INK_2, fontsize=11.5, linespacing=1.4)
-    fig.tight_layout(rect=(0, 0, 1, 0.875))
+    fig.tight_layout()
+    add_titles(fig, titles, top=0.35)
     fig.savefig(path, dpi=200, facecolor=SURFACE)
     plt.close(fig)
 
@@ -281,7 +327,7 @@ def plot_sensitive_offline(cats: pd.DataFrame, examples: pd.DataFrame, path: Pat
     _style(ax)
     ax.spines["left"].set_visible(False)
     ys = np.arange(len(SENSITIVE_CHART))
-    ax.barh(ys, c["Tier 1a"] * 100, height=0.55, color=SERIES[1], linewidth=0, label="Offline Products & Food (88 Companies)")
+    ax.barh(ys, c["Tier 1a"] * 100, height=0.55, color=SERIES[1], linewidth=0, label="Offline Products and Food (88 Companies)")
     ax.scatter(c["Tier 3"] * 100, ys, marker="|", s=520, linewidths=3, color=INK, zorder=3,
                label="Online Services (151 Companies)")
     for y, v, online in zip(ys, c["Tier 1a"] * 100, c["Tier 3"] * 100):
@@ -318,13 +364,43 @@ def plot_sensitive_offline(cats: pd.DataFrame, examples: pd.DataFrame, path: Pat
     plt.close(fig)
 
 
+def plot_category_differences(cats: pd.DataFrame, path: Path, titles: tuple[str, str] | None = None) -> None:
+    """Only the categories whose shares differ between tiers (adjusted p < 0.05), widest gap first. Everyday products
+    are orange and the other tiers blue, as in the lead chart; the marker's shape tells the two tiers of a color apart."""
+    c = cats[cats["p_adjusted"] < 0.05].copy()
+    c["gap"] = c[TIERS].max(axis=1) - c[TIERS].min(axis=1)
+    c = c.sort_values("gap", ascending=False)
+    fig, ax = plt.subplots(figsize=(10, 0.62 * len(c) + 1.5 + (1.6 if titles else 0)), facecolor=SURFACE)
+    _style(ax)
+    ax.spines["left"].set_visible(False)
+    ys = np.arange(len(c))
+    ax.hlines(ys, c[TIERS].min(axis=1) * 100, c[TIERS].max(axis=1) * 100, color=GRID, linewidth=4, zorder=1)
+    marks = {"Tier 1a": (SERIES[1], "o"), "Tier 1b": (SERIES[1], "D"), "Tier 2": (SERIES[0], "s"), "Tier 3": (SERIES[0], "^")}
+    nudge = {"Tier 1a": -0.21, "Tier 1b": 0.21, "Tier 2": -0.07, "Tier 3": 0.07}   # so equal shares don't hide each other
+    for tier, (color, marker) in marks.items():
+        ax.scatter(c[tier] * 100, ys + nudge[tier], s=85, color=color, marker=marker, edgecolor=SURFACE, linewidth=1.2, zorder=3,
+                   label=TIER_NAMES[tier])
+    ax.set_yticks(ys, [PLAIN_CATEGORIES.get(x, title_case(x)) for x in c["category"]], color=INK, fontsize=11)
+    ax.tick_params(axis="y", length=0)
+    ax.set_ylim(len(c) - 0.5, -0.5)
+    ax.set_xlim(0, 100)
+    ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:.0f}%"))
+    ax.set_xlabel("Share of Companies Whose Privacy Policy Says They Collect or May Collect It", color=INK_2, fontsize=10.5)
+    fig.tight_layout(rect=(0, 0, 1, 0.92))
+    add_titles(fig, titles, top=0.75)
+    fig.legend(*ax.get_legend_handles_labels(), frameon=False, fontsize=10.5, labelcolor=INK_2, loc="upper center",
+               ncol=4, handletextpad=0.3, columnspacing=1.5, bbox_to_anchor=(0.5, fig.subplotpars.top + 0.55 / fig.get_figheight() if titles else 1.0))
+    fig.savefig(path, dpi=200, facecolor=SURFACE)
+    plt.close(fig)
+
+
 def plot_tier_effects(models: pd.DataFrame, path: Path) -> None:
     """Difference from Tier 1a in items named, after controlling for length; both item measures."""
     m = models[(models["sample"] == "all") & models["measure"].isin(["items", "items_strict"])]
     tiers = ["Tier 1b", "Tier 2", "Tier 3"]
     fig, ax = plt.subplots(figsize=(7.5, 3.6), facecolor=SURFACE)
     _style(ax)
-    labels = {"items": "All Items Listed", "items_strict": "Direct Statements Only"}
+    labels = {"items": "All Kinds Named", "items_strict": "Direct Statements Only"}
     for k, (measure, color) in enumerate(zip(["items", "items_strict"], SERIES)):
         g = m[m["measure"] == measure].set_index("tier").loc[tiers]
         ys = np.arange(len(tiers)) + (k - 0.5) * 0.28
@@ -334,9 +410,7 @@ def plot_tier_effects(models: pd.DataFrame, path: Path) -> None:
     ax.axvline(0, color=INK_MUTED, linewidth=1)
     ax.set_yticks(range(len(tiers)), [TIER_NAMES[t] for t in tiers], color=INK)
     ax.invert_yaxis()
-    ax.set_xlabel("Kinds of Data Listed as Collected: Difference vs. Tier 1a (Offline Products & Food), 95% CI", color=INK_2, fontsize=9)
-    ax.set_title("Controlling for Length, Each Tier Lists About as Much Data as Tier 1a",
-                 loc="left", color=INK, fontsize=11, pad=26)
+    ax.set_xlabel("Kinds of Data the Policy Says Are Collected: Difference From Offline Products and Food, 95% CI", color=INK_2, fontsize=9)
     ax.legend(frameon=False, fontsize=9, labelcolor=INK_2, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2,
               borderaxespad=0.2, handletextpad=0.3, columnspacing=1.2)
     fig.tight_layout()
@@ -360,9 +434,7 @@ def plot_items_vs_length(d: pd.DataFrame, path: Path) -> None:
         ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
         ax.set_title(TIER_NAMES[tier], loc="left", color=INK, fontsize=9.5)
         ax.set_xlabel("Policy Length (Words, Log Scale)", color=INK_2, fontsize=8.5)
-    axes[0].set_ylabel("Kinds of Data Listed as Collected", color=INK_2, fontsize=9)
-    fig.suptitle("Longer Policies List More Kinds of Data as Collected, in Every Tier (Gray Line: All Companies)", x=0.01, ha="left",
-                 color=INK, fontsize=11)
+    axes[0].set_ylabel("Kinds of Data the Policy Says Are Collected", color=INK_2, fontsize=9)
     fig.tight_layout()
     fig.savefig(path, dpi=200, facecolor=SURFACE)
     plt.close(fig)
@@ -380,7 +452,7 @@ def plot_category_heatmap(cats: pd.DataFrame, path: Path) -> None:
     ax.set_yticks(np.arange(-0.5, len(cats)), minor=True)
     ax.grid(which="minor", color=SURFACE, linewidth=2)
     ax.tick_params(which="minor", length=0)
-    heads = ["1a\nOffline Products\n& Food", "1b\nConnected\nDevices", "2\nRetail &\nServices", "3\nOnline\nServices"]
+    heads = ["Offline\nProducts\nand Food", "Connected\nDevices\nand Cars", "Stores and\nIn-Person\nServices", "Online\nServices"]
     ax.set_xticks(range(len(TIERS)), heads, color=INK, fontsize=8.5)
     ax.xaxis.tick_top()
     labels = [f"{title_case(c)}{' *' if p < 0.05 else ''}" for c, p in zip(cats["category"], cats["p_adjusted"])]
@@ -392,9 +464,7 @@ def plot_category_heatmap(cats: pd.DataFrame, path: Path) -> None:
         for j in range(values.shape[1]):
             v = values[i, j]
             ax.text(j, i, f"{v:.0f}%", ha="center", va="center", fontsize=8, color=INK if v < 55 else SURFACE)
-    ax.set_title("Share of Companies Whose Policy Lists Each Data Category\n"
-                 "* Tiers differ (chi-square, Benjamini-Hochberg adjusted p < 0.05)",
-                 loc="left", color=INK, fontsize=10, pad=48)
+    ax.set_xlabel("* The Difference Between Tiers Is Unlikely to Be Chance", color=INK_2, fontsize=8.5, labelpad=8)
     fig.tight_layout()
     fig.savefig(path, dpi=200, facecolor=SURFACE)
     plt.close(fig)
@@ -429,6 +499,11 @@ def main() -> None:
     plot_median_items(d, FIG / "median_items.png")
     if CHART_EXAMPLES_CSV.exists():      # drawn once the brand examples are checked by hand
         plot_sensitive_offline(cats, pd.read_csv(CHART_EXAMPLES_CSV), FIG / "sensitive_offline.png")
+    plot_category_differences(cats, FIG / "category_differences.png")
+    use_theme("dark")       # dark versions with the titles inside, to post on their own
+    plot_median_items(d, FIG / "median_items_dark.png", titles=LEAD_TITLES)
+    plot_category_differences(cats, FIG / "category_differences_dark.png", titles=(CATEGORY_TITLES[0], CATEGORY_TITLES[1].format(n=int((cats["p_adjusted"] < 0.05).sum()))))
+    use_theme("light")
     plot_tier_effects(models, FIG / "tier_effects.png")
     plot_items_vs_length(d, FIG / "items_vs_length.png")
     plot_category_heatmap(cats, FIG / "category_heatmap.png")

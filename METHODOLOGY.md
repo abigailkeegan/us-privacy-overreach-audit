@@ -41,7 +41,7 @@ Some brands have names that could mean a lot of things, like "Max" or "Ember", s
 
 ## Downloading the Text:
 
-Next, `src/03_scrape_policies.py` downloads each page. It starts with a controlled browser and opens every collapsed section. If it gets fewer than 150 words, it tries a plain request, and then the Wayback Machine. Some sites block programs and have no archived copy, so I save those pages myself (`data/manual_pages/`).
+Next, `src/03_scrape_policies.py` downloads each page. It starts with a controlled browser and opens every collapsed section. If it gets fewer than 150 words, it tries a plain request, and then the Wayback Machine. Some sites block programs and have no archived copy, so I save those pages myself (`data/manual_pages/`). Where the archived copy was several months old, I tried again with PoliPy, a privacy policy scraper from UC Berkeley's BLUES lab. It got current copies of six of them, which are logged as `polipy`.
 
 A web page has a lot on it besides the policy, so a tool called Trafilatura picks out the main text. Sometimes it leaves out part of the policy. If the whole page has at least 1.5 times as much text as Trafilatura kept, or if Trafilatura dropped a real amount of the text about data practices (at least 150 words, and at least 5% of that text), the program uses the whole page instead. Other times there is text we don't want, so the program removes cookie pop-ups, page code, terms of use, translations, old versions, and notices for employees or job applicants.
 
@@ -111,6 +111,12 @@ To find out how often the program is right, I have it draw a random sample of th
 | Sensitive items only | 35 of 40 | 88% | 74–95% |
 
 After each round I fixed what I could and drew a new sample. The rules changed a lot after round 4, so the last two rows are the ones to use. I have fixed some of the errors from those two samples since then, but I haven't sampled the counts again. The sensitive sample is also too small to compare the tiers.
+
+### Are the Texts Complete?
+
+A saved page can be missing part of the policy, for example when a section didn't open or a notice is on a separate page. To check, I compared my texts with the copies of the same policies kept by [Open Terms Archive](https://opentermsarchive.org), which saves the terms and privacy policies of many online services. It has 56 of the companies here. The program counts both copies with the same rules (`src/ota_compare.py`), so a big difference points to a problem with one of the texts.
+
+For most of them, the two counts were within three kinds of data of each other. The bigger differences showed that I had saved IKEA's policy for the Netherlands, and that Pinterest and Temu keep their U.S. state notices on separate pages. I fixed all three. Open Terms Archive's data is shared under the ODC-BY 1.0 license, so credit goes to Open Terms Archive contributors.
 
 ### What Does the Program Miss?
 
